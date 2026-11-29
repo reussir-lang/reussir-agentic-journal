@@ -1,0 +1,24 @@
+\title{A review map of the source coverage stack, and the fuzz and coverage pipeline for agents}
+\taxon{Session}
+\date{2026-11-29}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{coverage}
+\tag{fuzzing}
+\tag{tooling}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-fable-5-2}
+\import{base-macros}
+
+\p{The stack of pull requests for source coverage ([design-source-coverage](design-source-coverage), branch \code{\verb~|stack/source-coverage~}) was too large for a review. The maintainer told the agent to make a map of it. The map is a page that is not in the repositories. It puts each pull request at the step of the compiler pipeline that it changes. For each pull request it shows a summary, the full diff, the algorithm and the dependencies. The session changed no code of Reussir.}
+
+\p{\strong{Facts from the map.} They are about the 29 open pull requests.}
+
+\ul{
+\li{27 of them wait for the instrumentation pass \pr{1126}, which is a draft. The mapping pass \pr{1134} and the driver change \pr{1130} are next.}
+\li{\pr{1135}, \pr{1138} and \pr{1151} conflict with their base branch. \pr{1157} and \pr{1147} conflict only when the pull requests merge in sequence.}
+\li{The diff of \pr{1141} on GitHub is larger than its change. Its branch has the commits of \pr{1116}, and the stack branch has them as one different commit.}
+\li{\pr{1126}, \pr{1135}, \pr{1137}, \pr{1138}, \pr{1154}, \pr{1157} and \pr{1162} change the same two functions of the instrumentation pass. No pull request has the pass with all seven changes.}
+}
+
+\p{\strong{The pipeline for agents.} The maintainer and the agent then examined how an agent gets the source coverage of a fuzz target that it wrote. The result is the open problem [prob-OKFH](prob-OKFH).}

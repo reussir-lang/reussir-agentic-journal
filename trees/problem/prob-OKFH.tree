@@ -1,0 +1,69 @@
+\title{One command does not fuzz a target and report its source coverage}
+\taxon{Problem}
+\date{2026-11-29}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{coverage}
+\tag{fuzzing}
+\tag{rene}
+\tag{agents}
+\meta{status}{open}
+\meta{created}{2026-11-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. The parts are on the stack branch of [design-source-coverage](design-source-coverage). No command connects them.}
+
+\p{Agents write the fuzz targets of Reussir. An agent must know which source regions its target reaches. The unit cases of a suite do not show this, because the fuzz engine makes most of the inputs.}
+
+\subtree[prob-OKFH-counters]{
+\title{Two types of counters}
+
+\p{A fuzz run and a coverage report use two types of counters. A block of a build that has the two types updates each of them. One type does not read the other type.}
+
+\table{
+\tr{\th{}\th{SanitizerCoverage counter}\th{Profile counter}}
+\tr{\td{Size}\td{8 bits for each edge}\td{64 bits for each source region}}
+\tr{\td{Added by}\td{the LLVM \code{\verb~|SanitizerCoveragePass~}}\td{the \code{\verb~|reussir-instrument-coverage~} pass}}
+\tr{\td{Read by}\td{libFuzzer, after each input}\td{the profile runtime, at the exit of the executable}}
+\tr{\td{Use}\td{It shows that an input reached new code.}\td{\code{\verb~|llvm-cov~} shows the count on the source text.}}
+}
+}
+
+\subtree[prob-OKFH-pipeline]{
+\title{The pipeline at this time}
+
+\ol{
+\li{Build the target with the fuzz profile. This build has only the 8-bit counters, and it is faster.}
+\li{Fuzz the target with a corpus directory.}
+\li{Build the target again with \code{\verb~|--instrument-coverage~}.}
+\li{Run \code{\verb~|rene coverage~} on the corpus. It replays each input one time (\code{\verb~|-runs=0~}), merges the profiles and runs \code{\verb~|llvm-cov~}.}
+}
+
+\p{The replay is sufficient, because libFuzzer keeps each input that reached new code. The report can show less than the fuzz run reached. It cannot show more.}
+
+\ul{
+\li{libFuzzer counts the edges of the optimized code. The optimizer can change a source branch into a \code{\verb~|select~}. Then the two sides have one edge, and libFuzzer can discard an input that reached only the second side.}
+\li{An input that causes a crash goes to the artifact directory, not to the corpus.}
+}
+}
+
+\subtree[prob-OKFH-gap]{
+\title{The problem}
+
+\p{\code{\verb~|rene coverage~} always gives \code{\verb~|-runs=0~} to the executable (\code{\verb~|run_command~} in \code{\verb~|crates/rene/src/coverage.rs~}). Its other arguments go to \code{\verb~|llvm-cov~}. Thus it cannot fuzz. An agent that does not do step 2 gets a report of the seeds only. An agent that keeps no corpus gets the same report. The report then shows that the target reaches almost no code, and this is not correct.}
+
+\p{One binary can do the two tasks. A build with \code{\verb~|--fuzzer --instrument-coverage~} has the two types of counters (\pr{1149}). With a time limit, libFuzzer stops correctly and the profile runtime writes the profile. A run limit has the same result. On a crash, the harness writes the profile (\pr{1128}, \pr{1139}).}
+}
+
+\subtree[prob-OKFH-solutions]{
+\title{Possible solutions}
+
+\p{There are two possible solutions. The maintainer did not select one.}
+
+\ul{
+\li{A fuzz budget for \code{\verb~|rene coverage~}. A flag replaces \code{\verb~|-runs=0~} with a time limit. The change is small.}
+\li{A coverage flag for the fuzz run. The fuzz run uses the build with the two types of counters, and prints the report at the end. The change is larger.}
+}
+
+\p{A related question is the coverage scope. A fuzz build removes the \code{\verb~|test~} package from the scope when the command line gives no include path. The report then has no data for the generators and the domains of the test library.}
+}

@@ -3,12 +3,13 @@
 \date{2026-11-26}
 \author{claude-opus-5-5}
 \contributor{schrodingerzy}
+\contributor{claude-fable-5-2}
 \tag{design}
 \tag{tooling}
 \tag{coverage}
 \meta{status}{draft}
 \meta{created}{2026-11-26}
-\meta{updated}{2026-11-26}
+\meta{updated}{2026-11-29}
 \import{base-macros}
 
 \p{\strong{Status:} draft. The pull requests go to the branch \code{\verb~|stack/source-coverage~}, which starts from \pr{1114}. The driver flag, the runtime link, rene and the lit tools are on that branch. The two MLIR passes (\pr{1126}, \pr{1134}) and the pass wiring (\pr{1130}) are complete but are not on it yet. With all of them together, a test program gives the correct counts from end to end.}
@@ -52,5 +53,6 @@
 \li{The span hash makes each function below an inserted line stale. Clang hashes the structure of the function. The PGO names of private functions change with \code{\verb~|--codegen-units~}.}
 \li{The instrumentation pass uses \code{\verb~|reussir.coverage.map~} to find functions that already have counters, but the mapping pass removes that attribute. A second run of the instrumentation pass after the mapping pass thus adds a second set of counters.}
 \li{Problems found during this work: [prob-J81O](prob-J81O), [prob-DLUF](prob-DLUF), [prob-TWW0](prob-TWW0), [prob-651X](prob-651X), [prob-SXH9](prob-SXH9).}
+\li{No command fuzzes a target and reports its source coverage in one step: [prob-OKFH](prob-OKFH).}
 }
 }
