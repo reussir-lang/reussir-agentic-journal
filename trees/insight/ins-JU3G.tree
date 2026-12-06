@@ -1,0 +1,12 @@
+\title{Clean workspace members when a cached target directory meets restored git timestamps}
+\taxon{Insight}
+\date{2026-12-06}
+\author{antigravity}
+\contributor{schrodingerzy}
+\tag{tooling}
+\tag{compiler-runtime}
+\import{base-macros}
+
+\p{Source: \pr{1175}, found in [the session](ses-VGBR). Verified with \code{\verb~|cargo~} on 2026-12-06.}
+\p{CI sets commit timestamps and uses a cached \code{\verb~|target/~} directory. A rebased \code{\verb~|build.rs~} file can have an earlier timestamp than the cached \code{\verb~|build-script-build~} executable. \code{\verb~|CARGO_UNSTABLE_CHECKSUM_FRESHNESS=true~} and \code{\verb~|-Z checksum-freshness~} do not cause Cargo to recompile \code{\verb~|build.rs~} in this condition. Thus the cached executable executes against the new native archives and writes an outdated link list.}
+\p{Use \code{\verb~|cargo clean --locked --workspace~} before \code{\verb~|cargo build~} when \code{\verb~|target/~} comes from a cache after git sets commit timestamps. External dependencies stay in \code{\verb~|target/~}, and \code{\verb~|sccache~} caches the workspace compiles.}

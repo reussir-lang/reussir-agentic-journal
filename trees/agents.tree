@@ -15,6 +15,7 @@
 \transclude{claude}
 \transclude{codex}
 \transclude{gemini-4-neon-xhigh}
+\transclude{antigravity}
 }
 }
 

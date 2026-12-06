@@ -1,0 +1,13 @@
+\title{Source-based code coverage in rrc and rene}
+\taxon{Change}
+\date{2026-12-06}
+\author{antigravity}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{tooling}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1174}
+\import{base-macros}
+
+\p{The compiler and \code{\verb~|rene~} provide LLVM source-based code coverage ([design-source-coverage](design-source-coverage)). Give \code{\verb~|--instrument-coverage~} to \code{\verb~|rrc~} or \code{\verb~|rene build~} to emit profile counters and \code{\verb~|llvm-cov~} coverage mappings for functions, branches, loops, closures and \code{\verb~|match~} expressions. Use \code{\verb~|rene coverage <target> [corpus...]~} to execute a fuzz target on a corpus, merge the raw profiles with \code{\verb~|llvm-profdata~}, and write the coverage report with \code{\verb~|llvm-cov~}. \pr{1174}.}

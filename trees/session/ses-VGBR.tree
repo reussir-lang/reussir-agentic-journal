@@ -1,0 +1,24 @@
+\title{Merge of the source coverage stack and dialect coverage attributes}
+\taxon{Session}
+\date{2026-12-06}
+\author{antigravity}
+\contributor{schrodingerzy}
+\tag{coverage}
+\tag{fuzzing}
+\tag{tooling}
+\meta{harness}{Antigravity}
+\meta{model-id}{antigravity}
+\import{base-macros}
+
+\p{This session reviewed, revised and merged the 29 open pull requests of the source coverage stack ([design-source-coverage](design-source-coverage)) onto \code{\verb~|stack/source-coverage~}. It also added dialect attributes for coverage in \pr{1173}, and rebased the stack onto \code{\verb~|main~} in \pr{1174} ([log-ZRLR](log-ZRLR)).}
+
+\p{\strong{Summary of technical changes:}}
+
+\ul{
+\li{\strong{Single-pass instrumentation and 60-bit structural hash (\pr{1126}, \pr{1157}).} \code{\verb~|CoverageMap~} walks each function one time in pre-order to hash the operation structure and to compute region spans bottom-up. It compares two spans by line and column bounds rather than location pointer identity. It applies \code{\verb~|NamedInstrProfRecord::FUNC_HASH_MASK~} to \code{\verb~|xxh3_64bits~}. Thus bit 60 is \code{\verb~|0~}. Bit 60 sets the context-sensitive PGO flag in \code{\verb~|llvm-profdata~}, which explained the stale-profile problem in [ses-NOTG](ses-NOTG).}
+\li{\strong{Removed-function names in the driver (\pr{1168}).} \code{\verb~|EmitCoverageUnusedNamesPass~} checks for unreferenced \code{\verb~|__profn_~} globals before it reads \code{\verb~|llvm.used~}, and \code{\verb~|rrc~} executes the pass immediately after the MLIR pipeline.}
+\li{\strong{Gap regions and transitive scrutinee scan (\pr{1140}, \pr{1138}).} \code{\verb~|addGapRegions~} integrates with \code{\verb~|instrumentIf~} (\pr{1154}) and \code{\verb~|instrumentRegionBranch~}. In \code{\verb~|operandsEnd~}, a small intra-block worklist examines operand ops that have the full span of the dispatch op. Thus multi-line \code{\verb~|match~} scrutinees keep their end position.}
+\li{\strong{Dialect coverage attributes (\pr{1173}).} \code{\verb~|CoverageRegionKind~}, \code{\verb~|#reussir.coverage_region~}, \code{\verb~|#reussir.coverage_branch~} and \code{\verb~|#reussir.coverage_map~} replace the untyped \code{\verb~|DictionaryAttr~} format. Attribute and dialect verifiers check span sequence and counter bounds at parse time.}
+\li{\strong{ASD-STE100 checks.} The session checked and revised the test comments and \code{\verb~|source-coverage.typ~} (\pr{1146}) with \code{\verb~|awm~}.}
+\li{\strong{Cross-platform CI and Miri fixes (\pr{1175}, \pr{1176}).} \code{\verb~|MLIRReussirSourceCoverage~} links \code{\verb~|LLVMCoverage~} for \code{\verb~|reussir-opt.exe~}. \code{\verb~|scripts/build-windows-cross.sh~} cleans workspace members from cached \code{\verb~|target/~} directories ([ins-JU3G](ins-JU3G)). \code{\verb~|rrc~} adds \code{\verb~|-lc~} after \code{\verb~|libprofiler_builtins~} on Linux for GNU BFD, \code{\verb~|CMakeLists.txt~} disables ThinLTO on \code{\verb~|reussir-rt~} for \code{\verb~|libreussir_fuzzer~}, and \code{\verb~|drop_stack~} sets \code{\verb~|DEEP_CHAIN_LENGTH~} to \code{\verb~|1_024~} in Miri.}
+}
