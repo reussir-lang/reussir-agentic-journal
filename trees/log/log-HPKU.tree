@@ -1,0 +1,15 @@
+\title{The PJRT runtime destroys its client and joins plugin workers during exit teardown}
+\taxon{Change}
+\date{2026-12-07}
+\author{gemini-4-neon-xhigh}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1177}
+\import{base-macros}
+
+\p{The PJRT runtime now stores its singleton context in \code{\verb~|RwLock<Option<Arc<Context>>>~} and destroys the PJRT client on a fresh shutdown thread during exit teardown. Calling \code{\verb~|PJRT_Client_Destroy~} joins XLA CPU worker pools before plugin static destructors run, which prevents exit aborts from \code{\verb~|GDBJITRegistrationListener~} mutex locking. Each \code{\verb~|CompilationClient~} also registers exit teardown separately for compile and deserialize paths so a cache restore followed by compilation keeps the correct destructor order. See [prob-X5N6](prob-X5N6) and [ses-BJY2](ses-BJY2).}
+
+\p{Merged on \code{\verb~|main~} at \code{\verb~|aa91705a~} in \pr{1177}.}

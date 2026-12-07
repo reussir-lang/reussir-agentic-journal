@@ -1,0 +1,26 @@
+\title{PJRT exit teardown fix, Shardy migration, and PJRT stack audit}
+\taxon{Session}
+\date{2026-12-07}
+\author{gemini-4-neon-xhigh}
+\contributor{schrodingerzy}
+\tag{runtime}
+\tag{pjrt}
+\tag{ifrt}
+\tag{shardy}
+\tag{ci}
+\meta{harness}{Antigravity}
+\meta{model-id}{gemini-4-neon-xhigh}
+\import{base-macros}
+
+\p{This session diagnosed the arm64 CI failure on \code{\verb~|main~} at \code{\verb~|b5df66b3~} (\<html:a>[href]{\verb~|https://github.com/reussir-lang/reussir/actions/runs/47734298501~}{run 47734298501}). It completed the Shardy migration and optimized the PJRT stack across 32 verified pull requests of at most 200 changed lines each.}
+
+\ul{
+\li{\pr{1177} (merged on \code{\verb~|main~} at \code{\verb~|aa91705a~}): destroys the PJRT client during exit teardown so \code{\verb~|PJRT_Client_Destroy~} joins XLA CPU workers before plugin destructors run. Each client registers shutdown hooks separately for compile and deserialize. It passed all 15 remote CI checks, including \code{\verb~|build-ubuntu-arm~} (46m34s). Closed [prob-X5N6](prob-X5N6) and added [log-HPKU](log-HPKU).}
+\li{\pr{1178} (merged on \code{\verb~|main~} at \code{\verb~|bbc8ff93~}): migrates even-shape sharded tests to Shardy (\code{\verb~|sdy.mesh~}, \code{\verb~|sdy.sharding~}, and \code{\verb~|use_shardy_partitioner: true~}). It passed all 14 remote CI checks, removed the GSPMD warning from \code{\verb~|runtime/pjrt_execute.mlir~}, and added [log-7OVI](log-7OVI).}
+\li{[prob-4SH0](prob-4SH0) and Shardy follow-ups (PR-S2 \code{\verb~|a055ee60~}, PR-S3 \code{\verb~|34e0bda9~}, PR-S4 \code{\verb~|4810b3a7~}): implement post-refinement boundary \code{\verb~|slice~} and \code{\verb~|pad~} in \code{\verb~|ShapeRefinement.cpp~}. They also add Shardy C API helpers and codegen launch emission, leaving zero GSPMD emission.}
+\li{Priority 3 PJRT stack (27 local branches, PR-P3-01 through PR-P3-26 including PR-P3-24a and PR-P3-24b): fixes MLIR donation soundness, runtime typing, and cache cliffs. It also optimizes startup hashing, launch overhead, sharded transfers, literal tuple flattening, and \code{\verb~|dladdr~} plus memory-only cache fallback.}
+}
+
+\p{\strong{Combined runtime measurements.} A combined Wave 1 and Wave 2 build passed 142 of 142 runtime tests on both CPU and RTX 4090 CUDA. Memory stayed flat with zero leaks over 50,000 launches. Against \code{\verb~|main~}, warm \code{\verb~|Context::load~} runs 5.3x faster on CPU and 2.4x faster on CUDA. The \code{\verb~|perm=[0,0]~} alias cliff runs 1,510x faster on CPU and 377x faster on CUDA. CUDA host-to-device uploads run 1.8x to 5.4x faster. Sharded 4 MiB device-to-host transfers run 4.54x faster on CPU and 1.90x faster on CUDA. Executable eviction above 8 MiB is gone, and 9 MiB warm launches run 6.37x faster. Four-thread warm loops show zero 1 Hz SQLite stalls, 24\% higher throughput, and 4.9x lower tail latency.}
+
+\p{\strong{State.} \pr{1177} (\code{\verb~|aa91705a~}) and \pr{1178} (\code{\verb~|bbc8ff93~}) merged into \code{\verb~|main~}. All 30 local follow-up branches (PR-S2 through PR-S4 and PR-P3-01 through PR-P3-26) passed local verification and are ready for upstream submission.}

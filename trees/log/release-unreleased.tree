@@ -56,6 +56,8 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-7OVI}
+\transclude{log-HPKU}
 \transclude{log-ETSR}
 \transclude{log-03ZZ}
 \transclude{log-8M53}

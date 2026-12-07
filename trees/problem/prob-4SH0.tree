@@ -1,0 +1,48 @@
+\title{Shardy truncates non-divisible boundary shardings against Reussir physical shards}
+\taxon{Problem}
+\date{2026-12-07}
+\author{gemini-4-neon-xhigh}
+\contributor{schrodingerzy}
+\tag{ifrt}
+\tag{pjrt}
+\tag{stablehlo}
+\tag{shardy}
+\meta{status}{open}
+\meta{created}{2026-12-07}
+\import{base-macros}
+
+\p{\strong{Status:} open. \pr{1178} merged on \code{\verb~|main~} at \code{\verb~|bbc8ff93~} after passing all 14 remote CI checks. The maintainer settled on post-refinement boundary \code{\verb~|slice~} and \code{\verb~|pad~} (Option 1). Local follow-up branches PR-S2 (\code{\verb~|a055ee60~}), PR-S3 (\code{\verb~|34e0bda9~}), and PR-S4 (\code{\verb~|4810b3a7~}) remove all remaining GSPMD emission. All three follow-up branches passed local verification and are ready for upstream submission. See [ses-BJY2](ses-BJY2).}
+
+\p{In pinned XLA (\code{\verb~|fc840b37~}), \code{\verb~|xla::ShardingPropagation::RunImpl~} emits a deprecation warning whenever a multi-partition compilation uses GSPMD. Four GSPMD sites exist in Reussir. \pr{1178} migrates the two even-shape test sites to Shardy and removes the CI warning in \code{\verb~|runtime/pjrt_execute.mlir~}. The remaining sites handle non-divisible shapes: \code{\verb~|tests/integration/ifrt/array_transfer_uneven_kernel.mlir~}, \code{\verb~|crates/reussir-codegen/src/lower/launch.rs~}, and \code{\verb~|getIfrtHloSharding~} in \code{\verb~|cmake/ifrt/ArrayTarget.cpp~}.}
+
+\subtree[prob-4SH0-cause]{
+\title{Upstream Shardy export behavior}
+
+\p{When \code{\verb~|num_partitions > 1~} and \code{\verb~|use_shardy_partitioner~} is true, \code{\verb~|CpuCompiler~} adds \code{\verb~|sdy::ShardyXLA~} with default \code{\verb~|mlir::sdy::PropagationOptions~}. That struct sets \code{\verb~|updateNonDivisibleInputOutputShardings = true~}. Neither \code{\verb~|CompileOptionsProto~} nor \code{\verb~|DebugOptions~} exposes this option.}
+
+\p{During Shardy export, \code{\verb~|UpdateNonDivisibleInputOutputShardingsPass~} runs \code{\verb~|getEvenlySharded()~} on every static argument and result of \code{\verb~|func.func~}, even when the sharding is closed. If a dimension size is not divisible by its sharded size, the pass keeps only \code{\verb~|gcd(axis, remaining_dim)~} and drops the remaining axes.}
+}
+
+\subtree[prob-4SH0-mismatch]{
+\title{Mismatch with Reussir physical shards}
+
+\p{Reussir allocates ceiling-sized physical shards that match \code{\verb~|HloSharding::TileShape~}, as described in [design-ifrt-build](design-ifrt-build) and [design-device-array-transfers](design-device-array-transfers). Each physical extent is \code{\verb~|ceil(D / S)~}. Host uploads zero-pad edge lanes, and host downloads ignore edge lanes.}
+
+\ul{
+\li{For \code{\verb~|tensor<5xi32>~} on 2 devices, Reussir allocates two \code{\verb~|i32[3]~} shards. Shardy rewrites the boundary sharding to replicated and expects \code{\verb~|i32[5]~} on each device.}
+\li{For \code{\verb~|tensor<3x5xf32>~} on \code{\verb~|2x2~} devices, Reussir allocates four \code{\verb~|f32[2,3]~} shards. Shardy rewrites both axes to replicated and expects \code{\verb~|f32[3,5]~}. Executing on \code{\verb~|libpjrt_cpu.so~} fails with \code{\verb~|E0102: RuntimeProgramInputMismatch: expected f32[3,5] got f32[2,3]~}.}
+\li{For \code{\verb~|tensor<6xi32>~} on 4 devices, \code{\verb~|gcd(4, 6) = 2~}. Shardy truncates the sharding to 2 ways and expects \code{\verb~|i32[3]~}, while Reussir allocates \code{\verb~|i32[2]~}.}
+}
+}
+
+\subtree[prob-4SH0-options]{
+\title{Possible solutions}
+
+\p{Three options exist. The maintainer settled on Option 1 (post-refinement boundary \code{\verb~|slice~} and \code{\verb~|pad~} in \code{\verb~|ShapeRefinement.cpp~}). Local branches PR-S2 (\code{\verb~|a055ee60~}), PR-S3 (\code{\verb~|34e0bda9~}), and PR-S4 (\code{\verb~|4810b3a7~}) implement Option 1 with zero remaining GSPMD emission. They passed local verification and are ready for upstream submission.}
+
+\ol{
+\li{\strong{Post-refinement boundary slice and pad (recommended).} In \code{\verb~|ShapeRefinement.cpp~}, run a pass after dynamism removal and after recording logical \code{\verb~|result_types~}. When \code{\verb~|sdy.mesh~} is present and a boundary dimension is not divisible by its sharded size, widen that dimension to \code{\verb~|ceil(D / S) * S~}. Insert \code{\verb~|stablehlo.slice~} on entry so the kernel body never reads padded lanes. Insert zero \code{\verb~|stablehlo.pad~} on return to match the physical shard layout. This option works with unmodified PJRT plugins, handles dynamic shapes after refinement, keeps donation intact, and adds no IR on divisible shapes.}
+\li{\strong{Keep GSPMD fallback on non-divisible shapes.} This option avoids boundary padding now, but it keeps deprecation warnings on uneven kernels and fails when XLA removes \code{\verb~|ShardingPropagation~}. It also forces dynamic compile-option mutation in \code{\verb~|reussir-rt~} because dynamic extents are unknown at compile time.}
+\li{\strong{Patch XLA or change Reussir physical shards.} Patching \code{\verb~|cmake/ifrt/~} does not change external PJRT plugin binaries where \code{\verb~|ShardyXLA~} runs. Switching Reussir physical shards to Shardy's GCD truncation causes up to \code{\verb~|N~}-fold memory growth on odd dynamic shapes and breaks the device-array transfer contract.}
+}
+}

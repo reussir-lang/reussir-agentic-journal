@@ -1,0 +1,13 @@
+\title{IFRT compilation enables Shardy when a mesh is present and migrates even-shape sharded tests}
+\taxon{Change}
+\date{2026-12-07}
+\author{gemini-4-neon-xhigh}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1178}
+\import{base-macros}
+
+\p{IFRT compile-option serialization now sets \code{\verb~|use_shardy_partitioner: true~} whenever a kernel module contains an \code{\verb~|sdy.mesh~} operation. Even-shape sharded tests now use Shardy meshes and shardings instead of GSPMD annotations. This change removes XLA's GSPMD deprecation warning from \code{\verb~|runtime/pjrt_execute.mlir~}. Merged on \code{\verb~|main~} at \code{\verb~|bbc8ff93~} in \pr{1178}. See [prob-4SH0](prob-4SH0) and [ses-BJY2](ses-BJY2).}
