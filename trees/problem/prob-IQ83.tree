@@ -1,0 +1,32 @@
+\title{Host async functions on LLVM coroutines: measured facts and open choices}
+\taxon{Problem}
+\date{2026-12-08}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{compiler}
+\tag{async}
+\meta{status}{open}
+\meta{created}{2026-12-08}
+\import{base-macros}
+
+\p{\strong{Status:} open. The maintainer has the choices below for a decision. None is accepted.}
+\p{Reussir has no async functions for host code. [Kernel async blocks](design-kernel-async) are a different feature: they start one StableHLO operation. This tree records what was measured on LLVM 23.1.3 in [ses-OTVS](ses-OTVS), and the choices that a design must make.}
+\p{\strong{Measured.}}
+\ul{
+\li{A coroutine with the switch-resumed intrinsics, \code{\verb~|llvm.coro.id~}, \code{\verb~|llvm.coro.begin~}, \code{\verb~|llvm.coro.suspend~} and \code{\verb~|llvm.coro.end~}, is split by the O2 pipeline. The result compiles for x86-64, AArch64 and \code{\verb~|wasm32-wasip1-threads~}. The frame can come from an allocator that the front end selects.}
+\li{A parent that awaits a child keeps one allocation when the child is inlined. The parent frame of 56 bytes contains the child.}
+\li{When the child is not inlined, the child keeps its own allocation. The \code{\verb~|coro_elide_safe~} call attribute did not change this in the test, although \code{\verb~|CoroAnnotationElidePass~} is in this LLVM. The condition that the pass needs is not known.}
+\li{The MLIR \code{\verb~|async.coro~} operations, lowered with \code{\verb~|-convert-async-to-llvm~}, allocate the frame with \code{\verb~|aligned_alloc~} and release it with \code{\verb~|free~}. The pass also declares the \code{\verb~|mlirAsyncRuntime~} functions of a C++ runtime that has its own reference counts.}
+\li{LLVM has the function attribute \code{\verb~|coro_only_destroy_when_complete~}.}
+\li{A Reussir panic aborts the process. Thus the compiler has no cleanup edges.}
+}
+\p{\strong{Open choices, with the proposal for each.}}
+\ol{
+\li{Lowering: emit the switch-resumed intrinsics in the step that makes the LLVM dialect. The Swift async lowering needs guaranteed tail calls, which baseline WebAssembly does not have.}
+\li{The value of an async call: a task that starts immediately and keeps one result for all its owners. A handle can always be copied, thus a future with one owner cannot be expressed.}
+\li{Cancellation: a task runs to its end. If a suspended task can be destroyed, each suspend point needs a path that drops the live values.}
+\li{Values that stay live at a suspend point: a task on a thread pool is the atomic instance of the function, see [prob-64RZ](prob-64RZ). Its frame then contains only \code{\verb~|Sync~} values. A task on one thread is the plain instance.}
+\li{Runtime: an executor from a maintained Rust crate in \code{\verb~|reussir-rt~}, with a Reussir task as a Rust future.}
+\li{Names: \code{\verb~|async~} blocks and \code{\verb~|Future~} are in use for kernels. The proposal is \code{\verb~|async fn~}, \code{\verb~|.await~} and \code{\verb~|Task<T>~} for host code.}
+}

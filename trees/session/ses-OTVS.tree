@@ -1,0 +1,18 @@
+\title{A review of thread safety and a study of host async}
+\taxon{Session}
+\date{2026-12-08}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{thread-safety}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-fable-5-2}
+\import{base-macros}
+
+\p{The maintainer asked for a review of [the thread-safety design](design-thread-safety) for soundness and for ease of use, and for a study of async functions on the coroutine support of LLVM. The session changed no code. It ran small programs through \code{\verb~|rrc~} on the main branch at \code{\verb~|e46dd7bf~}, and coroutine tests through \code{\verb~|opt~}, \code{\verb~|llc~} and \code{\verb~|mlir-opt~} of LLVM 23.1.3.}
+\ul{
+\li{\strong{Soundness.} One defect: [prob-296G](prob-296G). The lowering of nine shapes that mix plain and atomic boxes uses atomic counts where an \code{\verb~|Arc~} box needs them. The monomorphization check rejects a generic \code{\verb~|Arc~} inner and a generic lock element that are not \code{\verb~|Sync~}.}
+\li{\strong{Ease of use.} [prob-64RZ](prob-64RZ) lists what can go to a second thread and six proposals.}
+\li{\strong{Async.} [prob-IQ83](prob-IQ83) has the measured facts and six open choices.}
+\li{\strong{Not done.} No ThreadSanitizer run, because the local build has no runtime for it. No prototype. The design note still says that the \code{\verb~|Sync~} trait and \code{\verb~|Arc~} members are not implemented; both are.}
+}

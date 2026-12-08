@@ -1,0 +1,37 @@
+\title{A \code{\verb~|Sync~} bound is not checked again after generic substitution}
+\taxon{Problem}
+\date{2026-12-08}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{compiler}
+\tag{thread-safety}
+\meta{status}{open}
+\meta{created}{2026-12-08}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+\p{\strong{Symptom.} A function with the bound \code{\verb~|T: Sync~} accepts a type that is not \code{\verb~|Sync~} when the caller is generic and the type argument is nested. The three programs below compile to MLIR on the main branch at \code{\verb~|e46dd7bf~}. Found in [ses-OTVS](ses-OTVS).}
+\pre{\verb~|
+pub struct Plain { value: i64 }
+pub struct [value] Wrap<U> { u: U }
+fn need_sync<T: Sync>(x: T) -> T { x }
+
+// A generic in a value record.
+fn relay<U>(x: Wrap<U>) -> Wrap<U> { need_sync(x) }
+pub fn go(p: Plain) -> Plain { relay(Wrap<Plain>{u: p}).u }
+
+// A generic in a tuple.
+fn relay2<U>(x: U) -> (U, i64) { need_sync((x, 1)) }
+pub fn go2(p: Plain) -> (Plain, i64) { relay2(p) }
+
+// An associated type.
+pub trait Fam { type Out; fn make(self: Self) -> Self::Out; }
+impl Fam for i64 { type Out = Plain; fn make(self: Self) -> Plain { Plain { value: self } } }
+fn relay3<F: Fam>(f: F) -> F::Out { need_sync(f.make()) }
+pub fn go3() -> Plain { let x: i64 = 1; relay3(x) }
+~}
+\p{The direct call \code{\verb~|need_sync(Wrap<Plain>{u: p})~} is rejected correctly. A bare generic, \code{\verb~|fn relay<U>(x: U) -> U { need_sync(x) }~}, is also rejected, because \code{\verb~|U~} has no \code{\verb~|Sync~} bound.}
+\p{\strong{Cause.} \code{\verb~|sync_verdict~} gives \code{\verb~|Blocked~} when the type contains a generic or an associated type below a constructor. The elaborator then solves the obligation and expects monomorphization to do the check again; see the \code{\verb~|SyncVerdict::Blocked~} arm in \code{\verb~|semi/fulfill.rs~}. Monomorphization does the check again only for \code{\verb~|Arc~} inners and for the elements of lock cells, in \code{\verb~|check_arc_inners~}. It does not keep trait obligations.}
+\p{\strong{Effect.} No library function uses a \code{\verb~|Sync~} bound to guard a thread at this time, so no program is unsound because of this. A function such as \code{\verb~|spawn<T: Sync>~} would be unsound.}
+\p{\strong{Possible fix.} Keep the \code{\verb~|Sync~} obligations that the elaborator defers for each generic function. Do the check for each ground instance in monomorphization, with \code{\verb~|MonoSyncEnv~}. Design: [design-thread-safety-s2-2](design-thread-safety-s2-2).}
