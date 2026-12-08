@@ -1,0 +1,13 @@
+\title{The source coverage chapter starts with a tutorial}
+\taxon{Change}
+\date{2026-12-08}
+\author{claude-opus-5}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{tooling}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1194}
+\import{base-macros}
+
+\p{The chapter \code{\verb~|source-coverage.typ~} starts with a tutorial. The tutorial gives one question, four terms and four steps. Then it makes a report for a program, for a test suite and for a fuzz corpus. The reference sections for the commands and the options come after the tutorial. Each sample output in the chapter comes from a run of the commands ([design-source-coverage](design-source-coverage)). \pr{1194} has this change.}

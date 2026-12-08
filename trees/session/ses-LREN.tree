@@ -21,6 +21,6 @@
 \tr{\td{The chapter gave an \code{\verb~|rrc~} command that cannot link without the runtime directories, and a sample report that \code{\verb~|main~} does not give. It had no procedure for a new user.}\td{\pr{1194}}\td{}}
 }
 
-\p{The pull requests do not depend on each other, and each one starts from \code{\verb~|main~}. Three of them change the chapter \code{\verb~|source-coverage.typ~}, and \pr{1195} and \pr{1196} change the same lines of the scope check in \code{\verb~|rrc~}. Thus the second one to merge needs a rebase. \pr{1192} changes the lines that the sample reports of \pr{1194} show.}
+\p{The five pull requests are in \code{\verb~|main~}. \pr{1192}, \pr{1193} and \pr{1195} do not depend on each other. \pr{1196} changes the same lines of the scope check in \code{\verb~|rrc~} as \pr{1195}, and it got a rebase. \pr{1194} came last, because the chapter must show the behavior of the other four changes. Its sample reports come from runs with all of them: the report of a test suite has one file row, and each \code{\verb~|fn~} line has the entry count.}
 
 \p{Trees of this session: the changelog entries above, the section [design-source-coverage-usability](design-source-coverage-usability), the open problems [prob-N5WH](prob-N5WH) and [prob-9IOR](prob-9IOR), and a note in [prob-OKFH](prob-OKFH).}

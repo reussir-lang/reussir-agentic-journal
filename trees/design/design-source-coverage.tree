@@ -11,7 +11,7 @@
 \meta{status}{implemented}
 \meta{created}{2026-11-26}
 \meta{completed}{2026-12-06}
-\meta{updated}{2026-12-07}
+\meta{updated}{2026-12-08}
 \import{base-macros}
 
 \p{\strong{Status:} implemented. All parts of the stack merged to \code{\verb~|main~} in \pr{1174}.}
@@ -45,9 +45,9 @@
 }
 
 \subtree[design-source-coverage-usability]{
-\title{Usability changes in review}
+\title{Usability changes}
 
-\p{The session [ses-LREN](ses-LREN) opened these pull requests. They are drafts. This section gives the decisions that they contain.}
+\p{The session [ses-LREN](ses-LREN) made these changes. All of them are in \code{\verb~|main~}. This section gives their decisions.}
 
 \ul{
 \li{Coverage is a build mode, not a target kind. \code{\verb~|rene coverage~} executes each executable target, and it adds \code{\verb~|-runs=0~} only for a fuzz target. The positional arguments go to the executable, and \code{\verb~|--run-arg~} gives an argument that starts with \code{\verb~|-~} (\pr{1193}).}
