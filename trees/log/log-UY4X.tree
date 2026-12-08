@@ -1,0 +1,13 @@
+\title{A \code{\verb~|Sync~} bound is checked again on each ground instance}
+\taxon{Change}
+\date{2026-12-08}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1200}
+\import{base-macros}
+
+\p{A generic with a \code{\verb~|Sync~} bound no longer accepts a type that is not \code{\verb~|Sync~} through a generic caller. Monomorphization checks the bound for each function instance and each record instance, and reports \code{\verb~|this instantiation of `f` binds `T` to a type that is not `Sync`~} with the member that breaks the bound. A program that used this defect now has a compile error. The defect is [prob-296G](prob-296G); the rule is in [the thread-safety design](design-thread-safety-s2-2). \pr{1200} has this change.}
