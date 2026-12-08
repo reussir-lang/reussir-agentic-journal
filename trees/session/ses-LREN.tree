@@ -18,7 +18,7 @@
 \tr{\td{A report had each dependency. For a test suite with one file, the report had 25 files and a total of 10.85\%, and the file of the package had 87.50\%. The scope options had the name of SanitizerCoverage.}\td{\pr{1196}}\td{[log-7Z1U](log-7Z1U)}}
 \tr{\td{A scope in \code{\verb~|extra_flags~} stopped each compile of the profile that had no coverage. The last error line gave the compiler cache as the cause.}\td{\pr{1195}}\td{[log-BH1A](log-BH1A)}}
 \tr{\td{The \code{\verb~|fn~} line of a function had a count only when the body had statements.}\td{\pr{1192}}\td{[log-PGQP](log-PGQP)}}
-\tr{\td{The chapter gave an \code{\verb~|rrc~} command that cannot link without the runtime directories, and a sample report that \code{\verb~|main~} does not give. It had no procedure for a new user.}\td{\pr{1194}}\td{}}
+\tr{\td{The chapter gave an \code{\verb~|rrc~} command that cannot link without the runtime directories, and a sample report that \code{\verb~|main~} does not give. It had no procedure for a new user.}\td{\pr{1194}}\td{[log-OW5B](log-OW5B)}}
 }
 
 \p{The five pull requests are in \code{\verb~|main~}. \pr{1192}, \pr{1193} and \pr{1195} do not depend on each other. \pr{1196} changes the same lines of the scope check in \code{\verb~|rrc~} as \pr{1195}, and it got a rebase. \pr{1194} came last, because the chapter must show the behavior of the other four changes. Its sample reports come from runs with all of them: the report of a test suite has one file row, and each \code{\verb~|fn~} line has the entry count.}
