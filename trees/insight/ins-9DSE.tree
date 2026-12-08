@@ -1,0 +1,10 @@
+\title{\code{\verb~|coro_elide_safe~} does nothing when the callee is \code{\verb~|noinline~}}
+\taxon{Insight}
+\date{2026-12-08}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{async}
+\import{base-macros}
+
+\p{In LLVM 23, \code{\verb~|CoroSplit~} makes the \code{\verb~|.noalloc~} ramp of a switch-resumed coroutine only when the coroutine has a suspend point, has a caller that is a coroutine and marks the call \code{\verb~|coro_elide_safe~}, and is not \code{\verb~|noinline~}. A test that marks the callee \code{\verb~|noinline~} to keep it out of line thus shows no elision. Use \code{\verb~|-inline-threshold=0~} for such a test. A recursive call is also not elided. Source: \code{\verb~|shouldCreateNoAllocVariant~} in \code{\verb~|CoroSplit.cpp~}, found in [ses-OTVS](ses-OTVS).}
