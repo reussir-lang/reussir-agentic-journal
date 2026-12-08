@@ -6,12 +6,13 @@
 \tag{language}
 \tag{compiler}
 \tag{thread-safety}
-\meta{status}{open}
+\meta{status}{closed}
+\meta{completed}{2026-12-08}
 \meta{created}{2026-12-08}
 \import{base-macros}
 
-\p{\strong{Status:} open. \pr{1200} has the correction; changelog entry [log-UY4X](log-UY4X).}
-\p{\strong{Symptom.} A function with the bound \code{\verb~|T: Sync~} accepts a type that is not \code{\verb~|Sync~} when the caller is generic and the type argument is nested. The three programs below compile to MLIR on the main branch at \code{\verb~|e46dd7bf~}. Found in [ses-OTVS](ses-OTVS).}
+\p{\strong{Status:} closed by \pr{1200}; changelog entry [log-UY4X](log-UY4X).}
+\p{\strong{Symptom.} Before the correction, a function with the bound \code{\verb~|T: Sync~} accepted a type that is not \code{\verb~|Sync~} when the caller is generic and the type argument is nested. The three programs below compiled to MLIR on the main branch at \code{\verb~|e46dd7bf~}. Found in [ses-OTVS](ses-OTVS).}
 \pre{\verb~|
 pub struct Plain { value: i64 }
 pub struct [value] Wrap<U> { u: U }
