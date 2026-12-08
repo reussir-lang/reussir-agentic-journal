@@ -1,0 +1,13 @@
+\title{A coverage build has the package as its default scope}
+\taxon{Change}
+\date{2026-12-07}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{tooling}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1196}
+\import{base-macros}
+
+\p{A coverage build of \code{\verb~|rene~} gives counters only to the package of the manifest, unless the profile gives a different scope. The profile fields \code{\verb~|coverage_include~} and \code{\verb~|coverage_exclude~} give the scope, and \code{\verb~|rene~} gives them only to a compile that has coverage. In \code{\verb~|rrc~}, the scope options have the names \code{\verb~|--coverage-include~} and \code{\verb~|--coverage-exclude~}. The names \code{\verb~|--sancov-include~} and \code{\verb~|--sancov-exclude~} select the same options ([design-source-coverage](design-source-coverage)). \pr{1196} has this change.}

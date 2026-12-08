@@ -1,0 +1,26 @@
+\title{Smaller usability gaps of the source coverage commands}
+\taxon{Problem}
+\date{2026-12-07}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{coverage}
+\tag{rene}
+\tag{tooling}
+\meta{status}{open}
+\meta{created}{2026-12-07}
+\import{base-macros}
+
+\p{\strong{Status:} open. Each item is small. No item has a pull request.}
+
+\p{The session [ses-LREN](ses-LREN) used the coverage commands as a new user does. These gaps stay after the pull requests of that session ([design-source-coverage](design-source-coverage)).}
+
+\ul{
+\li{An HTML report needs \code{\verb~|--llvm-cov show -- -format=html -output-dir=DIR~}, and an LCOV file needs \code{\verb~|--llvm-cov export -- -format=lcov~}. Options such as \code{\verb~|--html DIR~} and \code{\verb~|--lcov FILE~} are shorter. They also make the arguments after \code{\verb~|--~} free for the executable.}
+\li{\code{\verb~|rene coverage~} reports only the first LLVM tool that it cannot find. It does not compare the version of the tools with the LLVM version of Reussir. It needs \code{\verb~|llvm-cxxfilt~} also for a report that shows no function name.}
+\li{A wrong corpus path gives an error of libFuzzer and then a general error of \code{\verb~|rene~}. A fuzz target with no corpus argument gives a report of the unit cases only, with no warning.}
+\li{Each run prints the \code{\verb~|INFO~} and \code{\verb~|WARNING~} lines of libFuzzer and the \code{\verb~|compcache::runtime~} lines on \code{\verb~|stderr~}.}
+\li{A coverage executable that runs with no \code{\verb~|LLVM_PROFILE_FILE~} writes \code{\verb~|default.profraw~} in the current directory. The \code{\verb~|.gitignore~} file of \code{\verb~|rene new~} does not ignore it.}
+\li{A profile with \code{\verb~|instrument_coverage = true~} writes to \code{\verb~|<build-dir>/<profile>/coverage/~}. For a profile whose name is \code{\verb~|cov~}, the path is \code{\verb~|reussir-build/cov/coverage/~}.}
+\li{\code{\verb~|rene~} does not include the \code{\verb~|test~} library. A fuzz target thus needs a path dependency on a checkout of Reussir. The bundled \code{\verb~|std~} together with a \code{\verb~|test~} library from a path gives the error \code{\verb~|two packages claim the name `std`~}.}
+\li{With one source file and no package name, \code{\verb~|rrc main.rr --instrument-coverage --sancov-include main::grade~} gave no coverage data. This session did not examine the cause.}
+}

@@ -1,0 +1,13 @@
+\title{The coverage command of rene reports each executable target}
+\taxon{Change}
+\date{2026-12-07}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{tooling}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1193}
+\import{base-macros}
+
+\p{The command \code{\verb~|rene coverage~} accepts each executable target of the manifest. Before, it gave \code{\verb~|-runs=0~} to each target, and thus it was correct only for a fuzz target. The command adds \code{\verb~|-runs=0~} only for a fuzz target. The positional arguments go to the executable: the corpus of a fuzz target, or the arguments of a program. The option \code{\verb~|--run-arg~} gives an argument that starts with \code{\verb~|-~}. No new target kind is necessary, because coverage is a build mode ([design-source-coverage](design-source-coverage)). \pr{1193} has this change.}

@@ -11,7 +11,7 @@
 \meta{status}{implemented}
 \meta{created}{2026-11-26}
 \meta{completed}{2026-12-06}
-\meta{updated}{2026-12-06}
+\meta{updated}{2026-12-07}
 \import{base-macros}
 
 \p{\strong{Status:} implemented. All parts of the stack merged to \code{\verb~|main~} in \pr{1174}.}
@@ -44,14 +44,30 @@
 }
 }
 
+\subtree[design-source-coverage-usability]{
+\title{Usability changes in review}
+
+\p{The session [ses-LREN](ses-LREN) opened these pull requests. They are drafts. This section gives the decisions that they contain.}
+
+\ul{
+\li{Coverage is a build mode, not a target kind. \code{\verb~|rene coverage~} executes each executable target, and it adds \code{\verb~|-runs=0~} only for a fuzz target. The positional arguments go to the executable, and \code{\verb~|--run-arg~} gives an argument that starts with \code{\verb~|-~} (\pr{1193}).}
+\li{The scope options of \code{\verb~|rrc~} have the names \code{\verb~|--coverage-include~} and \code{\verb~|--coverage-exclude~}, because one scope applies to SanitizerCoverage and to source coverage. The old names are aliases (\pr{1196}).}
+\li{The profile fields \code{\verb~|coverage_include~} and \code{\verb~|coverage_exclude~} of \code{\verb~|rene~} give the scope. \code{\verb~|rene~} gives them only to a compile that has coverage. A coverage build with no \code{\verb~|coverage_include~} has the package of the manifest as its scope. In a build with \code{\verb~|--fuzzer~} and \code{\verb~|--instrument-coverage~}, this default also limits SanitizerCoverage (\pr{1196}).}
+\li{\code{\verb~|rrc~} accepts a scope when the compile has no coverage, as clang accepts \code{\verb~|-fprofile-list~}. This removes a strict check. The alternative keeps the check and lets \code{\verb~|rene~} hold back the scope, which the profile fields of \pr{1196} do (\pr{1195}).}
+\li{When a compiler cache producer fails, \code{\verb~|rene~} reports the error of the step that the producer does (\pr{1195}).}
+\li{The location of a \code{\verb~|func.func~} is the declaration of the function, as for a trampoline. \code{\verb~|mir::Function~} has a \code{\verb~|span~} field from HIR, and MIR text writes it as \code{\verb~|in <id> [start..end]~}. The span is optional in the input, thus there is no version change. The entry region and the \code{\verb~|DISubprogram~} line follow this location (\pr{1192}, [prob-N5WH](prob-N5WH)).}
+\li{The chapter starts with a tutorial: one question, four terms, four steps, then a program, a test suite and a fuzz corpus (\pr{1194}).}
+}
+}
+
 \subtree[design-source-coverage-open]{
 \title{Open questions}
 
 \ul{
-\li{The span of counter 0 is the body expression, and a \code{\verb~|match~} arm span omits its pattern. MIR keeps no span for a declaration or pattern.}
+\li{The span of counter 0 is the body expression, and a \code{\verb~|match~} arm span omits its pattern. MIR keeps no span for a declaration or pattern. \pr{1192} gives counter 0 the span of the declaration. The pattern part stays open.}
 \li{A condition in a variable gets no branch region. The right operand of \code{\verb~|&&~} or \code{\verb~|||~} gets no branch region without counter expressions or more counters.}
 \li{The harness writes no profile when \code{\verb~|libFuzzer~} stops on a timeout, a memory limit or a call to \code{\verb~|exit~}. Continuous mode (\code{\verb~|\%c~}) can keep the profile.}
 \li{The PGO names of private functions change when \code{\verb~|--codegen-units~} gives them external linkage.}
-\li{Problems found during this work: [prob-J81O](prob-J81O), [prob-DLUF](prob-DLUF), [prob-TWW0](prob-TWW0), [prob-651X](prob-651X), [prob-SXH9](prob-SXH9), [prob-OKFH](prob-OKFH).}
+\li{Problems found during this work: [prob-J81O](prob-J81O), [prob-DLUF](prob-DLUF), [prob-TWW0](prob-TWW0), [prob-651X](prob-651X), [prob-SXH9](prob-SXH9), [prob-OKFH](prob-OKFH), [prob-N5WH](prob-N5WH), [prob-9IOR](prob-9IOR).}
 }
 }

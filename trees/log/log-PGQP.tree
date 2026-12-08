@@ -1,0 +1,13 @@
+\title{A coverage report counts the declaration line of each function}
+\taxon{Change}
+\date{2026-12-07}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{tooling}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1192}
+\import{base-macros}
+
+\p{In \code{\verb~|llvm-cov show~}, the \code{\verb~|fn~} line and the last brace line of each function have the entry count. Before, a function with a body of one expression had no count on these lines, and a function with statements had a count. The function location is the span of the declaration. Thus the \code{\verb~|DISubprogram~} line of a function is the first line of its declaration ([design-source-coverage](design-source-coverage), [prob-N5WH](prob-N5WH)). \pr{1192} has this change.}

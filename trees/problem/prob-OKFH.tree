@@ -9,6 +9,7 @@
 \tag{agents}
 \meta{status}{open}
 \meta{created}{2026-11-29}
+\meta{updated}{2026-12-07}
 \import{base-macros}
 
 \p{\strong{Status:} open. The parts are on the stack branch of [design-source-coverage](design-source-coverage). No command connects them.}
@@ -66,4 +67,6 @@
 }
 
 \p{A related question is the coverage scope. A fuzz build removes the \code{\verb~|test~} package from the scope when the command line gives no include path. The report then has no data for the generators and the domains of the test library.}
+
+\p{Two draft pull requests of [ses-LREN](ses-LREN) change parts of this text. \pr{1193} lets \code{\verb~|rene coverage~} execute a target that is not a fuzz target, and it keeps \code{\verb~|-runs=0~} for a fuzz target. Thus the command still cannot fuzz. \pr{1196} makes the package of the manifest the default scope of a coverage build. The profile field \code{\verb~|coverage_include~} can add the \code{\verb~|test~} package.}
 }

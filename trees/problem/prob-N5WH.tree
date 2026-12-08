@@ -1,0 +1,21 @@
+\title{The function location starts at the first attribute of the declaration}
+\taxon{Problem}
+\date{2026-12-07}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{coverage}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-07}
+\import{base-macros}
+
+\p{\strong{Status:} open. A decision is necessary: one span for the item, or a second span that starts at the \code{\verb~|fn~} keyword.}
+
+\p{\pr{1192} gives each function the location of its declaration. The location comes from the item span in HIR, and that span starts at the first outer attribute. The coverage pass and the debug info read this location ([design-source-coverage](design-source-coverage)).}
+
+\ul{
+\li{In \code{\verb~|llvm-cov show~}, an attribute line such as \code{\verb~|#[main]~} shows the entry count of the function.}
+\li{The \code{\verb~|DISubprogram~} line of a function with an attribute is the line of the attribute, not the line of the \code{\verb~|fn~} keyword.}
+}
+
+\p{A fix needs a second span in HIR for the declaration without its attributes. The HIR text and the interface file must then keep that span, because each serialized form must make a complete round trip.}

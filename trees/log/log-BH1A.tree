@@ -1,0 +1,13 @@
+\title{A coverage scope does not stop a compile that has no coverage}
+\taxon{Change}
+\date{2026-12-07}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{tooling}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1195}
+\import{base-macros}
+
+\p{\code{\verb~|rrc~} accepts \code{\verb~|--sancov-include~} and \code{\verb~|--sancov-exclude~} when the compile has no \code{\verb~|--fuzzer~}, \code{\verb~|--sancov~} or \code{\verb~|--instrument-coverage~}. The scope then selects nothing. Thus a profile of \code{\verb~|rene~} that gives a scope in \code{\verb~|extra_flags~} can make a usual build. When the compile of a bundled library or the build of the runtime fails, \code{\verb~|rene~} shows the error of that step. Before, it showed only \code{\verb~|compiler cache (RENE_CACHE_DIR): cache producer failed~} ([design-source-coverage](design-source-coverage)). \pr{1195} has this change.}
