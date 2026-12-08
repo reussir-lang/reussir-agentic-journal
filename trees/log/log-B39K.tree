@@ -1,0 +1,13 @@
+\title{An \code{\verb~|Arc~} closure can be made and called}
+\taxon{Change}
+\date{2026-12-08}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1202}
+\import{base-macros}
+
+\p{A closure literal takes the \code{\verb~|Arc~} coloring from its expected type, for example as the result of a function that returns \code{\verb~|Arc<(i64) -> i64>~}. Each value that the literal captures must be \code{\verb~|Sync~}. A call and a partial application accept the \code{\verb~|Arc~} closure, and the result of a partial application is an \code{\verb~|Arc~} closure. A named function is not accepted where an \code{\verb~|Arc~} closure is expected; write a literal that calls it. The rules are in [the thread-safety design](design-thread-safety-s3-2). \pr{1202} has this change.}

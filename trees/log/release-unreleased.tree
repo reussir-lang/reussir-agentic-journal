@@ -10,6 +10,8 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-B39K}
+\transclude{log-715E}
 \transclude{log-UY4X}
 \transclude{log-QBSW}
 \transclude{log-9FAP}

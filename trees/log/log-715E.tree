@@ -1,0 +1,13 @@
+\title{An \code{\verb~|Arc~} array can be made and used}
+\taxon{Change}
+\date{2026-12-08}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1201}
+\import{base-macros}
+
+\p{\code{\verb~|array::splat~} and \code{\verb~|array::tabulate~} take an \code{\verb~|Arc~} array type argument, for example \code{\verb~|array::splat<Arc<[i64; 4]>>(1)~}. \code{\verb~|get~}, \code{\verb~|set~}, \code{\verb~|fold~} and \code{\verb~|dim~} accept the \code{\verb~|Arc~} array, and \code{\verb~|set~} gives an \code{\verb~|Arc~} array. An array element can be the \code{\verb~|Arc~} coloring of a shared record or of a \code{\verb~|Nat~} or \code{\verb~|Int~}, in a plain array and in an \code{\verb~|Arc~} array. The rules are in [the thread-safety design](design-thread-safety-s3). \pr{1201} has this change.}
