@@ -10,7 +10,7 @@
 \meta{created}{2026-12-08}
 \import{base-macros}
 
-\p{\strong{Status:} open. The maintainer has the proposals below for a decision. None is accepted.}
+\p{\strong{Status:} open. The maintainer has the proposals below for a decision. None is accepted. On 2026-12-10, \pr{1201} to \pr{1205} gave constructors and lowering to \code{\verb~|Arc~} arrays and \code{\verb~|Arc~} closures; the table has the new result for that row. The other rows are as measured on 2026-12-08.}
 \p{This tree records what [the thread-safety design](design-thread-safety) permits in practice on the main branch at \code{\verb~|e46dd7bf~}. Each result was measured with \code{\verb~|rrc~} in [ses-OTVS](ses-OTVS), unless the row says that it was read.}
 \table{
 \tr{\th{Value or operation}\th{Result}\th{Reason}}
@@ -23,7 +23,7 @@
 \tr{\td{\code{\verb~|impl Trait for Arc<X>~}}\td{rejected}\td{The message is \code{\verb~|cannot define methods for unknown type `Arc`~}.}}
 \tr{\td{A plain value changed to its \code{\verb~|Arc~} form}\td{written for each type}\td{The language has no conversion.}}
 \tr{\td{\code{\verb~|String~}, \code{\verb~|Vec~}, \code{\verb~|HashMap~} and the other containers with a Rust box}\td{rejected}\td{The count of the Rust box is not atomic.}}
-\tr{\td{A closure or an array}\td{type only}\td{The type is accepted. No constructor and no lowering are available.}}
+\tr{\td{A closure or an array}\td{accepted since \pr{1201} and \pr{1202}}\td{\code{\verb~|array::splat<Arc<[T; n]>>(v)~} makes the array. A closure literal takes the coloring from its expected type, and each capture must be \code{\verb~|Sync~}.}}
 \tr{\td{\code{\verb~|Mutex~} of a tuple or of a \code{\verb~|Nullable~}, and \code{\verb~|Atomic<bool>~}}\td{rejected}\td{The slot shape is not permitted.}}
 \tr{\td{An \code{\verb~|Arc~} or a cell as a parameter of an \code{\verb~|#[ffi(import)]~} function}\td{rejected}\td{The boundary does not have these types.}}
 \tr{\td{The start of a thread}\td{in a C or Rust driver, read in the tests}\td{The language has no function for it. A trampoline accepts each type, thus the driver can give a plain value to two threads.}}
@@ -35,7 +35,7 @@
 \li{Make an atomic instance of each function on demand. A call with an \code{\verb~|Arc<X>~} argument for an \code{\verb~|X~} parameter selects it. In the instance, each shared record, closure, array and big integer is \code{\verb~|Arc~}. A body that uses a plain cell, a regional record, a kernel value or a Rust box has no atomic instance.}
 \li{Below an \code{\verb~|Arc~}, promote each bare shared member, not only the members of the recursive group. The argument of [the recursive group rule](design-thread-safety-s3-3) applies to the other members also.}
 \li{Let the compiler derive \code{\verb~|share~} and \code{\verb~|unshare~} between \code{\verb~|X~} and \code{\verb~|Arc<X>~}. A box with one owner changes in place. A box with more owners is copied.}
-\li{Add \code{\verb~|spawn~} and \code{\verb~|join~} to core with \code{\verb~|Sync~} bounds, on a pool in \code{\verb~|reussir-rt~}. This needs the \code{\verb~|Arc~} closures of [the design](design-thread-safety-s3-2).}
+\li{Add \code{\verb~|spawn~} and \code{\verb~|join~} to core with \code{\verb~|Sync~} bounds, on a pool in \code{\verb~|reussir-rt~}. This needs the \code{\verb~|Arc~} closures of [the design](design-thread-safety-s3-2), which are available since \pr{1202}.}
 \li{Let \code{\verb~|Arc~} values and sync cells go through the Rust boundary in a wrapper that is \code{\verb~|Send~} and \code{\verb~|Sync~}. Give the Rust box a form with an atomic count.}
 }
 \p{Related: [prob-296G](prob-296G) must be corrected before a function uses a \code{\verb~|Sync~} bound to guard a thread.}
