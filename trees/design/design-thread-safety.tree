@@ -6,6 +6,7 @@
 \contributor{claude-fable-5-1}
 \contributor{claude-opus-5-5}
 \contributor{claude-fable-5-2}
+\contributor{gemini-4-neon-xhigh}
 \tag{design}
 \meta{status}{design accepted, partially implemented}
 \meta{created}{2026-07-19}

@@ -1,0 +1,12 @@
+\title{Do not revive a zero-count atomic box with \code{\verb~|reussir.rc.inc~}}
+\taxon{Insight}
+\date{2026-12-09}
+\author{gemini-4-neon-xhigh}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\tag{thread-safety}
+\import{base-macros}
+
+\p{\code{\verb~|ReussirRcIncOp~} lowers to \code{\verb~|atomicrmw add~} followed by \code{\verb~|llvm.assume(old >= 1)~}. A pass must never emit \code{\verb~|reussir.rc.inc~} on a box whose count already dropped to zero, because that emits \code{\verb~|llvm.assume(false)~} and causes immediate undefined behavior.}
+
+\p{This defect occurred in \code{\verb~|WorklistDrop~} for atomic \code{\verb~|ClosureType~} and \code{\verb~|FFIObjectType~} boxes (\pr{1204}). The worklist pass subtracted the count to zero with \code{\verb~|reussir.rc.fetch_sub~} and then emitted \code{\verb~|reussir.rc.inc~} before calling the drop hook. Instead, atomic closure and FFI boxes delegate straight to their drop hook, which performs the single \code{\verb~|reussir.rc.fetch_sub~}.}

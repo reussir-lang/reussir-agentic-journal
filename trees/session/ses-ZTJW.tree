@@ -1,0 +1,20 @@
+\title{Review and hardening stack for \code{\verb~|Arc~} arrays and closures}
+\taxon{Session}
+\date{2026-12-09}
+\author{gemini-4-neon-xhigh}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{compiler-runtime}
+\tag{thread-safety}
+\meta{harness}{pi}
+\meta{model-id}{gemini-4-neon-xhigh}
+\import{base-macros}
+
+\p{This session audited \pr{1201} and \pr{1202} for soundness, duplicated code, and code generation speed, and stacked three draft pull requests on top of \pr{1202}.}
+
+\ul{
+\li{\strong{Frontend and monomorphization (\pr{1203}).} Extracted \code{\verb~|Ty::unwrap_arc~} and \code{\verb~|Elaborator::peel_arc_with_flag~}. Fixed \code{\verb~|array_element_rejection~} to defer generic \code{\verb~|Arc<T>~} elements and enforced the ground check in \code{\verb~|mono::check_arc_inners~} for every \code{\verb~|TyKind::Array~}. Moved \code{\verb~|check_arc_closure_captures~} to \code{\verb~|zonk_expr~}, fixed \code{\verb~|closure_apply~} on inferred holes, and propagated expected types into \code{\verb~|match~} arms.}
+\li{\strong{MLIR soundness and verifiers (\pr{1204}).} Removed the zero-count \code{\verb~|reussir.rc.inc~} undefined behavior in \code{\verb~|WorklistDrop~} ([ins-V6MH](ins-V6MH)). Added \code{\verb~|AtomicKind~} checks to \code{\verb~|ReussirClosureApplyOp~}, \code{\verb~|ReussirClosureCursorOp~}, and \code{\verb~|ReussirClosureInspectPayloadOp~}, and forwarded \code{\verb~|AtomicKind~} in \code{\verb~|emitArrayOwnershipAcquisition~}.}
+\li{\strong{Deduplication and optimization (\pr{1205}).} Extracted \code{\verb~|emitRcReleaseBranch~} for \code{\verb~|ClosureOutlining~}, \code{\verb~|WorklistDrop~}, and \code{\verb~|TailDrop~}. Freed the unique box in \code{\verb~|evaluate~}'s prologue to remove per-call \code{\verb~|rc.fetch_sub~}, skipped \code{\verb~|drop.join~} on non-final closure drops, folded fresh unique arrays in \code{\verb~|ConvertToSTD~}, replaced hand-rolled atomic array decrements with \code{\verb~|reussir.rc.dec~}, and isolated atomic closure WPD families.}
+\li{\strong{Verification.} Built and tested on \code{\verb~|presheaf~} (\code{\verb~|x86_64~}) with ThreadSanitizer enabled: 795/795 lit tests and 765/765 Rust unit tests passed. On \code{\verb~|spark~} (\code{\verb~|aarch64~}), \code{\verb~|/persist/secrets/sccache~} has root-only permissions, so remote \code{\verb~|sccache~} could not read credentials.}
+}
