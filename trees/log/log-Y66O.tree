@@ -1,0 +1,15 @@
+\title{A call of an \code{\verb~|Arc~} closure does no atomic decrease}
+\taxon{Change}
+\date{2026-12-10}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1205}
+\import{base-macros}
+
+\p{The \code{\verb~|evaluate~} function of a closure reads the captured values and then frees the box before the body. Before, it decreased the count after the body, which was one atomic subtraction for each call of an \code{\verb~|Arc~} closure. \code{\verb~|closure.eval~} thus needs a unique box, and \code{\verb~|closure.uniqify~} gives one. The drop function of a closure decreases the count in its entry function and starts the worklist only for the last reference. \code{\verb~|array::set~} writes in place, with no uniqueness test, when the same function made the array and no second owner exists. A plain closure and an \code{\verb~|Arc~} closure with the same result type have different type identifiers for whole-program devirtualization. See item 3 of [the implementation status](design-thread-safety-s7).}
+
+\p{Merged on \code{\verb~|main~} at \code{\verb~|d82db9bf~} in \pr{1205}. No benchmark run is recorded for this change.}

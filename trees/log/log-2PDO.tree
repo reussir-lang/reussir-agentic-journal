@@ -1,0 +1,15 @@
+\title{The drop of an \code{\verb~|Arc~} closure in a recursive \code{\verb~|Arc~} record has defined behavior}
+\taxon{Change}
+\date{2026-12-10}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1204}
+\import{base-macros}
+
+\p{The worklist drop of a recursive record decreased the count of an atomic closure box or an atomic foreign object box to zero. It then increased the count again before it called the drop function of the box. The increase has the precondition that the count is not zero. Thus optimized code had undefined behavior. The worklist drop now gives the box to its drop function with no change of the count, and the drop function does the one decrease. The verifier rejects a \code{\verb~|closure.apply~}, a \code{\verb~|closure.cursor~} and a \code{\verb~|closure.inspect_payload~} whose result does not have the atomic kind of its operand. See item 3 of [the implementation status](design-thread-safety-s7).}
+
+\p{Merged on \code{\verb~|main~} at \code{\verb~|58799244~} in \pr{1204}.}

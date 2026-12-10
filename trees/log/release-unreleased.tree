@@ -10,6 +10,7 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-7OH2}
 \transclude{log-B39K}
 \transclude{log-715E}
 \transclude{log-UY4X}
@@ -59,6 +60,8 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-Y66O}
+\transclude{log-2PDO}
 \transclude{log-7OVI}
 \transclude{log-HPKU}
 \transclude{log-ETSR}

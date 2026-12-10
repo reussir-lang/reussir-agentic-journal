@@ -1,0 +1,15 @@
+\title{A closure literal in a \code{\verb~|match~} arm takes the \code{\verb~|Arc~} coloring}
+\taxon{Change}
+\date{2026-12-10}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1203}
+\import{base-macros}
+
+\p{Each arm of a \code{\verb~|match~} gets the expected type of the \code{\verb~|match~}. Thus a closure literal in an arm takes the \code{\verb~|Arc~} coloring, as a literal in the result position of a function does. A call accepts an \code{\verb~|Arc~} closure whose type comes from inference, for example the result of a generic identity function. The capture check of an \code{\verb~|Arc~} closure runs after inference. Thus it also rejects a capture whose type comes from inference. An array element of type \code{\verb~|Arc<T>~} with a generic \code{\verb~|T~} is accepted, and monomorphization checks the element of each ground array type. The diagnostic for an \code{\verb~|Arc~} element that is not accepted gives the kind of the element. The rules are in [the thread-safety design](design-thread-safety-s3-2).}
+
+\p{Merged on \code{\verb~|main~} at \code{\verb~|c146679f~} in \pr{1203}.}

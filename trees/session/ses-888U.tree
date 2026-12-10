@@ -1,0 +1,40 @@
+\title{Review and merge of the Arc array and closure stack}
+\taxon{Session}
+\date{2026-12-10}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{thread-safety}
+\tag{mlir}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-fable-5-2}
+\import{base-macros}
+
+\p{This session reviewed the five stacked pull requests \pr{1201} to \pr{1205}, corrected three defects, and merged them into \code{\verb~|main~}. The pull requests complete items 3 and 4 of [the implementation status](design-thread-safety-s7). The scope of the review was the change set of the pull requests. The review read each diff and checked each concern against the code at the top of the stack.}
+
+\table{
+\tr{\th{Pull request}\th{Result of the review}\th{Merge commit}\th{Changelog}}
+\tr{\td{\pr{1201}}\td{No change.}\td{\code{\verb~|7c4d9131~}}\td{[log-715E](log-715E)}}
+\tr{\td{\pr{1202}}\td{No change.}\td{\code{\verb~|bf985d54~}}\td{[log-B39K](log-B39K)}}
+\tr{\td{\pr{1203}}\td{The hint for a plain array where an \code{\verb~|Arc~} array is expected had a run of 26 spaces. The string had no line continuation. Corrected.}\td{\code{\verb~|c146679f~}}\td{[log-7OH2](log-7OH2)}}
+\tr{\td{\pr{1204}}\td{No change.}\td{\code{\verb~|58799244~}}\td{[log-2PDO](log-2PDO)}}
+\tr{\td{\pr{1205}}\td{One commit had only \code{\verb~|clang-format~} changes and the message of \pr{1204}. It made one paragraph from the table above \code{\verb~|canFinishInline~}. The session put that commit into the main commit and restored the table. \code{\verb~|emitRcReleaseBranch~} had a parameter \code{\verb~|expectedLast~} that no caller gave. Removed.}\td{\code{\verb~|d82db9bf~}}\td{[log-Y66O](log-Y66O)}}
+}
+
+\p{\strong{What the review confirmed in the code.}}
+
+\ul{
+\li{After \pr{1204}, no path decreases the count of an atomic closure box or an atomic foreign object box before \code{\verb~|releaseFunction~}. \code{\verb~|emitWorklistDecrement~} gives the box to the release. The loop for array elements that stay alive does not take these boxes. \code{\verb~|classify~} gives \code{\verb~|Ordered~} for them, and thus \code{\verb~|releasePure~} does not get them.}
+\li{The \code{\verb~|evaluate~} function of \pr{1205} frees the box before the body. This is correct because \code{\verb~|closure_call~} in the code generator always emits \code{\verb~|closure.uniqify~} before \code{\verb~|closure.eval~}, also for a call with no argument.}
+\li{The copy path of an atomic \code{\verb~|array.with_unique_view~} emits \code{\verb~|rc.dec~}. The first \code{\verb~|ConvertToSTD~} run lowers this operation. That run comes before the \code{\verb~|AcquireDropExpansion~} run that expands a decrement.}
+\li{\code{\verb~|ConvertToSTD~} writes in place only when each other user of the new array is a read-only borrow. The count of such an array is 1.}
+\li{The capture check of \pr{1203} runs in \code{\verb~|zonk_expr~} after \code{\verb~|zonk_kind~}. Thus the capture types have no holes. \code{\verb~|VarEnv~} keeps each variable definition, and thus the diagnostic can give the name.}
+}
+
+\p{\strong{Merge.} The maintainer asked for a squash merge of each pull request with the administrator override, and not through the merge queue. \pr{1201} was merged first. For each subsequent pull request, the session rebased the branch onto \code{\verb~|main~}, pushed it, changed the base to \code{\verb~|main~} and merged it. The tree of \code{\verb~|main~} at \code{\verb~|d82db9bf~} is equal to the tree of the top of the rebased stack.}
+
+\p{\strong{Verification.} The 679 unit tests of \code{\verb~|reussir-core~} pass on the top of the stack. \code{\verb~|rustfmt~} and \code{\verb~|clang-format~} give no change for the corrected lines. The session made no local build of the MLIR libraries and ran no lit test. Before the merges, the remote checks ran only for \pr{1201}, because the other pull requests had a stacked base. The checks of \code{\verb~|main~} for \code{\verb~|d82db9bf~} were in progress when this tree was written.}
+
+\p{\strong{Not done.} \pr{1205} changes the code of each closure and of each array, and no benchmark run is recorded for it. The description of \code{\verb~|closure.eval~} in \code{\verb~|ReussirOps.td~} does not give the precondition of a unique box. No test checks the drop of an array of atomic foreign object boxes after \pr{1204}.}
+
+\p{Trees of this session: the changelog entries [log-7OH2](log-7OH2), [log-2PDO](log-2PDO) and [log-Y66O](log-Y66O), and items 3 and 4 of [the implementation status](design-thread-safety-s7).}
