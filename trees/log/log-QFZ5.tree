@@ -1,0 +1,14 @@
+\title{An \code{\verb~|Arc~} box that a constructor reuses gets its count again}
+\taxon{Change}
+\date{2026-12-10}
+\author{claude-fable-5-2}
+\contributor{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1206}
+\import{base-macros}
+
+\p{A constructor of an \code{\verb~|Arc~} record that reused the memory of a released \code{\verb~|Arc~} box gave a box with a count of 0. The program then leaked the box or freed it while it was in use. The reused box now gets a count of 1. Programs with plain boxes have the same code as before. The defect is [prob-SBNZ](prob-SBNZ). \pr{1206} has this change.}

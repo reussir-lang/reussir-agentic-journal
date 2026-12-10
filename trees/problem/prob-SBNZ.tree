@@ -1,0 +1,27 @@
+\title{An \code{\verb~|Arc~} box that a constructor reuses starts with a count of 0}
+\taxon{Problem}
+\date{2026-12-10}
+\author{claude-fable-5-2}
+\contributor{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{thread-safety}
+\tag{memory-reuse}
+\meta{status}{open}
+\meta{created}{2026-12-10}
+\import{base-macros}
+
+\p{\strong{Status:} open. \pr{1206} has the correction; changelog entry [log-QFZ5](log-QFZ5).}
+
+\p{\strong{Symptom.} On \code{\verb~|main~} at \code{\verb~|d82db9bf~}, at \code{\verb~|-Onone~} and at \code{\verb~|-Oaggressive~}, the function below gives back the box of its argument with a count of 0. A C driver that reads the count word prints \code{\verb~|reused=1 count=0~}. A mutation campaign found the defect: it changed the boxes of the conversion tests to atomic boxes, in [ses-OTVS](ses-OTVS).}
+
+\pre{\verb~|
+pub struct Leaf { v: i64 }
+pub fn bump(a: Arc<Leaf>) -> Arc<Leaf> { Arc<Leaf> { v: a.v + 1 } }
+~}
+
+\p{\strong{Effect.} The next release of the box reads a count that is not 1, takes the shared path and does not free the box. A retain and then a release free a box that is in use. \code{\verb~|rc.inc~} breaks its assumption that the count was 1 or more. With 150 generated programs on four threads, \code{\verb~|main~} failed 26 of 300 plain runs with a segmentation fault, 102 of 300 runs with the address and leak sanitizers, and 6 of 300 runs with ThreadSanitizer. With the correction no run failed.}
+
+\p{\strong{Cause.} The release of a plain box with one owner does not write the count, thus the count stays 1. The release of an atomic box is one \code{\verb~|rc.fetch_sub~}, which leaves 0. \code{\verb~|RcCreateSink~} gave \code{\verb~|skip_rc~} to each create in the reuse branch of an expanded \code{\verb~|token.ensure~}, thus the reused atomic box kept the count 0. No other pass sets \code{\verb~|skip_rc~}. The defect is older than \pr{1200}: it started with the atomic decrement. Since \pr{1205} the copy path of an \code{\verb~|Arc~} array also reaches it.}
+
+\p{\strong{Correction, \pr{1206}.} \code{\verb~|RcCreateSink~} sets \code{\verb~|skip_rc~} only when each source of the reused token is a box that a plain decrement released. A token with a source that the pass cannot trace keeps the count store. The \code{\verb~|-Oaggressive~} LLVM IR of \code{\verb~|core~}, of \code{\verb~|std~} and of 215 of the 218 frontend tests does not change; the three that change are \code{\verb~|Arc~} tests.}
