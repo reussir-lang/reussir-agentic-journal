@@ -10,7 +10,7 @@
 \tag{design}
 \meta{status}{design accepted, partially implemented}
 \meta{created}{2026-07-19}
-\meta{updated}{2026-12-10}
+\meta{updated}{2026-12-11}
 \meta{origin}{docs/design/thread-safety.md}
 \import{base-macros}
 
@@ -227,6 +227,8 @@ enum List<T> { Nil, Cons(T, List<T>) }
 \tr{\td{flatlock}\td{yes}\td{\strong{\code{\verb~|Sync(τ)~}}, memref-element}\td{ops inside \code{\verb~|sync.combining_lock.critical_section~}; the body may execute on the \em{combining thread}, results return via a captured stack slot}}
 \tr{\td{rwlock}\td{yes}\td{\strong{\code{\verb~|Sync(τ)~}}, memref-element}\td{\code{\verb~|get~}/\code{\verb~|rdlock~} under the read lock (concurrent), \code{\verb~|set~}/\code{\verb~|rmw~} under the write lock}}
 }
+
+\p{\strong{Combine limit of a flatlock cell.} The combining lock of a \code{\verb~|FlatLock~} cell has no combine limit by default: the thread that becomes the combiner runs the queued critical sections until the queue is empty. \code{\verb~|get~}, \code{\verb~|set~} and \code{\verb~|rmw~} keep this behavior. The program can choose a limit for one access with \code{\verb~|get_bounded~}, \code{\verb~|set_bounded~} or \code{\verb~|rmw_bounded~}, which take a \code{\verb~|u64~} limit after the cell. The limit is a run-time value. The combiner then runs at most that many queued critical sections, its own included, and 0 has the same effect as 1. The rejected alternative, one limit for each \code{\verb~|FlatLock~} cell, is [dec-PT33](dec-PT33). Implemented by \pr{1210}.}
 }
 
 \subtree[design-thread-safety-s4-3]{

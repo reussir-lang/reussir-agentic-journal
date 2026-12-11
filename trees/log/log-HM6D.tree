@@ -1,4 +1,4 @@
-\title{FlatLock cells use a finite combine limit}
+\title{FlatLock cell accesses with a combine limit}
 \taxon{Change}
 \date{2026-12-10}
 \author{claude-opus-5-5}
@@ -8,6 +8,7 @@
 \tag{unreleased}
 \meta{release}{Unreleased}
 \meta{pr}{1210}
+\meta{updated}{2026-12-11}
 \import{base-macros}
 
-\p{A \code{\verb~|FlatLock~} critical section now has a combine limit of 4096 (a proposal, see the decision). Before, one thread could serve the other threads for seconds and not return, while new threads came. Now no thread waits more than a few milliseconds in the measurements, and the throughput at low contention does not change. See [dec-PT33](dec-PT33). \pr{1210}.}
+\p{\code{\verb~|core::intrinsic::cell~} has three new accesses for a \code{\verb~|FlatLock~} cell: \code{\verb~|get_bounded(cell, limit)~}, \code{\verb~|set_bounded(cell, limit, value)~} and \code{\verb~|rmw_bounded(cell, limit, update)~}. The \code{\verb~|u64~} limit is a run-time value. The thread that becomes the combiner runs at most that many queued critical sections, its own included, and 0 has the same effect as 1. \code{\verb~|get~}, \code{\verb~|set~} and \code{\verb~|rmw~} do not change and set no limit. See the flatlock text in [design-thread-safety](design-thread-safety). \pr{1210}.}
