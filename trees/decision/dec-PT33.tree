@@ -28,7 +28,7 @@
 \tr{\td{mutex}\td{60 \%}\td{39 \%}\td{88 ms}}
 }
 
-\p{The spread between the runs of one cell has a median of 1 to 3 \%. At 1 to 4 threads, all limits of 64 and larger have a median of 100 \% of unlimited. With a limit of 100, the map body keeps 60 \%.}
+\p{The spread between the runs of one cell has a median of 1 to 3 \%. At 1 to 4 threads, all limits of 64 and larger have a median of 100 \% of unlimited. At 8 to 128 threads, a limit of 100 keeps 60 \% for the map body.}
 
 \p{\strong{Rule for the choice.} A larger limit replaces a smaller one only if it gains at least 5 points of map throughput at 8 to 128 threads. Its longest wait must stay below 50 ms, and its worst min/max operations must stay above the value of the mutex.}
 
