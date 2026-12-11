@@ -5,11 +5,11 @@
 \contributor{schrodingerzy}
 \tag{compiler-runtime}
 \tag{concurrency}
-\meta{status}{accepted}
+\meta{status}{draft}
 \meta{created}{2026-12-10}
 \import{base-macros}
 
-\p{\strong{Status:} accepted. Implemented by \pr{1210}, which is stacked on \pr{1207}.}
+\p{\strong{Status:} draft. \pr{1210}, which is stacked on \pr{1207}, proposes this limit. The maintainer has not accepted it. The sweep did not measure a limit larger than 1024.}
 
 \p{\strong{Context.} A \code{\verb~|FlatLock~} cell lowers to a combining-lock critical section. Before \pr{1210}, the lowering gave no \code{\verb~|combine_limit~}, so the runtime used \code{\verb~|usize::MAX~}. A combiner then serves new arrivals while they come. Its own thread does not return during that time. In a 2 s run at 8 to 128 threads, some threads completed 0 operations, and the longest wait of one thread was 2001 ms.}
 
