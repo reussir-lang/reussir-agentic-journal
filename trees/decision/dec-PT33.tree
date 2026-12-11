@@ -5,12 +5,12 @@
 \contributor{schrodingerzy}
 \tag{compiler-runtime}
 \tag{concurrency}
-\meta{status}{draft}
+\meta{status}{rejected}
 \meta{created}{2026-12-10}
 \meta{updated}{2026-12-11}
 \import{base-macros}
 
-\p{\strong{Status:} draft. \pr{1210}, which is stacked on \pr{1207}, proposes this limit. The maintainer has not accepted it.}
+\p{\strong{Status:} rejected. The maintainer rejected a limit that applies to each \code{\verb~|FlatLock~} cell. Combining with no limit is the design of the lock, and the default does not change. A limit must be a choice of the program: Reussir must supply an access with a limit together with the access that has no limit. The measurements below stay as data for that choice. \pr{1210} does not merge in its first form.}
 
 \p{\strong{Context.} A \code{\verb~|FlatLock~} cell lowers to a combining-lock critical section. Before \pr{1210}, the lowering gave no \code{\verb~|combine_limit~}, so the runtime used \code{\verb~|usize::MAX~}. A combiner then serves new arrivals while they come. Its own thread does not return during that time. In a 2 s run at 8 to 128 threads, some threads completed only 1 operation, while other threads completed thousands. The longest wait of one thread was 2001 ms.}
 
