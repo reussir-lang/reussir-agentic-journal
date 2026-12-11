@@ -16,6 +16,6 @@
 
 \p{\strong{Defects that were fixed.} The combine limit lost a critical section when the limit stopped a combiner. The slow-path node was a dynamic alloca, so a loop used more stack on each contended iteration. Its stores had \code{\verb~|!invariant.group~}. The runtime kept a reference to a node or a futex that can be freed. The Miri futex model kept its wait queue in the futex.}
 
-\p{\strong{Combine limit.} Without a combine limit, one thread can combine for other threads for seconds while new threads arrive. A sweep of limits chose 1024 for \code{\verb~|FlatLock~} cells, see [dec-PT33](dec-PT33). \pr{1210} implements it on top of \pr{1207}. The changelog entry is [log-HM6D](log-HM6D).}
+\p{\strong{Combine limit.} Without a combine limit, one thread can combine for other threads for seconds while new threads arrive. A sweep of limits proposes 4096 for \code{\verb~|FlatLock~} cells, see [dec-PT33](dec-PT33). \pr{1210} implements it on top of \pr{1207}. The changelog entry is [log-HM6D](log-HM6D).}
 
 \p{\strong{Open.} With a one-increment body at 8 or more threads, the combining lock is 1.5 to 33 times slower than the mutex, for each limit. The futex wake and sleep for each queued node causes this. A longer spin before sleep and a spin before the first queued head parks are not implemented.}
