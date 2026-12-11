@@ -1,0 +1,17 @@
+\title{Loop state of a while loop carries uniqueness}
+\taxon{Change}
+\date{2026-12-10}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1209}
+\import{base-macros}
+
+\p{At \code{\verb~|-Oaggressive~}, \code{\verb~|reussir-unique-carrying-recursion-analysis~} now proves which counted members of the state of an \code{\verb~|scf.while~} are unique when each loop region starts ([prob-JY5N](prob-JY5N)). It asserts these members with \code{\verb~|reussir.rc.assume_unique~} at the start of the two regions. A loop result is unique when the initial values of the proven members are unique.}
+
+\p{A member is proven when its initial value is unique, the condition forwards it and keeps no reference to it, and the body yields a new box, an immediate, or a proven member that it forwards one time. The analysis follows the members through \code{\verb~|record.compound~} and \code{\verb~|record.extract~}. The frontend lowering of \code{\verb~|while~} does not change.}
+
+\p{The tests of the count go away in loops that update an array or make a record again in each round. An array \code{\verb~|set~} in each round goes from 15.22 to 11.22 instructions, and a record made again in each round goes from 13.00 to 1.50. These are the same numbers as the recursion. An \code{\verb~|Arc~} member is asserted too, but LLVM does not use the assumption, and the loop gets one more acquire load in each round. \pr{1209}. Details are in [ses-AQG8](ses-AQG8).}

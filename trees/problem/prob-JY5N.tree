@@ -8,9 +8,10 @@
 \tag{memory-reuse}
 \meta{status}{open}
 \meta{created}{2026-12-10}
+\meta{updated}{2026-12-10}
 \import{base-macros}
 
-\p{\strong{Status:} open. The maintainer has the candidates below for a decision. None is accepted and no analysis is implemented.}
+\p{\strong{Status:} open. Two parts are implemented in draft pull requests that are not merged: the cancellation of the retain in the condition (\pr{1208}, [log-OPZZ](log-OPZZ)) and the uniqueness fact at the loop header, candidate 1 below (\pr{1209}, [log-H5WX](log-H5WX)). The pull request for candidate 1 takes the least invasive choice for each open decision: it gives the lattice provenance for record fields, it does not flatten the state, it runs only at the aggressive level, and it has no peeling and no MLIR use of the assumption. The maintainer has not decided the open decisions below. [ses-AQG8](ses-AQG8) has the tests and the measurements.}
 
 \p{The memory reuse and the uniqueness optimizations were made for recursion. This tree compares each algorithm as a recursion and as a \code{\verb~|while~} loop ([design-while-expressions](design-while-expressions)) on \code{\verb~|main~} at \code{\verb~|d82db9bf~} with \code{\verb~|-Oaggressive~}, in [ses-OTVS](ses-OTVS). The two forms give the same results.}
 

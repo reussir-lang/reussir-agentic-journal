@@ -1,0 +1,15 @@
+\title{Inc/dec cancellation repeats until no retain cancels}
+\taxon{Change}
+\date{2026-12-10}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1208}
+\import{base-macros}
+
+\p{\code{\verb~|reussir-inc-dec-cancellation~} now repeats its scan for each retain in rounds, until no retain cancels. The rules of one scan do not change. A scan stops at the release of another value, because two state members can be the same box. When that release cancels with a later retain, the next round can pass it.}
+
+\p{This removes a retain and a destructuring decrement from each round of a \code{\verb~|while~} loop that matches on one counted state member and has a second counted member after it ([prob-JY5N](prob-JY5N)). For the list reverse in that problem the loop goes from 106.97 to 96.97 instructions in each round; the recursion has 97.97. Each round that changes the IR removes a release, so the number of rounds has a limit. \pr{1208}. Details are in [ses-AQG8](ses-AQG8).}
