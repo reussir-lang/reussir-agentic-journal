@@ -1,0 +1,21 @@
+\title{FlatLock fixes from the mlir-sync memory-order audit}
+\taxon{Change}
+\date{2026-12-10}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1207}
+\import{base-macros}
+
+\p{The mlir-sync pin moves to the fixes of an audit of its memory orderings. The audit found no ordering defect. It found these defects in the combining lock, which \code{\verb~|FlatLock~} cells use:}
+
+\ul{
+\li{The slow path allocated its node with a dynamic alloca. A \code{\verb~|FlatLock~} access in a loop used more stack on each contended iteration, until the function returned. The node is now in the entry block.}
+\li{The node stores had \code{\verb~|!invariant.group~}, but a loop stores a different capture into the same slot on each iteration. The metadata is removed.}
+\li{The runtime kept a reference to a node that its owner can free, and the futex wake made a reference to a futex that can be freed. Both are Undefined Behavior in Rust. The runtime now uses raw pointers there.}
+}
+
+\p{A new test runs \code{\verb~|FlatLock~} cells on OpenMP threads. The pin is a commit of mlir-sync pull request 8 that is not merged yet. \pr{1207}. Details are in [ses-KRNJ](ses-KRNJ).}

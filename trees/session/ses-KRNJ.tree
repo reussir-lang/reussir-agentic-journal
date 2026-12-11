@@ -1,0 +1,18 @@
+\title{Memory-order audit of mlir-sync and the pin bump in Reussir}
+\taxon{Session}
+\date{2026-12-10}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{concurrency}
+\tag{compiler-runtime}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-5}
+\import{base-macros}
+
+\p{The session examined each atomic access in the mlir-sync lowering and its Rust runtime. The fixes are in mlir-sync pull request 8 (\code{\verb~|https://github.com/reussir-lang/mlir-sync/pull/8~}). Reussir moves its pin to that branch in \pr{1207}, branch \code{\verb~|deps/mlir-sync-audit~}. The changelog entry is [log-0C73](log-0C73).}
+
+\p{\strong{Orderings.} The fast paths of the mutex, the rwlock and the once have the same orderings as the futex implementations in Rust std. The once fast path loads its state with acquire. ThreadSanitizer reports a race for each fast-path acquire or release that is made relaxed (8 of 8). On AArch64 hardware, a relaxed mutex unlock and a relaxed combining-lock release fail in each run.}
+
+\p{\strong{Defects that were fixed.} The combine limit lost a critical section when the limit stopped a combiner. The slow-path node was a dynamic alloca, so a loop used more stack on each contended iteration. Its stores had \code{\verb~|!invariant.group~}. The runtime kept a reference to a node or a futex that can be freed. The Miri futex model kept its wait queue in the futex.}
+
+\p{\strong{Open.} Without a combine limit, one thread can combine for other threads for seconds while new threads arrive. A thread that uses the combining lock then waits much longer than a thread that uses the mutex. With 32 or more threads, the combining lock does 1.7 to 2.7 million operations each second, and the mutex does 11 to 16 million. This is a design question and is not changed.}
