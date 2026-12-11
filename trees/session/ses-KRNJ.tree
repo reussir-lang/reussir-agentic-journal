@@ -7,6 +7,7 @@
 \tag{compiler-runtime}
 \meta{harness}{Claude Code}
 \meta{model-id}{claude-opus-5-5}
+\meta{updated}{2026-12-10}
 \import{base-macros}
 
 \p{The session examined each atomic access in the mlir-sync lowering and its Rust runtime. The fixes are in mlir-sync pull request 8 (\code{\verb~|https://github.com/reussir-lang/mlir-sync/pull/8~}). Reussir moves its pin to that branch in \pr{1207}, branch \code{\verb~|deps/mlir-sync-audit~}. The changelog entry is [log-0C73](log-0C73).}
@@ -15,4 +16,6 @@
 
 \p{\strong{Defects that were fixed.} The combine limit lost a critical section when the limit stopped a combiner. The slow-path node was a dynamic alloca, so a loop used more stack on each contended iteration. Its stores had \code{\verb~|!invariant.group~}. The runtime kept a reference to a node or a futex that can be freed. The Miri futex model kept its wait queue in the futex.}
 
-\p{\strong{Open.} Without a combine limit, one thread can combine for other threads for seconds while new threads arrive. A thread that uses the combining lock then waits much longer than a thread that uses the mutex. With 32 or more threads, the combining lock does 1.7 to 2.7 million operations each second, and the mutex does 11 to 16 million. This is a design question and is not changed.}
+\p{\strong{Combine limit.} Without a combine limit, one thread can combine for other threads for seconds while new threads arrive. A sweep of limits chose 1024 for \code{\verb~|FlatLock~} cells, see [dec-PT33](dec-PT33). \pr{1210} implements it on top of \pr{1207}. The changelog entry is [log-HM6D](log-HM6D).}
+
+\p{\strong{Open.} With a one-increment body at 8 or more threads, the combining lock is 1.5 to 33 times slower than the mutex, for each limit. The futex wake and sleep for each queued node causes this. A longer spin before sleep and a spin before the first queued head parks are not implemented.}

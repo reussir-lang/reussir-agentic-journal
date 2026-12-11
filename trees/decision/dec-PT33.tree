@@ -1,0 +1,29 @@
+\title{FlatLock cells use a combine limit of 1024}
+\taxon{Decision}
+\date{2026-12-10}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\tag{concurrency}
+\meta{status}{accepted}
+\meta{created}{2026-12-10}
+\import{base-macros}
+
+\p{\strong{Status:} accepted. Implemented by \pr{1210}, which is stacked on \pr{1207}.}
+
+\p{\strong{Context.} A \code{\verb~|FlatLock~} cell lowers to a combining-lock critical section. Before \pr{1210}, the lowering gave no \code{\verb~|combine_limit~}, so the runtime used \code{\verb~|usize::MAX~}. A combiner then serves new arrivals while they come. Its own thread does not return during that time. In a 2 s run at 8 to 128 threads, some threads completed 0 operations, and the longest wait of one thread was 2001 ms.}
+
+\p{\strong{Measurement.} The sweep used limits 1, 4, 16, 64, 100, 256, 1024 and unlimited, and the mutex as a reference. It used 1 to 128 threads, all cores and 4 pinned cores, an x86-64 host with 32 cores and an AArch64 host with 10 large cores. The body was one increment, or a path-copying insert into a 4096-key map with atomic counts. Each cell ran for 2 s on the runtime of mlir-sync pull request 8. No cell lost a critical section. The values are medians over the hosts and placements, relative to unlimited.}
+
+\table{
+\tr{\th{Limit}\th{1 to 4 threads, map}\th{8 to 128 threads, map}\th{8 to 128 threads, increment}\th{Worst min/max operations}\th{Longest wait}}
+\tr{\td{unlimited}\td{100 \%}\td{100 \%}\td{100 \%}\td{0 \%}\td{2001 ms}}
+\tr{\td{100}\td{100 \%}\td{61 \%}\td{100 \%}\td{27 \%}\td{52 ms}}
+\tr{\td{256}\td{100 \%}\td{73 \%}\td{101 \%}\td{40 \%}\td{41 ms}}
+\tr{\td{1024}\td{100 \%}\td{91 \%}\td{101 \%}\td{59 \%}\td{11 ms}}
+\tr{\td{mutex}\td{98 \%}\td{67 \%}\td{466 \%}\td{46 \%}\td{517 ms}}
+}
+
+\p{\strong{Decision.} Each \code{\verb~|FlatLock~} critical section uses \code{\verb~|kFlatLockCombineLimit~} = 1024. The limit stops the starvation. It keeps the throughput of unlimited at low contention, and most of its throughput for the map body at high contention. The limit 100 of the Rust \code{\verb~|Lock::run~} is fair too, but it loses about 30 \% more throughput for the map body.}
+
+\p{\strong{Not solved.} With a one-increment body at 8 or more threads, every limit is 1.5 to 33 times slower than the mutex. The cause is the futex wake and sleep for each queued node, not the limit. Two changes can help: a longer spin before a node sleeps, and a spin before the first queued head parks. They are not implemented. Session: [ses-KRNJ](ses-KRNJ).}
