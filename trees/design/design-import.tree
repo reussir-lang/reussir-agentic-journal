@@ -3,9 +3,10 @@
 \date{2026-07-20}
 \author{claude}
 \contributor{schrodingerzy}
+\contributor{claude-fable-5-2}
 \tag{design}
 \meta{created}{2026-07-20}
-\meta{updated}{2026-07-20}
+\meta{updated}{2026-12-12}
 \meta{origin}{docs/design/import.md}
 \import{base-macros}
 
@@ -33,12 +34,35 @@ array::set(a, i, array::get(a, i) + v)
 \p{One top-level item form, ending in \code{\verb~|;~}:}
 
 \pre{\verb~|
-import-stmt ::= 'import' path ('as' name)? ';'
+import-stmt ::= 'import' import-tree ';'
+import-tree ::= path ('as' name | '::' '{' import-tree,* '}')?
 ~}
 
 \ul{
 \li{\code{\verb~|import a::b::c;~} binds the \em{last segment} (\code{\verb~|c~}) to the path \code{\verb~|a::b::c~}.}
 \li{\code{\verb~|import a::b::c as d;~} binds \code{\verb~|d~} to \code{\verb~|a::b::c~}.}
+\li{\code{\verb~|import a::{b, c as d};~} is the same as \code{\verb~|import a::b;~} and \code{\verb~|import a::c as d;~}.}
+}
+
+\subtree[design-import-groups]{
+\title{Groups}
+
+\p{A group is a list of import trees in braces after a path. Each tree in the group gets that path as a prefix. Thus a group is a shorthand for a list of plain imports, and it adds no semantics.}
+
+\pre{\verb~|
+import std::format::{self, Display, brackets as b};
+import core::intrinsic::{math::{self as m, sqrt}, array::{get, set as put}};
+~}
+
+\ul{
+\li{Groups nest. A trailing comma is permitted, and a group can be empty.}
+\li{In a group, the path \code{\verb~|self~} binds the path before the group. \code{\verb~|self as n~} binds \code{\verb~|n~} to that path.}
+\li{A group must follow a path. The parser rejects \code{\verb~|import {a, b};~}. The REPL thus continues to route \code{\verb~|import~} by the identifier after it.}
+\li{A group takes no \code{\verb~|as~} rename.}
+\li{There is no glob import. A glob needs the item list of the target module, so it is not a path rewrite.}
+}
+
+\p{The sources use one group for each parent module: imports with the same parent path share one statement. This is the module granularity of \code{\verb~|rustfmt~}.}
 }
 
 \p{The target path is not restricted to modules: because a binding is a plain path rewrite, \code{\verb~|import~} works identically for a function, a record, a constructor qualifier, or an intrinsic family — \code{\verb~|import pkg::List as L;~} and \code{\verb~|import core::intrinsic::math::sqrt as rt;~} are ordinary imports. There is deliberately no separate \code{\verb~|alias~} item; renaming is spelled with \code{\verb~|as~}.}
@@ -82,7 +106,9 @@ import-stmt ::= 'import' path ('as' name)? ';'
 \title{Implementation notes}
 
 \ul{
-\li{The parser produces \code{\verb~|ImportStmt~} nodes; the surface layer projects them into \code{\verb~|StmtKind::Import(ImportDecl { name, path, … })~}.}
+\li{The parser produces \code{\verb~|ImportStmt~} nodes. Each import tree is an \code{\verb~|ImportTree~} node, and each brace list is an \code{\verb~|ImportGroup~} node.}
+\li{\code{\verb~|reussir_syntax::import::import_bindings~} gives the bindings of one statement with their full target paths. The surface layer projects them into \code{\verb~|StmtKind::Import(visibility, decls)~}, with one \code{\verb~|ImportDecl { name, path }~} for each binding.}
+\li{The elaborator calls \code{\verb~|declare_import~} for each binding. The clash and reserved head checks thus apply to each leaf of a group.}
 \li{The elaborator collects bindings per \code{\verb~|FileId~} during the statement scan of \code{\verb~|run_files~}, before any resolution runs, and consults them in \code{\verb~|expand_path~} (\code{\verb~|semi/ctxt.rs~}), which is applied in the shared \code{\verb~|resolve_*_ref~} helpers plus the entry points that perform textual built-in checks (\code{\verb~|infer_func_call~}, \code{\verb~|infer_ctor~}, \code{\verb~|check_ctor_pat~}, \code{\verb~|eval_type_expr~}).}
 \li{Bindings live in an append-only vector so the REPL checkpoint/rollback machinery restores them by truncation like every other elaborator table.}
 }

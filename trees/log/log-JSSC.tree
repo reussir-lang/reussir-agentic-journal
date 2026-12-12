@@ -1,0 +1,13 @@
+\title{Import groups}
+\taxon{Change}
+\date{2026-12-12}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1211}
+\import{base-macros}
+
+\p{An \code{\verb~|import~} statement accepts a group of trees in braces after a path, in the Rust style ([design-import](design-import)). \code{\verb~|import std::format::{self, Display, brackets as b};~} binds \code{\verb~|format~}, \code{\verb~|Display~} and \code{\verb~|b~}. Groups nest, and a trailing comma is permitted. In a group, \code{\verb~|self~} binds the path before the group. The library and the tests use the group form. \pr{1211}.}

@@ -10,6 +10,7 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-JSSC}
 \transclude{log-7OH2}
 \transclude{log-B39K}
 \transclude{log-715E}
