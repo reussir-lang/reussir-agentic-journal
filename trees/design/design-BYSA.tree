@@ -40,13 +40,13 @@ fn sum(message: Message<i64>) -> i64 {
 }
 
 \ul{
-\li{An enum variant has the same three forms. A field of a named variant takes no \code{\verb~|pub~} marker and no field flag.}
+\li{An enum variant has the same three forms. A field of a named variant has no \code{\verb~|pub~} marker and no field flag.}
 \li{A struct declaration without fields is a unit struct. With an \code{\verb~|#[ffi(...)]~} attribute, it is an opaque record.}
-\li{Parentheses take positional arguments. Braces take field names, and \code{\verb~|Point { x }~} is the short form of \code{\verb~|Point { x: x }~}.}
-\li{Braces on a tuple constructor take field indices: \code{\verb~|Pair { 1: b, 0: a }~}. An index is a decimal integer without leading zeros.}
+\li{Parentheses contain positional arguments. Braces contain field names, and \code{\verb~|Point { x }~} is the short form of \code{\verb~|Point { x: x }~}.}
+\li{Braces on a tuple constructor contain field indices: \code{\verb~|Pair { 1: b, 0: a }~}. An index is a decimal integer without leading zeros.}
 \li{A unit constructor also accepts empty braces: \code{\verb~|Marker {}~}.}
-\li{The compiler rejects a use whose form is not the declared form. For example, \code{\verb~|Point(1, 2)~} and \code{\verb~|Pair { 1, 2 }~} are errors.}
-\li{The fields of a braced expression are evaluated one time each, in source order. The record stores them in declaration order.}
+\li{The compiler rejects a constructor if its form is not the declared form. For example, \code{\verb~|Point(1, 2)~} and \code{\verb~|Pair { 1, 2 }~} are errors.}
+\li{The program evaluates each field of a braced expression one time, in source order. The record stores them in declaration order.}
 }
 }
 
@@ -68,11 +68,11 @@ fn sum(message: Message<i64>) -> i64 {
 \title{Patterns}
 
 \ul{
-\li{A positional pattern accepts one \code{\verb~|..~} at any position: \code{\verb~|Triple(first, .., last)~}. A tuple pattern accepts it too: \code{\verb~|(.., last)~}.}
+\li{A positional pattern accepts one \code{\verb~|..~} at each position: \code{\verb~|Triple(first, .., last)~}. A tuple pattern accepts it too: \code{\verb~|(.., last)~}.}
 \li{In a braced pattern, \code{\verb~|..~} must be the last item.}
 \li{A \code{\verb~|let~} accepts a struct pattern, because a struct pattern always matches. It rejects an enum variant pattern.}
 \li{One checker elaborates the patterns of \code{\verb~|let~} and of \code{\verb~|match~}. Nested fields, guards and the visibility of fields have the same rules in the two.}
-\li{An unqualified variant name of the scrutinee type takes precedence over a record with the same name.}
+\li{An unqualified variant name of the scrutinee type has priority before a record with the same name.}
 \li{A match arm list accepts a trailing comma.}
 }
 }
@@ -81,11 +81,11 @@ fn sum(message: Message<i64>) -> i64 {
 \title{Type arguments and \code{\verb~|Self~}}
 
 \ul{
-\li{A constructor path accepts type arguments in an expression and in a pattern: \code{\verb~|Pair::<i64>(1, 2)~} and \code{\verb~|let Pair::<i64>(a, _) = p;~}. The form \code{\verb~|Pair<i64>(1, 2)~} stays valid.}
-\li{An enum takes its type arguments before the variant: \code{\verb~|Message::<i64>::Stop~}.}
-\li{An underscore leaves a type argument to inference. A wrong number of type arguments is an error.}
+\li{A constructor path accepts type arguments in an expression and in a pattern: \code{\verb~|Pair::<i64>(1, 2)~} and \code{\verb~|let Pair::<i64>(a, _) = p;~}. The compiler continues to accept the form \code{\verb~|Pair<i64>(1, 2)~}.}
+\li{An enum has its type arguments before the variant: \code{\verb~|Message::<i64>::Stop~}.}
+\li{An underscore leaves a type argument to inference. An incorrect number of type arguments is an error.}
 \li{In a pattern, the written type arguments must agree with the type of the scrutinee.}
-\li{In an impl, \code{\verb~|Self~} names the constructors of the receiver type: \code{\verb~|Self(a, b)~}, \code{\verb~|Self { x, y }~}, \code{\verb~|Self~} and \code{\verb~|Self::Variant~}. \code{\verb~|Self~} takes no type arguments, because it is the applied receiver type.}
+\li{In an impl, \code{\verb~|Self~} names the constructors of the receiver type: \code{\verb~|Self(a, b)~}, \code{\verb~|Self { x, y }~}, \code{\verb~|Self~} and \code{\verb~|Self::Variant~}. \code{\verb~|Self~} accepts no type arguments, because it is the applied receiver type.}
 }
 }
 
@@ -95,7 +95,7 @@ fn sum(message: Message<i64>) -> i64 {
 \ul{
 \li{The parser makes a \code{\verb~|FuncCallExpr~} node for a call with parentheses and a \code{\verb~|CtorCallExpr~} node for braces. A path with type arguments and no arguments is also a \code{\verb~|CtorCallExpr~}.}
 \li{\code{\verb~|lookup_ctor~} in \code{\verb~|semi/check.rs~} gives the constructor of an expanded path and reports nothing. Expressions, patterns and constant evaluation use it.}
-\li{\code{\verb~|match_ctor_fields~} in \code{\verb~|semi/constructor.rs~} gives one argument index for each declared field. It checks the form, the field names, the number of fields and repeated fields for calls and for patterns.}
+\li{\code{\verb~|match_ctor_fields~} in \code{\verb~|semi/constructor.rs~} gives one argument index for each declared field. It checks the form, the field names, the number of fields and duplicate fields for calls and for patterns.}
 \li{\code{\verb~|CtorForm~} records the form of each struct and variant. HIR, package interfaces, MIR, debug information and the REPL output keep the form and the field names of a variant.}
 }
 }

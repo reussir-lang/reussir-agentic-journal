@@ -8,7 +8,7 @@
 \meta{model-id}{claude-fable-5-2}
 \import{base-macros}
 
-\p{This session examined \pr{1212} on the branch \code{\verb~|codex/rust-constructors~} for incomplete work before the merge. An earlier Codex session wrote the first four commits of the pull request.}
+\p{This session examined \pr{1212} on the branch \code{\verb~|codex/rust-constructors~} for work that was not completed before the merge. An earlier Codex session wrote the first four commits of the pull request.}
 
 \ul{
 \li{\strong{Self and type arguments.} At the fourth commit, the compiler rejected \code{\verb~|Self(a, b)~} and \code{\verb~|Self::Variant~} in an impl, and the parser rejected type arguments in a constructor pattern. A fifth commit adds the two, with a check of the number of type arguments.}
