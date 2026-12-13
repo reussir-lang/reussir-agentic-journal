@@ -1,0 +1,16 @@
+\title{The runtime that rene builds loses the allocator defines}
+\taxon{Problem}
+\date{2026-12-13}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\tag{tooling}
+\meta{status}{open}
+\meta{created}{2026-12-13}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+\p{\code{\verb~|.cargo/config.toml~} of the workspace sets \code{\verb~|CFLAGS=-DMI_MAX_ALIGN_SIZE=8~} in its \code{\verb~|[env]~} table. The runtime bundle inside \code{\verb~|rene~} has its own \code{\verb~|.cargo/config.toml~}. \code{\verb~|crates/rene/build.rs~} writes that file from the output of \code{\verb~|cargo vendor~}, and it has no \code{\verb~|[env]~} table.}
+\p{Thus a runtime that \code{\verb~|rene~} builds has mimalloc with 16-byte size-class steps. The usable size of a 24-byte request is 32 bytes, and of a 40-byte request 48 bytes. A runtime from the workspace gives 24 and 40. The compiler's bin model in \code{\verb~|AllocatorBinModel.h~} assumes the 8-byte steps.}
+\p{To see the difference, link a C program that prints \code{\verb~|mi_usable_size(__reussir_allocate(8, 24))~} with a \code{\verb~|libreussir_rt.a~} from \code{\verb~|~/.cache/rene/objects~}, then with one from the workspace.}
+\p{The defines of the snmalloc backend have the same problem, see [design-4G9R](design-4G9R).}

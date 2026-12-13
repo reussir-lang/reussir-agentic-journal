@@ -1,0 +1,59 @@
+\title{snmalloc as an optional language-heap allocator}
+\taxon{Design}
+\date{2026-12-13}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{design}
+\tag{compiler-runtime}
+\meta{status}{draft}
+\meta{created}{2026-12-13}
+\meta{pr}{1213}
+\import{base-macros}
+
+\p{\strong{Status:} draft. \pr{1213} contains the implementation.}
+
+\p{The \code{\verb~|snmalloc~} feature of \code{\verb~|reussir-rt~} selects snmalloc as the allocator of the language heap. mimalloc stays the default. The feature exists to compare the two allocators on the same programs.}
+
+\subtree{
+\title{Backend}
+\ul{
+\li{\code{\verb~|snmalloc-sys~} comes from the snmalloc main branch at a pinned revision, with the features \code{\verb~|build_cc~} and \code{\verb~|libc-api~}.}
+\li{Free is \code{\verb~|sn_free~}. It finds the block from the pointer, so the unsized \code{\verb~|token<?>~} ABI does not change.}
+\li{The dead-donor realloc reads \code{\verb~|sn_rust_usable_size~}. It keeps a block that fits and is at most twice the new size. The mimalloc backend has the same policy.}
+\li{\code{\verb~|ReussirGlobalAlloc~} does not round sizes for snmalloc. snmalloc aligns each size class to the largest power of two that divides the class size.}
+\li{When the \code{\verb~|snmalloc~} and \code{\verb~|mimalloc~} features are both on, the runtime uses snmalloc.}
+}
+}
+
+\subtree{
+\title{Build defines}
+\p{\code{\verb~|snmalloc-sys~} has no feature for the defines below. \code{\verb~|.cargo/config.toml~} sets them through \code{\verb~|CXXFLAGS~}. A build that sets \code{\verb~|CXXFLAGS~} itself must repeat them.}
+\ul{
+\li{\code{\verb~|NDEBUG~}. The \code{\verb~|build_cc~} path of \code{\verb~|snmalloc-sys~} sets it only for MSVC. Without it, the fast path contains assertions. The cost was 3\% to 15\% on the cells that allocate most.}
+\li{\code{\verb~|SNMALLOC_MIN_ALLOC_STEP_SIZE=8~}. The size classes step by 8 bytes up to 64 bytes. They are then the classes of \code{\verb~|AllocatorBinModel.h~}, with a minimum block of 16 bytes. A unit test compares the two.}
+\li{\code{\verb~|SNMALLOC_USE_PTHREAD_DESTRUCTORS~}. The default thread teardown calls \code{\verb~|__cxa_thread_atexit~} from the C++ runtime. Programs link the runtime as C, and the link fails.}
+}
+}
+
+\subtree{
+\title{Measurements}
+\p{The benchmark suite at revision \code{\verb~|1cf406d~} supplied 30 Reussir cells. The compiler was \code{\verb~|rrc~} at \code{\verb~|6403b3f5~}. Each runtime was a ThinLTO archive. Each number is the median wall time of 7 runs on one core of a Ryzen AI MAX+ 395, as a ratio to mimalloc.}
+\table{
+\tr{\th{Configuration}\th{Geometric mean}\th{Worst cells}}
+\tr{\td{snmalloc, \pr{1213}}\td{1.052}\td{mltt 2.52, nbe-hoas 1.24, nbe-closure 1.19}}
+\tr{\td{snmalloc, default 16-byte steps}\td{1.097}\td{nbe-closure 2.75, nbe-hoas 2.01, derive 1.25}}
+\tr{\td{snmalloc with out-of-line slow paths}\td{1.027}\td{mltt 2.52, nbe-hoas 1.07}}
+}
+\p{With \pr{1213}, 26 of 30 cells are within 8\% of mimalloc. The best cells are ordered-map-shared at 0.90 and expr-replace at 0.92. Peak RSS is 4 MB to 14 MB higher on cells with a large heap.}
+\p{The third row uses a local change to snmalloc, see [prob-45SA](prob-45SA). The mltt result has a different cause, see [prob-YSD2](prob-YSD2).}
+\p{A replay of the recorded allocation calls of each cell gave the allocator cost alone. On mltt the two allocators cost the same, 3.3 ns for each call. The density of live objects was 0.99 for mimalloc and 0.93 for snmalloc.}
+}
+
+\subtree{
+\title{Open items}
+\ul{
+\li{\code{\verb~|rene~} cannot select this backend. Its runtime bundle also loses the defines, see [prob-V2R8](prob-V2R8).}
+\li{Only Linux builds are tested. The pthread teardown define does not compile for MSVC.}
+\li{\code{\verb~|snmalloc-sys~} adds \code{\verb~|-fuse-ld=lld~} to the link of each Rust binary that contains it on Linux.}
+}
+}

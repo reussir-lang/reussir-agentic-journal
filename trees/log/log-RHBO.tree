@@ -1,0 +1,13 @@
+\title{Optional snmalloc backend for the runtime}
+\taxon{Change}
+\date{2026-12-13}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1213}
+\import{base-macros}
+
+\p{The \code{\verb~|snmalloc~} feature of \code{\verb~|reussir-rt~} selects snmalloc as the allocator of the language heap ([design-4G9R](design-4G9R)). Build the runtime with \code{\verb~|--no-default-features --features snmalloc~}. mimalloc stays the default, and \code{\verb~|rene~} does not select the new backend. \pr{1213}.}

@@ -1,0 +1,15 @@
+\title{ThinLTO does not inline the snmalloc entry points}
+\taxon{Problem}
+\date{2026-12-13}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\meta{status}{open}
+\meta{created}{2026-12-13}
+\import{base-macros}
+
+\p{\strong{Status:} open. The correction belongs in snmalloc.}
+\p{With the mimalloc runtime as ThinLTO bitcode, \code{\verb~|mi_malloc_small~} and \code{\verb~|mi_free~} are inlined into the program. With the snmalloc runtime of [design-4G9R](design-4G9R), \code{\verb~|sn_malloc~} and \code{\verb~|sn_free~} stay calls. On nbe-closure this adds 20\% instructions.}
+\p{snmalloc marks its refill path and its remote-free path \code{\verb~|SNMALLOC_FAST_PATH~}, which is \code{\verb~|always_inline~}. \code{\verb~|sn_malloc~} is then 161 IR instructions and \code{\verb~|sn_free~} 177. The ThinLTO import limit is 100.}
+\p{A local change made \code{\verb~|small_refill~} and \code{\verb~|dealloc_remote~} \code{\verb~|SNMALLOC_SLOW_PATH~}. The two entry points became 62 and 57 instructions, and the linker inlined them. The geometric mean against mimalloc moved from 1.052 to 1.027. nbe-closure moved from 1.19 to 1.00 and derive from 1.06 to 1.00.}
+\p{\code{\verb~|snmalloc-sys~} also compiles with \code{\verb~|-mcx16~}. LLVM does not inline a function into a caller that lacks one of its target features. The measurements did not show an effect, because \code{\verb~|rrc~} emits functions for the host CPU.}

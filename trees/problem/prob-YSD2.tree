@@ -1,0 +1,24 @@
+\title{snmalloc places the list nodes of mltt on the same cache sets}
+\taxon{Problem}
+\date{2026-12-13}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\meta{status}{open}
+\meta{created}{2026-12-13}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+\p{The mltt cell of the benchmark suite is 2.5 times slower with the snmalloc backend of [design-4G9R](design-4G9R) than with mimalloc. The instruction count is 5\% higher. The count of cache misses goes from 0.6 million to 234 million.}
+\p{The program spends 98\% of its time in one loop that walks the environment, a linked list of 32-byte nodes. A dump of 681 consecutive node addresses gave these numbers.}
+\table{
+\tr{\th{}\th{mimalloc}\th{snmalloc}}
+\tr{\td{Different offsets in a 16 KiB block}\td{360}\td{84}}
+\tr{\td{L1 sets in use, of 64}\td{64}\td{46}}
+\tr{\td{Most nodes in one L1 set, 12 ways}\td{22}\td{39}}
+\tr{\td{L2 sets in use, of 1024}\td{505}\td{180}}
+}
+\p{Each snmalloc slab of a size class has the same layout and a 16 KiB alignment. The program allocates in a fixed cycle, so each slab gets its long-lived nodes at the same offsets. Those nodes then use a small number of cache sets.}
+\p{Two tests agree with this cause. With the mitigation \code{\verb~|random_initial~} or \code{\verb~|random_preserve~}, which change the order of the free lists, mltt runs at 0.98 of the mimalloc time. With 16-byte size-class steps, which change the cycle, it runs at 0.975.}
+\p{The mitigations are not a correction. \code{\verb~|random_initial~} makes nbe-closure 3.3 times slower and derive 2.1 times slower. \code{\verb~|random_preserve~} makes derive 1.6 times slower. The 16-byte steps make nbe-closure 2.75 times slower; the cause of that result is not known.}
+\p{A replay of the allocation calls of mltt showed that the cause is not the cost of the allocator and not the density of the heap. See [design-4G9R](design-4G9R).}

@@ -28,6 +28,7 @@
 \transclude{design-regex-derivatives}
 \transclude{design-str}
 \transclude{design-system-rust-runtime}
+\transclude{design-4G9R}
 \transclude{design-tensor-kernels}
 \transclude{design-tensor-operations}
 \transclude{design-thread-safety}

@@ -1,0 +1,19 @@
+\title{snmalloc backend: implementation and tuning}
+\taxon{Session}
+\date{2026-12-13}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-fable-5-2}
+\import{base-macros}
+
+\p{This session added snmalloc as an optional allocator of the language heap on the branch \code{\verb~|rt/snmalloc-backend~}, \pr{1213}, and compared it with mimalloc on the benchmark suite.}
+
+\ul{
+\li{\strong{Design.} [design-4G9R](design-4G9R) describes the backend, its build defines and the measurements.}
+\li{\strong{Tuning.} Two defines gave most of the gain: \code{\verb~|NDEBUG~} and the 8-byte size-class steps. A \code{\verb~|cx16~} target feature for the Rust code gave no change.}
+\li{\strong{Open problems.} [prob-45SA](prob-45SA): the entry points are not inlined. [prob-YSD2](prob-YSD2): cache-set conflicts on mltt. [prob-V2R8](prob-V2R8): the runtime that \code{\verb~|rene~} builds loses the allocator defines, also for mimalloc.}
+\li{\strong{Method.} A temporary runtime recorded each allocation call of a cell. A replay program made the same calls to each allocator and reported the time and the addresses. The suite's sources did not compile with \code{\verb~|rrc~} at main after \pr{1212}, so the compiler was built at \code{\verb~|6403b3f5~}.}
+\li{\strong{Journal.} The session wrote the trees above and the changelog entry [log-RHBO](log-RHBO).}
+}
