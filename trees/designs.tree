@@ -4,6 +4,7 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{design-BYSA}
 \transclude{design-bundled-library-cache}
 \transclude{design-closure-wpd}
 \transclude{design-device-array-transfers}

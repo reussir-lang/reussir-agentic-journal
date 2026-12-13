@@ -1,0 +1,101 @@
+\title{Constructor calls and patterns}
+\taxon{Design}
+\date{2026-12-13}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\contributor{codex}
+\tag{design}
+\meta{status}{implemented}
+\meta{created}{2026-12-13}
+\meta{completed}{2026-12-13}
+\import{base-macros}
+
+\p{\strong{Status:} implemented in \pr{1212}.}
+
+\p{A record has one of three constructor forms, and the form of the declaration is the form of each use. An expression and a pattern use the same syntax. The syntax is that of Rust.}
+
+\pre{\verb~|
+struct Marker;
+struct Pair<T>(T, T);
+struct Point { x: i64, y: i64 }
+enum Message<T> { Stop, Data(Pair<T>), Move { x: T, y: T } }
+
+fn sum(message: Message<i64>) -> i64 {
+    match message {
+        Message::Data(Pair(a, b)) => a + b,
+        Message::Move { x, y } => x + y,
+        Message::Stop => 0,
+    }
+}
+~}
+
+\subtree[design-BYSA-forms]{
+\title{The three forms}
+
+\table{
+\tr{\th{Form}\th{Declaration}\th{Expression}\th{Pattern}}
+\tr{\td{Unit}\td{\code{\verb~|struct Marker;~}}\td{\code{\verb~|Marker~}}\td{\code{\verb~|Marker~}}}
+\tr{\td{Tuple}\td{\code{\verb~|struct Pair<T>(T, T);~}}\td{\code{\verb~|Pair(1, 2)~}}\td{\code{\verb~|Pair(first, ..)~}}}
+\tr{\td{Named}\td{\code{\verb~|struct Point { x: i64, y: i64 }~}}\td{\code{\verb~|Point { x, y: 2 }~}}\td{\code{\verb~|Point { x: first, .. }~}}}
+}
+
+\ul{
+\li{An enum variant has the same three forms. A field of a named variant takes no \code{\verb~|pub~} marker and no field flag.}
+\li{A struct declaration without fields is a unit struct. With an \code{\verb~|#[ffi(...)]~} attribute, it is an opaque record.}
+\li{Parentheses take positional arguments. Braces take field names, and \code{\verb~|Point { x }~} is the short form of \code{\verb~|Point { x: x }~}.}
+\li{Braces on a tuple constructor take field indices: \code{\verb~|Pair { 1: b, 0: a }~}. An index is a decimal integer without leading zeros.}
+\li{A unit constructor also accepts empty braces: \code{\verb~|Marker {}~}.}
+\li{The compiler rejects a use whose form is not the declared form. For example, \code{\verb~|Point(1, 2)~} and \code{\verb~|Pair { 1, 2 }~} are errors.}
+\li{The fields of a braced expression are evaluated one time each, in source order. The record stores them in declaration order.}
+}
+}
+
+\subtree[design-BYSA-resolution]{
+\title{Resolution of a call}
+
+\p{A tuple constructor call has the syntax of a function call. The elaborator resolves the path of a call in this order:}
+
+\ol{
+\li{a local variable or a declared function;}
+\li{a constructor: \code{\verb~|Nullable~}, \code{\verb~|Arc~}, an enum variant, then a struct;}
+\li{an intrinsic of the \code{\verb~|core~} package.}
+}
+
+\p{Imports and renames apply before this lookup ([design-import](design-import)). Thus \code{\verb~|import dep::Event::Click as Select;~} makes \code{\verb~|Select { .. }~} a constructor in expressions and in patterns. A constructor is not a function value: the compiler rejects a tuple constructor path without arguments.}
+}
+
+\subtree[design-BYSA-patterns]{
+\title{Patterns}
+
+\ul{
+\li{A positional pattern accepts one \code{\verb~|..~} at any position: \code{\verb~|Triple(first, .., last)~}. A tuple pattern accepts it too: \code{\verb~|(.., last)~}.}
+\li{In a braced pattern, \code{\verb~|..~} must be the last item.}
+\li{A \code{\verb~|let~} accepts a struct pattern, because a struct pattern always matches. It rejects an enum variant pattern.}
+\li{One checker elaborates the patterns of \code{\verb~|let~} and of \code{\verb~|match~}. Nested fields, guards and the visibility of fields have the same rules in the two.}
+\li{An unqualified variant name of the scrutinee type takes precedence over a record with the same name.}
+\li{A match arm list accepts a trailing comma.}
+}
+}
+
+\subtree[design-BYSA-type-arguments]{
+\title{Type arguments and \code{\verb~|Self~}}
+
+\ul{
+\li{A constructor path accepts type arguments in an expression and in a pattern: \code{\verb~|Pair::<i64>(1, 2)~} and \code{\verb~|let Pair::<i64>(a, _) = p;~}. The form \code{\verb~|Pair<i64>(1, 2)~} stays valid.}
+\li{An enum takes its type arguments before the variant: \code{\verb~|Message::<i64>::Stop~}.}
+\li{An underscore leaves a type argument to inference. A wrong number of type arguments is an error.}
+\li{In a pattern, the written type arguments must agree with the type of the scrutinee.}
+\li{In an impl, \code{\verb~|Self~} names the constructors of the receiver type: \code{\verb~|Self(a, b)~}, \code{\verb~|Self { x, y }~}, \code{\verb~|Self~} and \code{\verb~|Self::Variant~}. \code{\verb~|Self~} takes no type arguments, because it is the applied receiver type.}
+}
+}
+
+\subtree[design-BYSA-implementation]{
+\title{Implementation notes}
+
+\ul{
+\li{The parser makes a \code{\verb~|FuncCallExpr~} node for a call with parentheses and a \code{\verb~|CtorCallExpr~} node for braces. A path with type arguments and no arguments is also a \code{\verb~|CtorCallExpr~}.}
+\li{\code{\verb~|lookup_ctor~} in \code{\verb~|semi/check.rs~} gives the constructor of an expanded path and reports nothing. Expressions, patterns and constant evaluation use it.}
+\li{\code{\verb~|match_ctor_fields~} in \code{\verb~|semi/constructor.rs~} gives one argument index for each declared field. It checks the form, the field names, the number of fields and repeated fields for calls and for patterns.}
+\li{\code{\verb~|CtorForm~} records the form of each struct and variant. HIR, package interfaces, MIR, debug information and the REPL output keep the form and the field names of a variant.}
+}
+}

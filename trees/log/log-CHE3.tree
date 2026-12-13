@@ -1,0 +1,18 @@
+\title{Rust syntax for constructor calls and patterns}
+\taxon{Change}
+\date{2026-12-13}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\contributor{codex}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1212}
+\import{base-macros}
+
+\p{Constructor calls and patterns use the Rust syntax ([design-BYSA](design-BYSA)). A tuple struct or variant takes parentheses: \code{\verb~|Pair(1, 2)~}. A struct or variant with named fields takes braces with field names: \code{\verb~|Point { x, y: 2 }~}. A unit constructor is its path: \code{\verb~|Marker~}. Enum variants can have named fields, and \code{\verb~|struct Marker;~} declares a unit struct. \pr{1212}.}
+
+\p{\strong{Migration.} Replace positional braces with parentheses: \code{\verb~|Pair { 1, 2 }~} becomes \code{\verb~|Pair(1, 2)~}. Add field names in braces for a struct with named fields. Keep \code{\verb~|#[ffi(...)]~} on an opaque declaration, because a declaration without fields is otherwise a unit struct.}
+
+\p{Patterns accept \code{\verb~|..~} before a suffix, a \code{\verb~|let~} accepts a struct pattern, and a match arm list accepts a trailing comma. In an impl, \code{\verb~|Self~} names the constructors of the receiver type. A constructor pattern accepts type arguments on its path.}
