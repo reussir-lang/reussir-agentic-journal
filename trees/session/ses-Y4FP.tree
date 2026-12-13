@@ -14,5 +14,6 @@
 \li{\strong{Self and type arguments.} At the fourth commit, the compiler rejected \code{\verb~|Self(a, b)~} and \code{\verb~|Self::Variant~} in an impl, and the parser rejected type arguments in a constructor pattern. A fifth commit adds the two, with a check of the number of type arguments.}
 \li{\strong{Tests.} \code{\verb~|frontend/constructor_self.rr~} shows the accepted forms. \code{\verb~|frontend/ctor_field_errors.rr~} shows the new diagnostics.}
 \li{\strong{Not done.} A tuple constructor is not a function value. \code{\verb~|apply(Pair, 1)~} is an error, where Rust accepts it. The pull request does not add this.}
+\li{\strong{Benchmark suite.} The sources of \code{\verb~|reussir-lang/benchmark~} used positional braces in 15 of 31 files. Pull request 18 of that repository changes them to calls and pins the compiler at the merge of \pr{1212}.}
 \li{\strong{Journal.} The session wrote [design-BYSA](design-BYSA) and the changelog entry [log-CHE3](log-CHE3).}
 }
