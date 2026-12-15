@@ -3,6 +3,7 @@
 
 \p{Changelog entries dated December 2026, newest first.}
 
+\transclude{log-NCJL}
 \transclude{log-RHBO}
 \transclude{log-CHE3}
 \transclude{log-JSSC}

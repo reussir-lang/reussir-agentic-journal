@@ -1,0 +1,16 @@
+\title{The drop expansion pass finds worklist glue by signature}
+\taxon{Change}
+\date{2026-12-15}
+\author{claude-fable-5-2}
+\contributor{queclr}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1198}
+\import{base-macros}
+
+\p{The \code{\verb~|reussir-acquire-drop-expansion~} pass keeps the worklist glue functions that it finds during one run. The key is the module, the function type and the role of the glue. Before this change, each request printed the signature of the glue and hashed the text to get the name of the function. Thus the time of the pass increased with the number of requests multiplied by the length of the signature. One test module has 5000 drops of a record, and the name of the record has 1,000,000 characters. The pass took 54 s for this module before the change, and it takes 0.2 s after the change. The names of the glue functions and the emitted IR do not change.}
+
+\p{\code{\verb~|populateAcquireDropExpansionConversionPatterns~} takes a \code{\verb~|DropGlueSymbols *~} parameter. This parameter replaces the \code{\verb~|mlir::SymbolTableCollection *~} parameter. \pr{1198}.}
