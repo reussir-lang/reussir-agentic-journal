@@ -1,0 +1,13 @@
+\title{An item or a let binding can have the name of its keyword}
+\taxon{Change}
+\date{2026-12-16}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1219}
+\import{base-macros}
+
+\p{The language has no reserved words. But \code{\verb~|fn fn~}, \code{\verb~|struct struct~}, \code{\verb~|enum enum~}, \code{\verb~|mod mod~} and \code{\verb~|let let~} made \code{\verb~|rrc~} and \code{\verb~|rrepl~} panic. The two functions that read the name skipped a name token of the same kind as the keyword. Now only the first keyword token introduces the name. \pr{1219}.}

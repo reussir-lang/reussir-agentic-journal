@@ -1,0 +1,18 @@
+\title{A record member of type unit fails in lowering}
+\taxon{Problem}
+\date{2026-12-16}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{language}
+\meta{status}{open}
+\meta{created}{2026-12-16}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+\pre{\verb~|
+enum Opt<T> { Some(T), None }
+fn a() -> Opt<()> { Opt::None }
+struct P<T> { a: T, b: i64 }
+fn b() -> P<()> { P { a: (), b: 1 } }
+~}
+\p{The type checker accepts each function. Lowering then stops with "unit has no MLIR value type", and the message has no source location. Unit is correct as the result of a function or a closure and as a member of a tuple. Thus a program cannot build a value of the type \code{\verb~|Result<(), E>~}. Three fuzz areas found this shape.}

@@ -1,0 +1,17 @@
+\title{Two trampolines with one export name reach the MLIR verifier}
+\taxon{Problem}
+\date{2026-12-16}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\meta{status}{open}
+\meta{created}{2026-12-16}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+\pre{\verb~|
+pub fn count(n: u64) -> u64 { n }
+extern "C" trampoline "count" = count;
+extern "C" trampoline "count" = count;
+~}
+\p{The type checker accepts the program. The backend then stops with "redefinition of symbol named count" and "lowering pipeline failed: RunPass", and the exit code is 2. A function or a record that is defined two times gets a diagnostic from the type checker. A trampoline name gets no such check. The mutation fuzzer found this shape 660 times.}

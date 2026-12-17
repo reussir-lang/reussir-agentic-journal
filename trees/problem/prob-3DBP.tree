@@ -1,0 +1,21 @@
+\title{The number of type arguments of a type is not checked}
+\taxon{Problem}
+\date{2026-12-16}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{language}
+\meta{status}{open}
+\meta{created}{2026-12-16}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+\p{The type checker accepts a generic record with too few or too many type arguments. A later stage then fails with no source location, or the compiler panics.}
+\pre{\verb~|
+enum Opt<T> { Some(T), None }
+fn a() -> Opt<Opt> { Opt::None }     // lowering error: non-ground type reached lowering
+fn b(x: Opt) -> i64 { 1 }            // the same error
+struct S { f: Opt }                  // the same error at a use of S
+fn c(x: Opt<i64, i64>) -> i64 { 1 }  // accepted
+~}
+\p{\code{\verb~|--emit hir~} accepts each of these functions. One mutant of a frontend test made \code{\verb~|full/mangle.rs~} panic: "a generic survived into the Full phase". The function \code{\verb~|fn d() -> Opt { Opt::None }~} is rejected, but the message is "expected \code{\verb~|Opt~}, found \code{\verb~|Opt<_>~}".}
+\p{rustc reports E0107 (wrong number of generic arguments) at the type.}

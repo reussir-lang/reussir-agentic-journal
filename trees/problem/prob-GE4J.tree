@@ -1,0 +1,19 @@
+\title{AddressSanitizer stops on a store of a zero-size value at -O none}
+\taxon{Problem}
+\date{2026-12-16}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\meta{status}{open}
+\meta{created}{2026-12-16}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+\pre{\verb~|
+struct [value] Unit;
+enum E { A { u: Unit, x: i64 }, B }
+fn get(e: E) -> i64 { match e { E::A { u, x } => x, E::B => 0 } }
+pub fn test() -> i64 { get(E::A { u: Unit, x: 7 }) }
+~}
+\p{At \code{\verb~|-O none~}, \code{\verb~|rrc~} stores the value of \code{\verb~|Unit~} at the end of the 16-byte box. The store writes no byte. AddressSanitizer reports it with \code{\verb~|__asan_report_store_n~}, and then its report printer crashes ("nested bug in the same thread"). At \code{\verb~|-O default~} the store is removed, and the program is clean.}
+\p{Two corrections are possible. \code{\verb~|rrc~} can omit the load and the store of a zero-size value. In LLVM, AddressSanitizer can ignore an access of size zero. The generated-program fuzzer found this shape in nine programs.}

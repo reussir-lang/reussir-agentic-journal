@@ -1,0 +1,20 @@
+\title{Debug information grows exponentially with a shared record graph}
+\taxon{Problem}
+\date{2026-12-16}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\meta{status}{open}
+\meta{created}{2026-12-16}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+\p{With \code{\verb~|-g~}, the time of \code{\verb~|rrc~} doubles for each level of a record graph in which each record holds two members of the record below it.}
+\pre{\verb~|
+pub struct D0(u64);
+pub struct D1(D0, D0);
+pub struct D2(D1, D1);
+// ... to D20
+~}
+\p{Measured on x86-64 with \code{\verb~|-O none -g~}: depth 16 takes 2.6 s, depth 18 takes 10.6 s, depth 20 takes 46.8 s, and depth 22 takes more than 120 s. Without \code{\verb~|-g~}, each depth takes approximately 0.1 s. At depth 18, \code{\verb~|--emit mlir -g~} writes 1.06 GB with 524,287 \code{\verb~|#reussir.dbg_recordtype~} attributes.}
+\p{The printed debug type of a record repeats the debug type of each member at each use. The record graph is a directed acyclic graph, thus the printed tree has 2 to the power of the depth nodes. \code{\verb~|--emit llvm-ir~} with \code{\verb~|-g~} takes time of the same order, thus a step of the translation possibly walks the tree with no memoization. That step is not located. The test \code{\verb~|frontend/closure_wpd_nested_records.rr~} has this shape; with \code{\verb~|-g~} it does not compile in 120 s.}

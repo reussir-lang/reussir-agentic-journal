@@ -1,0 +1,14 @@
+\title{Closure beta reduction skips loops with counted value captures}
+\taxon{Change}
+\date{2026-12-16}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1217}
+\import{base-macros}
+
+\p{At \code{\verb~|-O aggressive~}, the structural beta reduction puts a closure body into a loop that calls the closure. It retains each captured rc pointer one time for each call. It did not retain a capture of another type that holds a box: a \code{\verb~|[value]~} record, a tuple, a \code{\verb~|Nullable~} or a \code{\verb~|[value]~} enum. The inlined body released such a capture at each call. Thus the second call read freed memory, and a loop with no call kept the capture.}
+\p{The pattern now applies only when each capture from outside the loop is an rc pointer or needs no release. The other patterns of the pass already had this condition. \pr{1217}.}

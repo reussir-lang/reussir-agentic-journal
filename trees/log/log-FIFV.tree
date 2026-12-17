@@ -1,0 +1,14 @@
+\title{The equivalence analysis keeps the payloads of two variants apart}
+\taxon{Change}
+\date{2026-12-16}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1218}
+\import{base-macros}
+
+\p{The equivalence analysis related the payload refs of two variants of one record. Then it related a projection at one index through each payload, but the two projections read different members. \code{\verb~|InferVariantTag~} copied the tag of a \code{\verb~|[value]~} enum member of one variant to the drop of a member of another variant. The MLIR verifier then rejected the program. A nested \code{\verb~|match~} on one scrutinee showed this at each optimization level.}
+\p{Now two refs are equivalent only when their element types are equal. \pr{1218}.}

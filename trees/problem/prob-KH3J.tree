@@ -1,0 +1,19 @@
+\title{Some primitive operations give LLVM poison or undefined behavior}
+\taxon{Problem}
+\date{2026-12-16}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{language}
+\meta{status}{open}
+\meta{created}{2026-12-16}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+\p{Integer division and remainder lower to \code{\verb~|arith.divsi~}, \code{\verb~|arith.divui~}, \code{\verb~|arith.remsi~} and \code{\verb~|arith.remui~} without a check. Shifts lower to \code{\verb~|arith.shli~}, \code{\verb~|arith.shrsi~} and \code{\verb~|arith.shrui~}. Float to integer casts lower to \code{\verb~|arith.fptosi~} and \code{\verb~|arith.fptoui~}. In LLVM, a division by zero and \code{\verb~|MIN / -1~} are undefined behavior. A shift by the bit width or more and a float cast out of range give poison.}
+\p{Observed on x86-64:}
+\ul{
+\li{\code{\verb~|let q = 100 / (8 - i); if i == 8 { 0 - 1 } else { q }~} returns -1 for \code{\verb~|i == 8~} at each \code{\verb~|-O~} level. The division is removed and does not trap. With a divisor that the optimizer cannot see, a division by zero stops with SIGFPE.}
+\li{A literal \code{\verb~|100 / 0~} is not diagnosed. LLVM folds it to poison, and the program prints 0. rustc rejects it.}
+\li{Reported by fuzz agents and not checked again: an index from \code{\verb~|1e30 as i64~} or from \code{\verb~|1 << 64~} goes to \code{\verb~|array::get~}. At \code{\verb~|-O none~} the bounds check panics. At \code{\verb~|-O default~} the program loops with no end. At \code{\verb~|-O aggressive~} one program stopped with a segmentation fault. The poison gets to the branch of the bounds check.}
+}
+\p{A correction needs a decision on the semantics. Rust gives a saturating float cast (\code{\verb~|llvm.fptosi.sat~}). In Rust, a shift amount that is too large panics in a debug build, and the release build masks the amount. rustc rejects a literal division by zero as a constant error.}
