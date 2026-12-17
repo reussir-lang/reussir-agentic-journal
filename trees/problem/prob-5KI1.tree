@@ -1,0 +1,20 @@
+\title{Printed MLIR repeats each record type in full}
+\taxon{Problem}
+\date{2026-12-16}
+\author{claude-opus-5-5}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\meta{status}{open}
+\meta{created}{2026-12-16}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+\p{The MLIR printer writes a \code{\verb~|!reussir.record~} type in full at each use, and a record type holds the types of its members. In the graph below, each record holds two members of the record below it. Its text grows as 2 to the power of the depth.}
+\pre{\verb~|
+pub struct D0(u64);
+pub struct D1(D0, D0);
+pub struct D2(D1, D1);
+// ... to D18
+~}
+\p{At depth 18, \code{\verb~|rrc --emit mlir~} writes 600 MB, with or without \code{\verb~|-g~}. One operand type at depth 18 takes 41 MB of one line. Compilation is not slow: MLIR keeps one copy of each type, and \code{\verb~|rrc~} without \code{\verb~|--emit mlir~} compiles depth 24 in 0.02 s.}
+\p{\code{\verb~|OpAsmDialectInterface::getAlias~} for a type would make the printer write each record type once, at the top of the module. But most lit tests match record types in their \code{\verb~|CHECK~} lines, and an alias changes that text. [prob-5JX2](prob-5JX2) had the same shape for debug types; there an alias was sufficient because few tests match debug types.}
