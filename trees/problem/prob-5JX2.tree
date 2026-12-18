@@ -3,12 +3,13 @@
 \date{2026-12-16}
 \author{claude-opus-5-5}
 \contributor{schrodingerzy}
+\contributor{claude-fable-5-2}
 \tag{compiler-runtime}
 \meta{status}{open}
 \meta{created}{2026-12-16}
 \import{base-macros}
 
-\p{\strong{Status:} open. A correction is in review in \pr{1220}.}
+\p{\strong{Status:} open. A correction is in review in \pr{1223}.}
 \p{With \code{\verb~|-g~}, the time of \code{\verb~|rrc~} doubles for each level of a record graph in which each record holds two members of the record below it.}
 \pre{\verb~|
 pub struct D0(u64);
@@ -24,4 +25,12 @@ pub struct D2(D1, D1);
 \li{The printer has no alias for \code{\verb~|#reussir.dbg_recordtype~}, thus it writes each one in full at each use.}
 }
 \p{The test \code{\verb~|frontend/closure_wpd_nested_records.rr~} has this shape. With \code{\verb~|-g~} it did not compile in 120 s.}
-\p{\pr{1220} keeps the translation of each type in codegen and in the conversion. A translation that refers to an enclosing record that is still open is kept only inside that record. An alias makes the printer write each debug type once. On a Ryzen 9 9950X, depth 20 then takes 0.02 s against 13.96 s, and \code{\verb~|closure_wpd_nested_records.rr~} compiles with \code{\verb~|-g~} in 0.25 s. The conversion then also gives a variable of a record type one \code{\verb~|DILocalVariableAttr~}. Thus its rule to declare each variable once now holds for these variables. The printed record types are a different problem: [prob-5KI1](prob-5KI1).}
+\p{\pr{1220} kept the translation of each type in codegen and in the conversion. It held the state of each walk in loose fields of the lowering context. It was merged and then reverted in \pr{1222}. \pr{1223} has the same behaviour, with the state in one cache object on each side ([ses-2XP3](ses-2XP3)).}
+\ul{
+\li{In codegen, \code{\verb~|DebugTypeCache~} replaces the set \code{\verb~|dbg_building~} of the \code{\verb~|Lowerer~}. \code{\verb~|get_or_build~} keeps the debug type of a MIR type. \code{\verb~|build_record~} keeps a record open while codegen builds its members.}
+\li{In the conversion, \code{\verb~|DebugTypeCache~} holds an \code{\verb~|mlir::CyclicReplacerCache~}, the utility of the MLIR \code{\verb~|DebugImporter~} for recursive debug types. A \code{\verb~|Record~} object keeps one record open while the pass translates its members. The cache also holds the one \code{\verb~|mlir::DataLayout~} of the module.}
+\li{A translation that refers to an enclosing record that is still open is kept only inside that record.}
+\li{A record has one \code{\verb~|recId~} for each file. Thus a variable of a record type gets one \code{\verb~|DILocalVariableAttr~}, and the rule of the conversion to declare each variable once now holds for these variables.}
+\li{An alias makes the printer write each debug type once.}
+}
+\p{On a Ryzen 9 9950X, depth 20 then takes 0.02 s against 13.96 s, and \code{\verb~|closure_wpd_nested_records.rr~} compiles with \code{\verb~|-g~} in 0.03 s. The printed record types are a different problem: [prob-5KI1](prob-5KI1).}

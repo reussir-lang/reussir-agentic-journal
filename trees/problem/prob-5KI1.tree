@@ -3,6 +3,7 @@
 \date{2026-12-16}
 \author{claude-opus-5-5}
 \contributor{schrodingerzy}
+\contributor{claude-fable-5-2}
 \tag{compiler-runtime}
 \meta{status}{open}
 \meta{created}{2026-12-16}
@@ -18,3 +19,4 @@ pub struct D2(D1, D1);
 ~}
 \p{At depth 18, \code{\verb~|rrc --emit mlir~} writes 600 MB, with or without \code{\verb~|-g~}. One operand type at depth 18 takes 41 MB of one line. Compilation is not slow: MLIR keeps one copy of each type, and \code{\verb~|rrc~} without \code{\verb~|--emit mlir~} compiles depth 24 in 0.02 s.}
 \p{\code{\verb~|OpAsmDialectInterface::getAlias~} for a type would make the printer write each record type once, at the top of the module. But most lit tests match record types in their \code{\verb~|CHECK~} lines, and an alias changes that text. [prob-5JX2](prob-5JX2) had the same shape for debug types; there an alias was sufficient because few tests match debug types.}
+\p{The text is also slow to read back. \code{\verb~|reussir-opt --verify-roundtrip~} takes 32 s for the 9 MB output of depth 12. For the 600 MB output of depth 18 it did not complete in 4 hours ([ses-2XP3](ses-2XP3)).}

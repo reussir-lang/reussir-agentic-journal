@@ -1,0 +1,19 @@
+\title{Cache objects for the record debug types}
+\taxon{Session}
+\date{2026-12-18}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-fable-5-2}
+\import{base-macros}
+
+\p{This session changed the structure of the correction for [prob-5JX2](prob-5JX2). The result is \pr{1223} on the branch \code{\verb~|debuginfo/record-type-cache~}. It is a draft.}
+\ul{
+\li{\strong{Cause.} \pr{1220} held the state of each walk in loose fields: three fields of the \code{\verb~|Lowerer~} in codegen and a structure with public fields in the conversion. The rule for open records was written at each call site. \pr{1220} was merged and then reverted in \pr{1222}.}
+\li{\strong{Codegen.} \code{\verb~|DebugTypeCache~} in \code{\verb~|lower/debug/cache.rs~} has the operations \code{\verb~|get_or_build~} and \code{\verb~|build_record~}. The \code{\verb~|Lowerer~} holds it as one field.}
+\li{\strong{Conversion.} \code{\verb~|DebugTypeCache~} in \code{\verb~|DbgInfoConversion.cpp~} holds an \code{\verb~|mlir::CyclicReplacerCache~}. The upstream cache finds a cycle by the identity of its key, but the frontend placeholder is a different attribute with the same name. Thus a \code{\verb~|Record~} object maps a placeholder to the open record of the same name before the lookup.}
+\li{\strong{Result.} Against the head of \pr{1220}, the LLVM IR with \code{\verb~|-g~} is byte-identical in 500 of 502 compiles of the frontend and debuginfo tests. The other two are equal after a merge of structurally equal metadata nodes, with 8 fewer nodes. The \code{\verb~|debuginfo~}, \code{\verb~|basic~}, \code{\verb~|frontend~}, \code{\verb~|conversion~} and \code{\verb~|codegen~} lit suites pass.}
+\li{\strong{Measured.} \code{\verb~|reussir-opt --verify-roundtrip~} is slow on the printed record types of a deep record graph. The numbers are in [prob-5KI1](prob-5KI1). Put a time limit on each command that reads such text.}
+\li{\strong{Trees changed.} [prob-5JX2](prob-5JX2) and [prob-5KI1](prob-5KI1).}
+}
