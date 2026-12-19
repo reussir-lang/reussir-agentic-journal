@@ -10,7 +10,7 @@
 \tag{design}
 \meta{status}{design accepted, partially implemented}
 \meta{created}{2026-07-19}
-\meta{updated}{2026-12-11}
+\meta{updated}{2026-12-19}
 \meta{origin}{docs/design/thread-safety.md}
 \import{base-macros}
 
@@ -194,6 +194,63 @@ enum List<T> { Nil, Cons(T, List<T>) }
 \p{The coloring is a closed world, as for recursive records. Arithmetic, comparisons, literals, constructors and matching on \code{\verb~|Arc<Nat>~} stay in it: \code{\verb~|Arc<Nat>::Succ{n}~} takes \code{\verb~|n : Arc<Nat>~}, and matching binds \code{\verb~|Arc<Nat>~}. The integers' own constructors are their recursive group, so \code{\verb~|Int~}'s \code{\verb~|Nat~} payloads color too. A \code{\verb~|Nat~} field of a user record is not in that record's group: a record whose arc'd form should hold an integer declares the field \code{\verb~|Arc<Nat>~}. No cast converts between \code{\verb~|Nat~} and \code{\verb~|Arc<Nat>~}.}
 
 \p{Methods lift into the same world. A method of \code{\verb~|impl Nat~}/\code{\verb~|impl Int~} called on an \code{\verb~|Arc<Nat>~}/\code{\verb~|Arc<Int>~} receiver runs its \em{atomic instance}: the method with every \code{\verb~|Nat~}/\code{\verb~|Int~} it mentions colored, so \code{\verb~|a.gcd(b)~} with \code{\verb~|a : Arc<Nat>~} takes and returns \code{\verb~|Arc<Nat>~}. A method lifts when its signature is built from scalars, the integers and tuples of these, so the coloring maps it structurally; its body may hold integers only in the same positions (an integer stored in a record would keep its plain count beside the atomic one). The atomic instance is compiled where the method's body is, beside the plain one, and consumers only declare it.}
+}
+\subtree[design-thread-safety-s3-5]{
+\title{3.5 Lifting of each reachable member}
+
+\p{\strong{Status:} draft. The implementation is in a draft pull request. The maintainer has not accepted the rule yet.}
+
+\p{The rule of §3.3 lifts only the members in the recursive group of \code{\verb~|X~}. This section extends the lifting to each box that an \code{\verb~|Arc<X>~} can reach. A record then needs no \code{\verb~|Arc~} in its declaration to become a shared value.}
+
+\pre{\verb~|
+struct Label { id: i64 }
+enum Option<T> { None, Some(T) }
+struct Config { name: Option<Label>, tag: Label }
+
+Arc<Config>            well-formed
+c.tag                  : Arc<Label>
+c.name                 : Arc<Option<Label>>
+match c.name { Some(l) => ... }      l : Arc<Label>
+~}
+
+\p{\strong{Member type.} A member of type \code{\verb~|M~} is read, matched and constructed through an \code{\verb~|Arc~} box at the type \code{\verb~|P(M)~}.}
+
+\table{
+\tr{\th{Member type \code{\verb~|M~}}\th{\code{\verb~|P(M)~}}}
+\tr{\td{a \code{\verb~|[shared]~} record \code{\verb~|R<A…>~} that is not \code{\verb~|#[ffi]~}}\td{\code{\verb~|Arc<R<A…>>~}}}
+\tr{\td{\code{\verb~|Nullable<Q>~}}\td{\code{\verb~|Nullable<P(Q)>~}}}
+\tr{\td{each other type}\td{\code{\verb~|M~}}}
+}
+
+\p{\strong{Well-formedness.} \code{\verb~|Arc<X>~} is well-formed when \code{\verb~|P(M)~} is \code{\verb~|Sync~} for each member \code{\verb~|M~} of \code{\verb~|X~}. The check of a lifted member applies the same rule to its members. The cycle rule of §3.3 closes a recursion.}
+
+\p{\strong{Barriers.} The lifting stops at a member that has its own thread-safety rule.}
+\ul{
+\li{A member \code{\verb~|Arc<Y>~} is checked as written.}
+\li{A lock cell (\code{\verb~|Mutex~}, \code{\verb~|RwLock~}, \code{\verb~|FlatLock~}) is \code{\verb~|Sync~} only when its element is \code{\verb~|Sync~} as written. The element is not lifted, because \code{\verb~|cell::set~} and \code{\verb~|cell::get~} use the written element type.}
+}
+
+\p{\strong{Types with no lifted form.} These members make \code{\verb~|Arc<X>~} ill-formed, and the message gives the member path.}
+\ul{
+\li{A \code{\verb~|Cell~} or a \code{\verb~|RefCell~}. The compiler does not select a lock kind for the program.}
+\li{An \code{\verb~|#[ffi]~} record. Its box is the foreign \code{\verb~|Rc~}, and no coloring changes that count.}
+\li{A \code{\verb~|[regional]~} record and a kernel value.}
+\li{A \code{\verb~|[value]~} record or a tuple that holds a plain box. A read gives the aggregate by value, and no type carries the coloring of its members.}
+}
+
+\p{\strong{Generic code.} In a generic function, a member whose type is a type parameter \code{\verb~|T~} is read at \code{\verb~|T~}. Thus \code{\verb~|P~} must give the same result before and after the substitution of the instance. Monomorphization applies the well-formedness rule to the type as the function wrote it. Where a member has the type of a parameter, the type of the instance must be \code{\verb~|Sync~} as written.}
+
+\pre{\verb~|
+fn head<T>(l: Arc<List<T>>, d: T) -> T { match l { Nil => d, Cons(h, _) => h } }
+
+head<i64>            accepted
+head<Arc<Label>>     accepted
+head<Label>          rejected: the body reads `Cons.0` at `Label`, but the box is atomic
+~}
+
+\p{Code that is not generic sees the full member type. Thus \code{\verb~|Arc<List<Label>>~} is well-formed there, and its head is read at \code{\verb~|Arc<Label>~}.}
+
+\p{\strong{Representation.} The whole-subtree rule of §3.3 already gives each bare link below an atomic box the atomic kind. The lifting changes types in the frontend only.}
 }
 }
 
