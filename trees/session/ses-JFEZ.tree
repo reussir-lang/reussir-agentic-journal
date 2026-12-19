@@ -21,10 +21,12 @@
 \p{\strong{Results} on \code{\verb~|spark~} (aarch64, features \code{\verb~|tpde~} and \code{\verb~|rcgmp~}, OpenXLA off).}
 \ul{
 \li{Unit tests of \code{\verb~|reussir-core~} at \code{\verb~|ecf58f11~}: 709 passed, 0 failed.}
-\li{Full lit suite at \code{\verb~|e9b4dcc0~}: 1124 tests, 1004 passed, 120 unsupported, 0 failed.}
+\li{Full lit suite at \code{\verb~|ecf58f11~}: 1124 tests, 974 passed, 150 unsupported, 0 failed. The merge base \code{\verb~|ad13b0d6~} has 1102 tests and 952 passed. No test of the main branch fails on the branch.}
 \li{262 case programs, each compiled with the main branch and with the branch at \code{\verb~|ecf58f11~}: all gave the expected result.}
-\li{198 attack programs at \code{\verb~|ecf58f11~}: all gave the expected result.}
+\li{203 attack programs at \code{\verb~|ecf58f11~}: all gave the expected result.}
 \li{The MLIR of the existing \code{\verb~|Arc~} and cell tests is equal to the merge base in 45 of 57 configurations. The other 12 differ in diagnostic text only.}
+\li{46 types of the standard library as the content of an \code{\verb~|Arc~}: 14 became valid, 8 were valid before, 24 stay invalid because of an \code{\verb~|#[ffi]~} member or a \code{\verb~|RefCell~}, and none became invalid.}
+\li{The thread test of \pr{1225}, compiled with the branch: 0 of 300 runs pass without the correction of \pr{1225}, and 300 of 300 pass with it.}
 }
 \p{\strong{Not corrected, found on the main branch.}}
 \ul{
