@@ -1,0 +1,28 @@
+\title{Generic code reads a member of an \code{\verb~|Arc~} box at a plain type}
+\taxon{Problem}
+\date{2026-12-19}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{thread-safety}
+\meta{status}{open}
+\meta{created}{2026-12-19}
+\import{base-macros}
+
+\p{\strong{Status:} open. The draft \pr{1224} corrects it with the instance rule of [design-thread-safety-s3-5](design-thread-safety-s3-5).}
+\p{On the main branch at \code{\verb~|ad13b0d6~}, the type checker accepts this program.}
+\pre{\verb~|
+pub enum List<T> { Nil, Cons(T, List<T>) }
+
+fn head<T>(l: Arc<List<T>>, d: T) -> T {
+    match l { List::Nil => d, List::Cons(h, _) => h }
+}
+pub fn test(l: Arc<List<List<i64>>>, d: List<i64>) -> List<i64> { head(l, d) }
+~}
+\p{The body of \code{\verb~|head~} is checked one time, and the binder \code{\verb~|h~} has the type \code{\verb~|T~}. At \code{\verb~|T = List<i64>~} the member is in the recursive group of the list, so the backend gives its link the atomic kind. The function returns it as a plain \code{\verb~|List<i64>~}.}
+\p{\code{\verb~|rrc --emit mlir~} prints the module. A compilation to an object stops in the MLIR verifier with the message \code{\verb~|'reussir.scf.yield' op yielded type must match parent operation result type~}. Thus the result on main is an internal error and not a wrong program.}
+\p{Two related forms had the same cause and are corrected in \pr{1224} also.}
+\ul{
+\li{A member that is used through an \code{\verb~|Arc~} before inference knows its type. The use got the type variable, and the variable later became a type that lifts.}
+\li{A type that makes a larger instance of one record at each level, for example \code{\verb~|enum Nest<T> { Flat(T), Deep(Nest<(T, i64)>) }~} below an \code{\verb~|Arc~}. The \code{\verb~|Sync~} check of it did not end.}
+}

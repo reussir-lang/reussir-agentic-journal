@@ -1,0 +1,30 @@
+\title{The retain of a member moves to after the release of its atomic box}
+\taxon{Problem}
+\date{2026-12-19}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\tag{thread-safety}
+\meta{status}{open}
+\meta{created}{2026-12-19}
+\import{base-macros}
+
+\p{\strong{Status:} open. The draft \pr{1225} corrects it.}
+\p{On the main branch at \code{\verb~|ad13b0d6~}, this function can use a box after another thread released it.}
+\pre{\verb~|
+pub struct Label { id: i64 }
+pub struct Root { tag: Arc<Label> }
+fn label_id(l: Arc<Label>) -> i64 { l.id }
+pub fn worker(r: Arc<Root>, delay: i64) -> i64 { label_id(r.tag) }
+~}
+\p{The frontend emits the retain of the member before the release of the root. \code{\verb~|runIncDecCancellation~} moves the \code{\verb~|rc.inc~} into the else region of the expanded decrement and removes the release of the member in the then region. For an atomic box, the \code{\verb~|rc.fetch_sub~} is before that \code{\verb~|scf.if~}. Thus the retain runs after the release of the root.}
+\pre{\verb~|
+%4 = load ptr, ptr %3                         ; the member pointer, no retain
+%5 = atomicrmw sub ptr %0, i32 1 acq_rel      ; release the root
+...
+%9 = atomicrmw add ptr %4, i32 1 monotonic    ; retain the member, after the release
+~}
+\p{Between the two operations, a second thread can be the last owner. It releases the root and the member. The first thread then adds to a box that is not allocated.}
+\p{A driver gives one reference of one root to each of four threads. With ThreadSanitizer on \code{\verb~|spark~}, 2 of 40 runs at the default optimization level and 3 of 40 at \code{\verb~|-O aggressive~} gave a report of a use after the release.}
+\p{The lifting of [design-thread-safety-s3-5](design-thread-safety-s3-5) is not the cause, but it lets more programs read a member out of an \code{\verb~|Arc~} box. The session is [ses-JFEZ](ses-JFEZ). [ins-H1UF](ins-H1UF) tells why the tests did not find the defect.}
+\p{\strong{Correction in \pr{1225}.} The scan of \code{\verb~|runIncDecCancellation~} stops at an \code{\verb~|rc.fetch_sub~}. The normal kind keeps the cancellation. The scan for integer handles already stops there. The cost was measured on one thread with a list of \code{\verb~|10^7~} \code{\verb~|Arc~} nodes that one owner takes apart: 10.5 ns for each node before, 16.7 ns after.}

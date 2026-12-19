@@ -191,54 +191,63 @@ enum List<T> { Nil, Cons(T, List<T>) }
 
 \p{\code{\verb~|Nat~} and \code{\verb~|Int~} are counted handles of their own (a small value is an immediate, a large one a heap object), so they take the coloring directly: \code{\verb~|Arc<Nat>~} is the same integer with an atomically counted heap object, lowered to \code{\verb~|!rcgmp.mpz<atomic>~} with no further box. It has no members, so it is always well-formed and \code{\verb~|Sync~}; a bare \code{\verb~|Nat~} is not \code{\verb~|Sync~}.}
 
-\p{The coloring is a closed world, as for recursive records. Arithmetic, comparisons, literals, constructors and matching on \code{\verb~|Arc<Nat>~} stay in it: \code{\verb~|Arc<Nat>::Succ{n}~} takes \code{\verb~|n : Arc<Nat>~}, and matching binds \code{\verb~|Arc<Nat>~}. The integers' own constructors are their recursive group, so \code{\verb~|Int~}'s \code{\verb~|Nat~} payloads color too. A \code{\verb~|Nat~} field of a user record is not in that record's group: a record whose arc'd form should hold an integer declares the field \code{\verb~|Arc<Nat>~}. No cast converts between \code{\verb~|Nat~} and \code{\verb~|Arc<Nat>~}.}
+\p{The coloring is a closed world, as for recursive records. Arithmetic, comparisons, literals, constructors and matching on \code{\verb~|Arc<Nat>~} stay in it: \code{\verb~|Arc<Nat>::Succ{n}~} takes \code{\verb~|n : Arc<Nat>~}, and matching binds \code{\verb~|Arc<Nat>~}. The integers' own constructors are their recursive group, so \code{\verb~|Int~}'s \code{\verb~|Nat~} payloads color too. A \code{\verb~|Nat~} field of a user record is not in that record's group: a record whose arc'd form should hold an integer declares the field \code{\verb~|Arc<Nat>~}. The draft rule of §3.5 lifts such a field. No cast converts between \code{\verb~|Nat~} and \code{\verb~|Arc<Nat>~}.}
 
 \p{Methods lift into the same world. A method of \code{\verb~|impl Nat~}/\code{\verb~|impl Int~} called on an \code{\verb~|Arc<Nat>~}/\code{\verb~|Arc<Int>~} receiver runs its \em{atomic instance}: the method with every \code{\verb~|Nat~}/\code{\verb~|Int~} it mentions colored, so \code{\verb~|a.gcd(b)~} with \code{\verb~|a : Arc<Nat>~} takes and returns \code{\verb~|Arc<Nat>~}. A method lifts when its signature is built from scalars, the integers and tuples of these, so the coloring maps it structurally; its body may hold integers only in the same positions (an integer stored in a record would keep its plain count beside the atomic one). The atomic instance is compiled where the method's body is, beside the plain one, and consumers only declare it.}
 }
 \subtree[design-thread-safety-s3-5]{
 \title{3.5 Lifting of each reachable member}
 
-\p{\strong{Status:} draft. The implementation is in a draft pull request. The maintainer has not accepted the rule yet.}
+\p{\strong{Status:} draft. \pr{1224} is a draft implementation. The maintainer has not accepted the rule yet. The session is [ses-JFEZ](ses-JFEZ).}
 
-\p{The rule of §3.3 lifts only the members in the recursive group of \code{\verb~|X~}. This section extends the lifting to each box that an \code{\verb~|Arc<X>~} can reach. A record then needs no \code{\verb~|Arc~} in its declaration to become a shared value.}
+\p{The rule of §3.3 lifts only the members in the recursive group of \code{\verb~|X~}. This section extends the lifting to each box that an \code{\verb~|Arc<X>~} can reach. A record then needs no \code{\verb~|Arc~} in its declaration to become a shared value. Where this section and §3.3 or §3.4 disagree, this section describes \pr{1224}.}
 
 \pre{\verb~|
 struct Label { id: i64 }
 enum Option<T> { None, Some(T) }
-struct Config { name: Option<Label>, tag: Label }
+struct Config { name: Option<Label>, tag: Label, count: Nat, row: [Label; 4] }
 
 Arc<Config>            well-formed
 c.tag                  : Arc<Label>
 c.name                 : Arc<Option<Label>>
 match c.name { Some(l) => ... }      l : Arc<Label>
+c.count                : Arc<Nat>
+array::get(c.row, 0)   : Arc<Label>
 ~}
 
-\p{\strong{Member type.} A member of type \code{\verb~|M~} is read, matched and constructed through an \code{\verb~|Arc~} box at the type \code{\verb~|P(M)~}.}
+\p{\strong{Member type.} A member of type \code{\verb~|M~} is read, matched and constructed through an \code{\verb~|Arc~} box at the type \code{\verb~|P(M)~}. The function \code{\verb~|lifts_below_arc~} is the one place that decides this, for the type checker and for the lowering.}
 
 \table{
 \tr{\th{Member type \code{\verb~|M~}}\th{\code{\verb~|P(M)~}}}
 \tr{\td{a \code{\verb~|[shared]~} record \code{\verb~|R<A…>~} that is not \code{\verb~|#[ffi]~}}\td{\code{\verb~|Arc<R<A…>>~}}}
 \tr{\td{\code{\verb~|Nullable<Q>~}}\td{\code{\verb~|Nullable<P(Q)>~}}}
+\tr{\td{\code{\verb~|Nat~}, \code{\verb~|Int~}}\td{\code{\verb~|Arc<Nat>~}, \code{\verb~|Arc<Int>~}}}
+\tr{\td{an array \code{\verb~|[E; n]~}}\td{\code{\verb~|Arc<[E; n]>~}}}
+\tr{\td{a closure \code{\verb~|(A…) -> B~}}\td{\code{\verb~|Arc<(A…) -> B>~}}}
 \tr{\td{each other type}\td{\code{\verb~|M~}}}
 }
 
-\p{\strong{Well-formedness.} \code{\verb~|Arc<X>~} is well-formed when \code{\verb~|P(M)~} is \code{\verb~|Sync~} for each member \code{\verb~|M~} of \code{\verb~|X~}. The check of a lifted member applies the same rule to its members. The cycle rule of §3.3 closes a recursion.}
+\p{\strong{Well-formedness.} \code{\verb~|Arc<X>~} is well-formed when \code{\verb~|P(M)~} is \code{\verb~|Sync~} for each member \code{\verb~|M~} of \code{\verb~|X~}. The check of a lifted member applies the same rule to its members. The cycle rule of §3.3 closes a recursion. The type arguments stay as written: \code{\verb~|Arc<List<Label>>~} and \code{\verb~|Arc<List<Arc<Label>>>~} are two types, and no conversion exists between them.}
+
+\p{\strong{Array elements.} The element of an \code{\verb~|Arc~} array is a member of the atomic box. \code{\verb~|Arc<[E; n]>~} is well-formed when \code{\verb~|P(E)~} is \code{\verb~|Sync~}. \code{\verb~|array::get~}, \code{\verb~|set~} and \code{\verb~|splat~} use \code{\verb~|P(E)~} for the element. This applies to an \code{\verb~|Arc~} array that the program writes and to a lifted array member. The pure hash map of the standard library needs this rule, because its node holds an array of nodes.}
 
 \p{\strong{Barriers.} The lifting stops at a member that has its own thread-safety rule.}
 \ul{
 \li{A member \code{\verb~|Arc<Y>~} is checked as written.}
 \li{A lock cell (\code{\verb~|Mutex~}, \code{\verb~|RwLock~}, \code{\verb~|FlatLock~}) is \code{\verb~|Sync~} only when its element is \code{\verb~|Sync~} as written. The element is not lifted, because \code{\verb~|cell::set~} and \code{\verb~|cell::get~} use the written element type.}
+\li{The parameter types of a closure stay as written and must be \code{\verb~|Sync~} (§3.2). The result type has no condition.}
 }
 
-\p{\strong{Types with no lifted form.} These members make \code{\verb~|Arc<X>~} ill-formed, and the message gives the member path.}
+\p{\strong{Types with no lifted form.} These members make \code{\verb~|Arc<X>~} ill-formed. The message gives the member path from the root, the reason and a repair.}
 \ul{
 \li{A \code{\verb~|Cell~} or a \code{\verb~|RefCell~}. The compiler does not select a lock kind for the program.}
 \li{An \code{\verb~|#[ffi]~} record. Its box is the foreign \code{\verb~|Rc~}, and no coloring changes that count.}
 \li{A \code{\verb~|[regional]~} record and a kernel value.}
 \li{A \code{\verb~|[value]~} record or a tuple that holds a plain box. A read gives the aggregate by value, and no type carries the coloring of its members.}
+\li{A \code{\verb~|DevArray~}. See the open points.}
 }
 
-\p{\strong{Generic code.} In a generic function, a member whose type is a type parameter \code{\verb~|T~} is read at \code{\verb~|T~}. Thus \code{\verb~|P~} must give the same result before and after the substitution of the instance. Monomorphization applies the well-formedness rule to the type as the function wrote it. Where a member has the type of a parameter, the type of the instance must be \code{\verb~|Sync~} as written.}
+\p{\strong{Generic code.} In a generic function, a member whose type is a type parameter \code{\verb~|T~} or an associated type is read at that type. Thus \code{\verb~|P~} must give the same result before and after the substitution of the instance. Monomorphization applies the well-formedness rule to each \code{\verb~|Arc~} type as the function wrote it. Where a member has the type of a parameter, the type of the instance must be \code{\verb~|Sync~} as written.}
 
 \pre{\verb~|
 fn head<T>(l: Arc<List<T>>, d: T) -> T { match l { Nil => d, Cons(h, _) => h } }
@@ -248,9 +257,25 @@ head<Arc<Label>>     accepted
 head<Label>          rejected: the body reads `Cons.0` at `Label`, but the box is atomic
 ~}
 
-\p{Code that is not generic sees the full member type. Thus \code{\verb~|Arc<List<Label>>~} is well-formed there, and its head is read at \code{\verb~|Arc<Label>~}.}
+\p{The check uses the types of the instance and not the reads of the body. Thus a function that only returns its \code{\verb~|Arc<List<T>>~} argument is also rejected at \code{\verb~|T = Label~}. Code that is not generic sees the full member type: \code{\verb~|Arc<List<Label>>~} is well-formed there, and its head is read at \code{\verb~|Arc<Label>~}. [prob-MX26](prob-MX26) records the defect that this rule corrects.}
 
-\p{\strong{Representation.} The whole-subtree rule of §3.3 already gives each bare link below an atomic box the atomic kind. The lifting changes types in the frontend only.}
+\p{A generic record can declare a member such as \code{\verb~|Arc<List<T>>~}. The instances of that record are not checked. The check runs where a function instance reads through the declared member, at a pattern or at a chain of projections.}
+
+\p{\strong{Types that inference gives later.} A member can be used through an \code{\verb~|Arc~} before inference knows its type. The check runs when inference ends. If the type then lifts, the compiler reports \code{\verb~|type annotations needed~}. An \code{\verb~|Arc~} constructor that omits its type arguments takes them from the expected type before it reads the member types.}
+
+\p{\strong{Limit of the check.} A type can make a new, larger instance of one record at each level, as in \code{\verb~|enum Nest<T> { Flat(T), Deep(Nest<Option<T>>) }~}. The check has no finite proof for it. The check reports a limit when its path has 64 open instances of one record and the last instance is 64 type levels deeper than the first. The check keeps each type that it proved, so a record with two members of the next record type costs linear time.}
+
+\p{\strong{Representation.} The whole-subtree rule of §3.3 already gives each bare link below an atomic box the atomic kind. The function \code{\verb~|getProjectedType~} derives it. \pr{1224} adds two cases there. An integer handle member gets the atomic kind of its box. An array member below an atomic box gets the array type whose element links are atomic, because an array type contains the link type of its element. That type is the type of \code{\verb~|Arc<[Arc<E>; n]>~}. No operation, runtime entry or record declaration changes.}
+
+\p{\strong{Open points.} The maintainer has these for a decision.}
+\ul{
+\li{A lifted member does not go into a function or a method that takes the plain type. This is proposal 2 of [prob-64RZ](prob-64RZ). The pure \code{\verb~|HashMap<i64, i64>~} is a valid member below an \code{\verb~|Arc~}, but its methods take the plain map.}
+\li{The two spellings \code{\verb~|Arc<List<Label>>~} and \code{\verb~|Arc<List<Arc<Label>>>~} do not convert. The alternative is one canonical form, which needs one record instance or a cast with no run-time effect in MLIR.}
+\li{The instance check of a generic function uses types, but the check of a declared \code{\verb~|Arc~} member uses reads. One of the two rules can change to make them equal.}
+\li{A \code{\verb~|DevArray~} member can lift by the same derivation as a host array. It is not enabled, because no build of the session could execute an \code{\verb~|Arc<DevArray>~}.}
+\li{A \code{\verb~|[value]~} record with a plain box needs a value type that carries the coloring.}
+\li{The limit of the check uses two conditions. A limit on the count of instances only is simpler but rejects a finite type with more than 64 nested instances.}
+}
 }
 }
 

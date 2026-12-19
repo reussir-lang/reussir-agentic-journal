@@ -1,0 +1,11 @@
+\title{A thread test must let a worker be the last owner}
+\taxon{Insight}
+\date{2026-12-19}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{thread-safety}
+\tag{compiler-runtime}
+\import{base-macros}
+
+\p{The ThreadSanitizer tests of \code{\verb~|Arc~} values passed 300 of 300 runs while [prob-TR59](prob-TR59) was in the compiler. In each test, the main thread kept one reference until all workers ended. Thus no worker released the last reference while a second worker read a member.}
+\p{Give each worker its own reference and let the main thread release its reference before the workers start. Then the release path of the last owner runs in parallel with the reads. The test \code{\verb~|sanitizer/arc-last-owner-tsan.rr~} of \pr{1225} has this shape. Source: [ses-JFEZ](ses-JFEZ).}

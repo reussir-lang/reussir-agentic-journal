@@ -8,9 +8,10 @@
 \tag{thread-safety}
 \meta{status}{open}
 \meta{created}{2026-12-08}
+\meta{updated}{2026-12-19}
 \import{base-macros}
 
-\p{\strong{Status:} open. The maintainer has the proposals below for a decision. None is accepted. On 2026-12-10, \pr{1201} to \pr{1205} gave constructors and lowering to \code{\verb~|Arc~} arrays and \code{\verb~|Arc~} closures; the table has the new result for that row. The other rows are as measured on 2026-12-08.}
+\p{\strong{Status:} open. The maintainer has the proposals below for a decision. None is accepted. On 2026-12-10, \pr{1201} to \pr{1205} gave constructors and lowering to \code{\verb~|Arc~} arrays and \code{\verb~|Arc~} closures; the table has the new result for that row. The other rows are as measured on 2026-12-08. On 2026-12-19, the draft \pr{1224} implements proposal 3 as [design-thread-safety-s3-5](design-thread-safety-s3-5); with it, the row of the shared enum member becomes accepted. Proposal 2 is then the largest limit: a lifted member does not go into a function that takes the plain type.}
 \p{This tree records what [the thread-safety design](design-thread-safety) permits in practice on the main branch at \code{\verb~|e46dd7bf~}. Each result was measured with \code{\verb~|rrc~} in [ses-OTVS](ses-OTVS), unless the row says that it was read.}
 \table{
 \tr{\th{Value or operation}\th{Result}\th{Reason}}

@@ -1,0 +1,37 @@
+\title{Lifting of each reachable member under an \code{\verb~|Arc~}}
+\taxon{Session}
+\date{2026-12-19}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{compiler-runtime}
+\tag{thread-safety}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-fable-5-2}
+\import{base-macros}
+
+\p{The session designed and implemented proposal 3 of [prob-64RZ](prob-64RZ) with four agents: one for the type rules, one for the backend, one for a corpus of case programs, and one that attacked the result. The branch is \code{\verb~|arc-lift-reachable~}, the draft pull request is \pr{1224}. All builds and runs were on \code{\verb~|spark~}.}
+\ul{
+\li{\strong{Rule.} [design-thread-safety-s3-5](design-thread-safety-s3-5) has the rule and the open points. The changelog entry is [log-JDV0](log-JDV0).}
+\li{\strong{Rule changes during the work.} Array elements lift, because the pure hash map of the standard library holds an array of its node record. A generic record with a declared \code{\verb~|Arc~} member is checked at the reads of a function instance and not at each instance of the record. The limit of the \code{\verb~|Sync~} check got a second condition, so that a finite type with 70 nested instances of one record stays valid.}
+\li{\strong{Defects that the rule corrects.} [prob-MX26](prob-MX26): generic code read a member of an \code{\verb~|Arc~} box at a plain type, and two related forms.}
+\li{\strong{Defect on the main branch.} [prob-TR59](prob-TR59): the retain of a member moved to after the release of its atomic box. The draft \pr{1225} corrects it. [ins-H1UF](ins-H1UF) records why the thread tests did not find it.}
+\li{\strong{Backend.} The representation did not change. \code{\verb~|getProjectedType~} got two cases, for an integer handle and for the elements of an array member. The lowering asks \code{\verb~|lifts_below_arc~} which members lift.}
+}
+\p{\strong{Results} on \code{\verb~|spark~} (aarch64, features \code{\verb~|tpde~} and \code{\verb~|rcgmp~}, OpenXLA off).}
+\ul{
+\li{Unit tests of \code{\verb~|reussir-core~} at \code{\verb~|1592498b~}: 708 passed, 0 failed.}
+\li{Full lit suite at \code{\verb~|e9b4dcc0~}: 1124 tests, 1004 passed, 120 unsupported, 0 failed.}
+\li{260 case programs, each compiled with the main branch and with the branch at \code{\verb~|90ac4da5~}: all gave the expected result.}
+\li{189 attack programs at \code{\verb~|1592498b~}: all gave the expected result.}
+\li{The MLIR of the existing \code{\verb~|Arc~} and cell tests is equal to the merge base in 45 of 57 configurations. The other 12 differ in diagnostic text only.}
+}
+\p{\strong{Not corrected, found on the main branch.}}
+\ul{
+\li{\code{\verb~|reussir.ref.acquire~} with a written capability and an outlined record does not pass the verifier.}
+\li{A mismatch of a return type is reported two times.}
+\li{A \code{\verb~|Nullable~} of an array passes the type check and stops in the lowering.}
+\li{A function over the plain type \code{\verb~|enum Nest<T> { Flat(T), Deep(Nest<Option<T>>) }~} stops in monomorphization with a panic at the nesting limit of 128.}
+\li{\code{\verb~|cargo clippy -p reussir-core~} reports 28 errors. CI runs Clippy on \code{\verb~|rene~} only.}
+}
+\p{\strong{Hosts.} \code{\verb~|/persist/secrets/sccache~} is readable by root only on \code{\verb~|spark~} and \code{\verb~|groupoid~}. The session ran its own sccache server on \code{\verb~|spark~} with a credential file in the runtime directory and removed the file at the end. \code{\verb~|groupoid~} got no credential and built nothing.}

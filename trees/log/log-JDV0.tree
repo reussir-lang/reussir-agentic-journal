@@ -1,0 +1,16 @@
+\title{Each reachable member lifts below an \code{\verb~|Arc~}}
+\taxon{Change}
+\date{2026-12-19}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\tag{thread-safety}
+\meta{release}{Unreleased}
+\meta{pr}{1224}
+\import{base-macros}
+
+\p{Draft \pr{1224}. Below an \code{\verb~|Arc~} box, each member that has an \code{\verb~|Arc~} form is read, matched and constructed in that form: a \code{\verb~|[shared]~} record, a \code{\verb~|Nullable~} of it, \code{\verb~|Nat~}, \code{\verb~|Int~}, an array with its elements, and a closure. Before, only the members in the recursive group of the record lifted. A record such as \code{\verb~|struct Config { tag: Label }~} now gives a valid \code{\verb~|Arc<Config>~}, and \code{\verb~|c.tag~} has the type \code{\verb~|Arc<Label>~}.}
+\p{The lift stops at a member that is written \code{\verb~|Arc<Y>~} and at a lock cell. A \code{\verb~|Cell~}, a \code{\verb~|RefCell~}, an \code{\verb~|#[ffi]~} record, a \code{\verb~|[regional]~} record and a \code{\verb~|[value]~} record with a plain box stay rejected. Each report gives the member path and a repair.}
+\p{Generic code reads a member of parameter type as written. An instance such as \code{\verb~|head<Label>~} over \code{\verb~|Arc<List<T>>~} is now an error; use \code{\verb~|Arc<Label>~} for \code{\verb~|T~}. Before, such a program stopped in the MLIR verifier ([prob-MX26](prob-MX26)). The rule is [design-thread-safety-s3-5](design-thread-safety-s3-5).}
