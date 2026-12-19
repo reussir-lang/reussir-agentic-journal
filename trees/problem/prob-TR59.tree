@@ -5,11 +5,13 @@
 \contributor{schrodingerzy}
 \tag{compiler-runtime}
 \tag{thread-safety}
-\meta{status}{open}
+\meta{status}{resolved}
 \meta{created}{2026-12-19}
 \import{base-macros}
 
-\p{\strong{Status:} open. The draft \pr{1225} corrects it.}
+\p{\strong{Status:} resolved. \pr{1225} is on main since 2026-12-19.}
+
+\p{\strong{What the correction gives up.} A function can hold its own reference to the member when it releases the box, for example when it uses the member two times. Then a second retain of the member can go into the else region, and the release of the member in the then region can go away. Before \pr{1225} the pass did this for two retains before the release. It does not do this now. The case is valid and is open work.}
 \p{On the main branch at \code{\verb~|ad13b0d6~}, this function can use a box after another thread released it.}
 \pre{\verb~|
 pub struct Label { id: i64 }
