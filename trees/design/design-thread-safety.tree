@@ -242,9 +242,9 @@ array::get(c.row, 0)   : Arc<Label>
 \ul{
 \li{A \code{\verb~|Cell~} or a \code{\verb~|RefCell~}. The compiler does not select a lock kind for the program.}
 \li{An \code{\verb~|#[ffi]~} record. Its box is the foreign \code{\verb~|Rc~}, and no coloring changes that count.}
-\li{A \code{\verb~|[regional]~} record and a kernel value.}
+\li{A \code{\verb~|[regional]~} record and a kernel value. No region has an atomic kind (§6). The maintainer accepted this rule on 2026-12-19: a region below an \code{\verb~|Arc~} is separate work.}
 \li{A \code{\verb~|[value]~} record or a tuple that holds a plain box. A read gives the aggregate by value, and no type carries the coloring of its members.}
-\li{A \code{\verb~|DevArray~}. See the open points.}
+\li{A \code{\verb~|DevArray~}. The derivation of a host array applies to it, but no build has executed an \code{\verb~|Arc<DevArray>~}. Its lift is later work.}
 }
 
 \p{\strong{Generic code.} In a generic function, a member whose type is a type parameter \code{\verb~|T~} or an associated type is read at that type. Thus \code{\verb~|P~} must give the same result before and after the substitution of the instance. Monomorphization applies the well-formedness rule to each \code{\verb~|Arc~} type as the function wrote it. Where a member has the type of a parameter, the type of the instance must be \code{\verb~|Sync~} as written.}
@@ -272,7 +272,6 @@ head<Label>          rejected: the body reads `Cons.0` at `Label`, but the box i
 \li{A lifted member does not go into a function or a method that takes the plain type. This is proposal 2 of [prob-64RZ](prob-64RZ). The pure \code{\verb~|HashMap<i64, i64>~} is a valid member below an \code{\verb~|Arc~}, but its methods take the plain map.}
 \li{The two spellings \code{\verb~|Arc<List<Label>>~} and \code{\verb~|Arc<List<Arc<Label>>>~} do not convert. The alternative is one canonical form, which needs one record instance or a cast with no run-time effect in MLIR.}
 \li{The instance check of a generic function uses types, but the check of a declared \code{\verb~|Arc~} member uses reads. One of the two rules can change to make them equal.}
-\li{A \code{\verb~|DevArray~} member can lift by the same derivation as a host array. It is not enabled, because no build of the session could execute an \code{\verb~|Arc<DevArray>~}.}
 \li{A \code{\verb~|[value]~} record with a plain box needs a value type that carries the coloring.}
 \li{The limit of the check uses two conditions. A limit on the count of instances only is simpler but rejects a finite type with more than 64 nested instances.}
 }
