@@ -10,6 +10,7 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-B2RL}
 \transclude{log-JDV0}
 \transclude{log-XEAB}
 \transclude{log-CHE3}

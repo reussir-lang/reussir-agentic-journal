@@ -33,7 +33,7 @@
 \li{\code{\verb~|reussir.ref.acquire~} with a written capability and an outlined record does not pass the verifier.}
 \li{A mismatch of a return type is reported two times.}
 \li{A \code{\verb~|Nullable~} of an array passes the type check and stops in the lowering.}
-\li{A function over the plain type \code{\verb~|enum Nest<T> { Flat(T), Deep(Nest<Option<T>>) }~} stops in monomorphization with a panic at the nesting limit of 128.}
+\li{A function over the plain type \code{\verb~|enum Nest<T> { Flat(T), Deep(Nest<Option<T>>) }~} stops in monomorphization with a panic at the nesting limit of 128. Draft \pr{1226} changes the panic to a report ([log-B2RL](log-B2RL)).}
 \li{\code{\verb~|cargo clippy -p reussir-core~} reports 28 errors. CI runs Clippy on \code{\verb~|rene~} only.}
 }
 \p{\strong{Hosts.} \code{\verb~|/persist/secrets/sccache~} is readable by root only on \code{\verb~|spark~} and \code{\verb~|groupoid~}. The session ran its own sccache server on \code{\verb~|spark~} with a credential file in the runtime directory and removed the file at the end. \code{\verb~|groupoid~} got no credential and built nothing.}
