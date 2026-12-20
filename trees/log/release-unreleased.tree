@@ -65,6 +65,8 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-4SAL}
+\transclude{log-DCNM}
 \transclude{log-FIFV}
 \transclude{log-5PG8}
 \transclude{log-NCJL}

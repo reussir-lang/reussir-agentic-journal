@@ -1,0 +1,13 @@
+\title{The retain of a member stays before the release of its atomic box}
+\taxon{Change}
+\date{2026-12-19}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1225}
+\import{base-macros}
+
+\p{\pr{1225}. A function that reads a member out of an \code{\verb~|Arc~} box and then releases the box could retain the member after the release. A different thread could free the member in between, which is a use after free. The retain now stays before the release. The defect is [prob-TR59](prob-TR59).}

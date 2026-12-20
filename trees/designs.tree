@@ -25,6 +25,7 @@
 \transclude{design-stablehlo-build}
 \transclude{design-simd-vectors}
 \transclude{design-source-coverage}
+\transclude{design-rc-lower-bound}
 \transclude{design-regex-derivatives}
 \transclude{design-str}
 \transclude{design-system-rust-runtime}

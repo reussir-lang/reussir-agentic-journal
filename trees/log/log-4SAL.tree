@@ -1,0 +1,15 @@
+\title{A second reference to a member of an atomic box costs one retain less}
+\taxon{Change}
+\date{2026-12-20}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1227}
+\import{base-macros}
+
+\p{Draft \pr{1227}. A function that needs two references to a member of an \code{\verb~|Arc~} box and then releases the box did two retains and, as the last owner, one release of the member. It now does one retain before the release of the box. The second retain is only on the path where the box stays alive. The last owner takes the reference of the box and does not release the member. The rule is in [design-rc-lower-bound](design-rc-lower-bound).}
+
+\p{On one thread, a function that takes an \code{\verb~|Arc~} list apart and uses the label of each node two times takes 21.8 ns for each node, where it took 27.2 ns.}

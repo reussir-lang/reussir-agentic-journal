@@ -10,4 +10,4 @@
 \meta{pr}{1226}
 \import{base-macros}
 
-\p{Draft \pr{1226}. A record such as \code{\verb~|enum Dbl<T> { Flat(T), Deep(Dbl<Pair<T>>) }~} has a member that is a larger instance of the same record. The set of its instances has no end. Before, \code{\verb~|rrc~} stopped with a panic in monomorphization. Now it reports that the nesting depth of the type arguments exceeds the limit of 128. The report points to the record that declares the member.}
+\p{\pr{1226}. A record such as \code{\verb~|enum Dbl<T> { Flat(T), Deep(Dbl<Pair<T>>) }~} has a member that is a larger instance of the same record. The set of its instances has no end. Before, \code{\verb~|rrc~} stopped with a panic in monomorphization. Now it reports that the nesting depth of the type arguments exceeds the limit of 128. The report points to the record that declares the member.}

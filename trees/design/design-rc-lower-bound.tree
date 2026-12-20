@@ -1,0 +1,80 @@
+\title{A lower bound on the count at the release of an atomic box}
+\taxon{Design}
+\date{2026-12-20}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{design}
+\tag{thread-safety}
+\meta{created}{2026-12-20}
+\meta{updated}{2026-12-20}
+\import{base-macros}
+
+\p{\code{\verb~|reussir-inc-dec-cancellation~} moves the retain of a member into the else region of the expanded decrement of its box. For an atomic box, the move is valid only when the count of the member stays positive without that retain. \code{\verb~|RcLowerBoundAnalysis~} gives the bound that the pass needs. Draft \pr{1227} adds it.}
+
+\subtree[design-rc-lower-bound-s1]{
+\title{1. Why the release of an atomic box is a barrier}
+
+\p{The expanded decrement of an atomic box starts with \code{\verb~|rc.fetch_sub~}. After this operation the function holds no reference to the box. A different thread can then free the box and release each member. [prob-TR59](prob-TR59) shows the use after free that a later retain of a member gives.}
+
+\p{The other thread can release only the references that the box holds. A reference that the function made, and that the function did not give to other code, is out of reach of that thread. Thus the count of an object stays at or above the number of such references.}
+}
+
+\subtree[design-rc-lower-bound-s2]{
+\title{2. The bound}
+
+\p{A forward dataflow over one function counts the references that are out of reach of other threads. It uses \code{\verb~|mlir::dataflow::DenseForwardDataFlowAnalysis~}. At each program point, it keeps a number for each counted value.}
+\ul{
+\li{\code{\verb~|rc.inc~} adds one. A manual retain (\code{\verb~|unsafe~}) is not counted.}
+\li{An owned parameter, a call result and the result of \code{\verb~|rc.create~} start with one.}
+\li{An operation that only reads, computes, retains or builds a new object keeps all numbers. These are the operations that \code{\verb~|leavesCountsAlone~} accepts, \code{\verb~|rc.create~} and \code{\verb~|token.alloc~}.}
+\li{Each other operation clears all numbers, because it can release a reference or pass one to other code.}
+\li{A merge point takes the smaller number.}
+}
+\p{A move of a reference into a new object keeps the number. The function then holds the reference through that object, and the next operation that can release the object clears the number.}
+
+\p{The query \code{\verb~|boundAfter(release, value)~} adds the numbers of all values that are equal to \code{\verb~|value~}. It then applies three rules.}
+\ul{
+\li{The release gives up one reference to its box. A counted reference to an object of the same type can be that reference under a different name, so the query subtracts one. A member of the box is a different object than the box, because the storage of a box is immutable. For a member the query subtracts nothing.}
+\li{A borrowed parameter has one more reference: the caller keeps it.}
+\li{A value loaded from the immutable storage of a box has one more reference while the bound of that box is positive. The box then keeps its reference to the value.}
+}
+}
+
+\subtree[design-rc-lower-bound-s3]{
+\title{3. Use in the cancellation}
+
+\p{\strong{A retain before the release.} The scan from an \code{\verb~|rc.inc~} goes past an \code{\verb~|rc.fetch_sub~} when the bound for its object is two or more. The bound counts the retain itself, so one more reference stays. The retain then goes into the else region and the release of the member in the then region goes away, as for a plain box. The analysis records the move, so the next retain of the same object sees one reference less.}
+
+\p{\strong{A retain after the release.} A retain that follows the expanded decrement of an atomic box cancels the release of the same member in the then region and moves into the else region. This needs no bound. On the else path the retain only runs earlier. On the then path the function takes the reference of the box. The scan from the \code{\verb~|scf.if~} stops at an operation that changes or reads a count.}
+
+\p{These source shapes get the move. Each one needs two references to the member \code{\verb~|r.a~}.}
+\pre{\verb~|
+let t = r.a; Two { first: t, second: t }        // one retain before, one after
+Two { first: r.a, second: r.a }                 // two retains before
+let w = Arc<Wrap> { x: r.a }; Boxed { wrap: w, label: r.a }   // one reference is in a new box
+~}
+\p{A function that needs one reference keeps its retain before the release.}
+}
+
+\subtree[design-rc-lower-bound-s4]{
+\title{4. Limits and open work}
+\ul{
+\li{Each operation that can release a reference clears all numbers, also for objects that it cannot reach. A rule that uses the types of the objects can keep more numbers.}
+\li{The scan of the pass stays in one block. The dataflow gives a bound across branches, but a retain in a different block than the release does not move.}
+\li{The code for a plain box does not change. The move of a retain that follows the expanded decrement is valid for a plain box too.}
+\li{When the bound of the box itself is positive after the release, the then region cannot run. The pass does not remove it.}
+\li{The function can read the count before the release. With a count of one, no other thread holds the box, and the function needs no retain of a member at all. This shape is not built.}
+}
+}
+
+\subtree[design-rc-lower-bound-s5]{
+\title{5. Measurements}
+
+\p{All numbers are from \code{\verb~|spark~} (aarch64) at \code{\verb~|5ce162c0~} of draft \pr{1227}, against the main branch at \code{\verb~|cb707c9f~}.}
+\ul{
+\li{For each of the three source shapes of section 3, the path of the last owner has two atomic operations less. The path where the box stays alive has the same operations. A function that needs one reference has the same code.}
+\li{One thread, pinned to one core, best of 7 runs in each of 5 rounds. \code{\verb~|pair_up~} takes an \code{\verb~|Arc~} list of 4,000,000 labels apart and puts each label two times into a new list. With one owner it takes 21.75 to 21.80 ns for each node, where it took 27.20 to 27.43 ns. With two owners it takes 14.29 to 14.34 ns, where it took 14.58 to 14.69 ns. A sum over the same list, which needs one reference in each step, did not change: 32.97 ns and 33.12 ns with one owner, 2.07 ns with two owners.}
+\li{A build that always lets the retain go past the \code{\verb~|rc.fetch_sub~} fails the thread test \code{\verb~|sanitizer/arc-member-retain-tsan.rr~} with a report of a use after free.}
+\li{The compile time of the analysis was not measured.}
+}
+}
