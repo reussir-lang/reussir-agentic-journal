@@ -9,7 +9,7 @@
 \meta{updated}{2026-12-20}
 \import{base-macros}
 
-\p{\code{\verb~|reussir-inc-dec-cancellation~} moves the retain of a member into the else region of the expanded decrement of its box. For an atomic box, the move is valid only when the count of the member stays positive without that retain. \code{\verb~|RcLowerBoundAnalysis~} gives the bound that the pass needs. Draft \pr{1227} adds it.}
+\p{\code{\verb~|reussir-inc-dec-cancellation~} moves the retain of a member into the else region of the expanded decrement of its box. For an atomic box, the move is valid only when the count of the member stays positive without that retain. \code{\verb~|RcLowerBoundAnalysis~} gives the bound that the pass needs. \pr{1227} adds it.}
 
 \subtree[design-rc-lower-bound-s1]{
 \title{1. Why the release of an atomic box is a barrier}
@@ -70,7 +70,7 @@ let w = Arc<Wrap> { x: r.a }; Boxed { wrap: w, label: r.a }   // one reference i
 \subtree[design-rc-lower-bound-s5]{
 \title{5. Measurements}
 
-\p{All numbers are from \code{\verb~|spark~} (aarch64) at \code{\verb~|5ce162c0~} of draft \pr{1227}, against the main branch at \code{\verb~|cb707c9f~}.}
+\p{All numbers are from \code{\verb~|spark~} (aarch64) at \code{\verb~|5ce162c0~} of \pr{1227}, against the main branch at \code{\verb~|cb707c9f~}.}
 \ul{
 \li{For each of the three source shapes of section 3, the path of the last owner has two atomic operations less. The path where the box stays alive has the same operations. A function that needs one reference has the same code.}
 \li{One thread, pinned to one core, best of 7 runs in each of 5 rounds. \code{\verb~|pair_up~} takes an \code{\verb~|Arc~} list of 4,000,000 labels apart and puts each label two times into a new list. With one owner it takes 21.75 to 21.80 ns for each node, where it took 27.20 to 27.43 ns. With two owners it takes 14.29 to 14.34 ns, where it took 14.58 to 14.69 ns. A sum over the same list, which needs one reference in each step, did not change: 32.97 ns and 33.12 ns with one owner, 2.07 ns with two owners.}
