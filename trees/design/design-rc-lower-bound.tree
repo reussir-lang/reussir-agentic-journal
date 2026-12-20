@@ -30,6 +30,8 @@
 \li{Each other operation clears all numbers, because it can release a reference or pass one to other code.}
 \li{A merge point takes the smaller number.}
 }
+\p{The state of one program point is an \code{\verb~|immer::map~} from a value to its number. The maps of two program points share their equal parts, so an operation that changes no number adds no memory. The join starts from the map of the point and uses \code{\verb~|immer::diff~}, which goes only into the parts that the two maps do not share. It erases a value that the incoming map does not hold and lowers a number that is larger.}
+
 \p{A move of a reference into a new object keeps the number. The function then holds the reference through that object, and the next operation that can release the object clears the number.}
 
 \p{The query \code{\verb~|boundAfter(release, value)~} adds the numbers of all values that are equal to \code{\verb~|value~}. It then applies three rules.}
@@ -75,6 +77,6 @@ let w = Arc<Wrap> { x: r.a }; Boxed { wrap: w, label: r.a }   // one reference i
 \li{For each of the three source shapes of section 3, the path of the last owner has two atomic operations less. The path where the box stays alive has the same operations. A function that needs one reference has the same code.}
 \li{One thread, pinned to one core, best of 7 runs in each of 5 rounds. \code{\verb~|pair_up~} takes an \code{\verb~|Arc~} list of 4,000,000 labels apart and puts each label two times into a new list. With one owner it takes 21.75 to 21.80 ns for each node, where it took 27.20 to 27.43 ns. With two owners it takes 14.29 to 14.34 ns, where it took 14.58 to 14.69 ns. A sum over the same list, which needs one reference in each step, did not change: 32.97 ns and 33.12 ns with one owner, 2.07 ns with two owners.}
 \li{A build that always lets the retain go past the \code{\verb~|rc.fetch_sub~} fails the thread test \code{\verb~|sanitizer/arc-member-retain-tsan.rr~} with a report of a use after free.}
-\li{The compile time of the analysis was not measured.}
+\li{Compile time, \code{\verb~|reussir-opt~} on one generated function with 20,000 operations and 1000 branches. With 1024 counted parameters the pass pipeline takes 215 ms and 115 MiB. A state that is one vector for each program point took 834 ms and 525 MiB. With 4 counted parameters the two states take the same time, 210 ms and 215 ms. The pipeline without the cancellation pass takes 150 ms.}
 }
 }
