@@ -37,4 +37,5 @@
 \li{\code{\verb~|cargo clippy -p reussir-core~} reports 28 errors. CI runs Clippy on \code{\verb~|rene~} only.}
 }
 \p{\strong{After the merge of \pr{1225}.} The maintainer asked for the valid cases that the correction gave up. \pr{1227} adds a bound on the count of a member at the release of its atomic box ([design-rc-lower-bound](design-rc-lower-bound), [log-4SAL](log-4SAL)). \pr{1226} and \pr{1225} are on the main branch since 2026-12-19 ([log-B2RL](log-B2RL), [log-DCNM](log-DCNM)).}
+\p{\strong{Manual count changes.} The maintainer asked for a smaller barrier at a manual count change. Draft \pr{1228} lets a retain move past a manual retain ([design-manual-count-change](design-manual-count-change), [log-I50Q](log-I50Q)). A manual release stays a barrier.}
 \p{\strong{Hosts.} \code{\verb~|/persist/secrets/sccache~} is readable by root only on \code{\verb~|spark~} and \code{\verb~|groupoid~}. The session ran its own sccache server on \code{\verb~|spark~} with a credential file in the runtime directory and removed the file at the end. \code{\verb~|groupoid~} got no credential and built nothing.}

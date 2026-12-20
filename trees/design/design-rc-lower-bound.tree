@@ -24,7 +24,7 @@
 
 \p{A forward dataflow over one function counts the references that are out of reach of other threads. It uses \code{\verb~|mlir::dataflow::DenseForwardDataFlowAnalysis~}. At each program point, it keeps a number for each counted value.}
 \ul{
-\li{\code{\verb~|rc.inc~} adds one. A manual retain (\code{\verb~|unsafe~}) is not counted.}
+\li{\code{\verb~|rc.inc~} adds one. A manual retain (\code{\verb~|unsafe~}) is not counted. Since \pr{1228} it keeps all numbers ([design-manual-count-change](design-manual-count-change)).}
 \li{An owned parameter, a call result and the result of \code{\verb~|rc.create~} start with one.}
 \li{An operation that only reads, computes, retains or builds a new object keeps all numbers. These are the operations that \code{\verb~|leavesCountsAlone~} accepts, \code{\verb~|rc.create~} and \code{\verb~|token.alloc~}.}
 \li{Each other operation clears all numbers, because it can release a reference or pass one to other code.}

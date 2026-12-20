@@ -26,6 +26,7 @@
 \transclude{design-simd-vectors}
 \transclude{design-source-coverage}
 \transclude{design-rc-lower-bound}
+\transclude{design-manual-count-change}
 \transclude{design-regex-derivatives}
 \transclude{design-str}
 \transclude{design-system-rust-runtime}

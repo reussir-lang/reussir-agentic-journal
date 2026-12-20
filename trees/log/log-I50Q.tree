@@ -1,0 +1,15 @@
+\title{A manual retain no longer stops the cancellation of other retains}
+\taxon{Change}
+\date{2026-12-20}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1228}
+\import{base-macros}
+
+\p{\pr{1228}. \code{\verb~|core::object::unsafe_inc~} stopped \code{\verb~|reussir-inc-dec-cancellation~} for each object. A retain before it could not cancel with a release after it. The pass now goes past a manual retain, because a retain releases no reference. A manual release still stops the pass. The rules are in [design-manual-count-change](design-manual-count-change).}
+
+\p{The generated code of \code{\verb~|core~} and \code{\verb~|std~} does not change.}

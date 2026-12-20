@@ -1,0 +1,64 @@
+\title{Manual count changes in the ownership passes}
+\taxon{Design}
+\date{2026-12-20}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{design}
+\tag{reference-counting}
+\meta{created}{2026-12-20}
+\meta{updated}{2026-12-20}
+\import{base-macros}
+
+\p{\code{\verb~|core::object::unsafe_inc~} and \code{\verb~|core::object::unsafe_dec~} change the count of an object by hand. This note gives the rules that the ownership passes follow for these operations. \pr{1228} changes two of the passes.}
+
+\subtree[design-manual-count-change-s1]{
+\title{1. The operations}
+
+\p{The frontend lowers the two functions to \code{\verb~|rc.inc~} and \code{\verb~|rc.dec~} with the attribute \code{\verb~|unsafe~}. \code{\verb~|reussir-rc-decrement-expansion~} copies the attribute to the \code{\verb~|rc.fetch~} or \code{\verb~|rc.fetch_sub~} of a manual release. \code{\verb~|isUnsafeRcOperation~} finds each of these operations.}
+
+\p{The standard library uses the pair in \code{\verb~|std::format~} and \code{\verb~|std::text::search~}. A data pointer keeps no object alive. The code retains the text by hand, reads its bytes through the pointer, and then releases the text by hand.}
+}
+
+\subtree[design-manual-count-change-s2]{
+\title{2. The rules}
+
+\ul{
+\li{No pass removes a manual count change. No pass pairs it with a different count change.}
+\li{A manual retain releases no reference. A pass can move a different retain past it, and can cancel a retain and a release on its two sides.}
+\li{A manual release can free its object. No retain moves past it, as for each other release.}
+\li{The borrow analysis keeps the object of a manual count change as an owned parameter.}
+}
+
+\p{The second rule needs no alias query. \code{\verb~|reussir-inc-dec-cancellation~} only moves a retain to a later point, or cancels it with a later release. A retain between the two points cannot free an object, and this is true for each object that it can name.}
+
+\p{The counts of one object are equal in value. Thus the retain that cancels can be a retain of the same object as the manual retain. The manual retain stays, and the count after the release is the same as before the change.}
+}
+
+\subtree[design-manual-count-change-s3]{
+\title{3. Where the rules apply}
+
+\p{Before \pr{1228}, each pass stopped at each manual count change, for each object. \pr{1228} applies the second rule in two places.}
+\ul{
+\li{\code{\verb~|reussir-inc-dec-cancellation~}: the scan from a retain goes past a manual retain. This applies to the scan in a block, the scan in the regions of a branch, and the scan after an atomic expanded decrement.}
+\li{\code{\verb~|RcLowerBoundAnalysis~} ([design-rc-lower-bound](design-rc-lower-bound)): a manual retain keeps all numbers. Its own reference is not counted, because the program can give that reference to other code through a raw pointer.}
+}
+\p{The helpers are \code{\verb~|isUnsafeRcRetain~} and \code{\verb~|isUnsafeRcRelease~}. \code{\verb~|leavesCountsAlone~} still rejects each manual count change. \code{\verb~|reussir-rc-dispatch-fusion~}, the tail recursion analyses, the closure reduction and the donation analysis still stop at each manual count change.}
+}
+
+\subtree[design-manual-count-change-s4]{
+\title{4. Open work}
+
+\ul{
+\li{The other passes that test \code{\verb~|isUnsafeRcOperation~} are not examined for the second rule.}
+\li{A scan cannot go past a manual release. To go past it, the pass must prove that the release cannot free the object of the scan. A rule on the types of the objects gave no change in the generated code for issue 312.}
+\li{An operation with a body that holds one reference to an object is a different form of the manual pair. It is balanced by its structure. Inside the body the count of the object is positive, which the count bound can use. A scan stops at an operation with a body, so it is not a smaller barrier than the pair. This operation is not designed.}
+}
+}
+
+\subtree[design-manual-count-change-s5]{
+\title{5. Measurements}
+
+\p{The LLVM IR of \code{\verb~|core~} at the default level, and of \code{\verb~|std~} at the default and the aggressive level, is the same before and after \pr{1228}. In the two library functions a loop or a call follows the manual retain, and the scan stops there.}
+
+\p{The change shows in a function that reads a member, retains a different object by hand, and then releases the box of the member. The path that frees the box no longer releases the member.}
+}
