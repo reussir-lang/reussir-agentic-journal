@@ -413,26 +413,30 @@ let (source, found) = lexer.next(source);
 
 \p{\strong{Revised 2026-12-21: a vector register of the target at a time, \pr{1232}, a draft.} The eight forms compare with \code{\verb~|Simd<[u8; [16]]>~}: 16 bytes with SSE2 and NEON, 32 with AVX2, 64 with AVX-512, and one register with SVE. A state with a run keeps four bytes, and the skip puts each into every lane of a vector in front of its loop. The table does not depend on the length of a vector, and is 4 bytes for a state in place of 64. Where fewer bytes than a vector are left, the skip goes on sixteen at a time. The shuffle tables stay at sixteen bytes, because \code{\verb~|simd::swizzle~} takes fixed vectors. The lookup table is not changed.}
 
-\p{There is one loop for a state that stays on the matched bytes and one for a state that stays on the others. Before, one loop turned the comparison into bytes and compared again with a vector for the state. Where a comparison gives a mask register (SVE, AVX-512), that is two more steps for each round.}
+\p{\strong{One comparison for each round.} The tests of a form are joined as bytes, and only the result is compared, with zero. The exclusive or with a byte is zero where they are equal, the distance past the end of a stretch is zero inside it, and the minimum joins them. The cause is SVE. Each comparison there writes a predicate, and the Cortex-X925 and the Neoverse V2 finish one of those in a cycle, measured alone; operations on predicates are as slow. NEON finishes 5.2 and 4.0 comparisons of bytes in a cycle. The first form of this change compared once for each byte and joined the predicates. Its loop for two bytes took 2.7 and 2.6 cycles for a round of sixteen bytes, against 1.6 and 2.2 for the NEON loop before it, so long runs were slower with SVE than with NEON. With one comparison the loop takes 1.2 and 1.3. \code{\verb~|llvm-mca~} for Neoverse V2 shows port \code{\verb~|M0~} used three times in a round of the first form and once in the second.}
+
+\p{A loop that \code{\verb~|whilelo~} drives is slower on both cores, 3.3 and 3.4 cycles for a round, because \code{\verb~|whilelo~} writes one more predicate. The SVE2 instruction \code{\verb~|match~} compares with up to sixteen bytes at once and takes 1.15 and 1.1 cycles for a round. \code{\verb~|core::simd~} has no operation for it.}
+
+\p{There is one loop for a state that stays on the matched bytes and one for a state that stays on the others. Before, one loop turned the comparison into bytes and compared again with a vector for the state.}
 
 \p{Measured on \code{\verb~|twitter.json~} with one \code{\verb~|unsafe_longest~} call for each token, before and after:}
 
 \table{
 \tr{\th{Target}\th{Before}\th{After}}
 \tr{\td{Ryzen 9 9950X, SSE2}\td{35.9 cycles}\td{36.8}}
-\tr{\td{the same, AVX2}\td{34.4}\td{33.6}}
-\tr{\td{the same, \code{\verb~|x86-64-v4~} (256 bits)}\td{36.1}\td{33.7}}
-\tr{\td{the same, \code{\verb~|znver5~} (512 bits)}\td{35.6}\td{34.2}}
-\tr{\td{Cortex-X925, NEON}\td{9.27 ns}\td{8.47}}
-\tr{\td{the same, SVE}\td{9.37}\td{7.24}}
-\tr{\td{Google Axion C4A (Neoverse V2), NEON}\td{11.90}\td{11.53}}
-\tr{\td{the same, SVE}\td{12.10}\td{9.46}}
+\tr{\td{the same, AVX2}\td{34.4}\td{34.0}}
+\tr{\td{the same, \code{\verb~|x86-64-v4~} (256 bits)}\td{36.1}\td{33.8}}
+\tr{\td{the same, \code{\verb~|znver5~} (512 bits)}\td{35.6}\td{33.6}}
+\tr{\td{Cortex-X925, NEON}\td{9.28 ns}\td{8.67}}
+\tr{\td{the same, SVE}\td{9.40}\td{7.49}}
+\tr{\td{Google Axion C4A (Neoverse V2), NEON}\td{12.01}\td{11.63}}
+\tr{\td{the same, SVE}\td{12.04}\td{10.00}}
 }
 
 \ul{
-\li{A string of 400 bytes takes 0.72 of the cycles with AVX2 and 0.53 with \code{\verb~|znver5~}. A string of 4000 bytes takes 0.33 and 0.27.}
-\li{With SVE a string of 4000 bytes takes 1.6 of the time on the Cortex-X925 and 1.17 on Axion. A register is sixteen bytes on both, so a round reads no more bytes, and its comparisons go through predicate registers.}
-\li{A text that is one string of 8 to 80 bytes takes up to 8 cycles more, of 54 to 89.}
+\li{A string of 400 bytes takes 0.77 of the cycles with AVX2 and 0.55 with \code{\verb~|znver5~}. A string of 4000 bytes takes 0.53 and 0.27.}
+\li{With SVE a string of 4000 bytes takes 0.79 of the time on the Cortex-X925 and 0.71 on Axion, although a register is sixteen bytes on both.}
+\li{A text that is one string of 8 to 80 bytes takes up to 9 cycles more, of 54 to 89.}
 }
 
 \p{\strong{Tried and not taken.} The four bytes in the word of the run: each byte is then shifted out and moved to a vector register, which costs about 3 cycles for a token. Four ready vectors of the length of the register: with 64 bytes each load crosses a cache line, and a token of \code{\verb~|twitter.json~} costs 38.4 cycles with \code{\verb~|znver5~}. Sixteen bytes first and full vectors after them: 40.4 cycles there.}

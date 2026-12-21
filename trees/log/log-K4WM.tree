@@ -12,4 +12,4 @@
 \meta{pr}{1232}
 \import{base-macros}
 
-\p{\pr{1232}, a draft. The automaton of \code{\verb~|regex~} compared sixteen bytes at a time on each target. It now compares a vector register of the target. For the tokens of a JSON file a match takes 22 percent less time with SVE, 4 to 7 percent less with AVX-512, and 2.5 percent more with SSE2. A run of thousands of bytes takes a third of the cycles or less with AVX2 and AVX-512, and more time with SVE of 128 bits. The numbers are in [the design note](design-regex-derivatives-simd).}
+\p{\pr{1232}, a draft. The automaton of \code{\verb~|regex~} compared sixteen bytes at a time on each target. It now compares a vector register of the target. For the tokens of a JSON file a match takes 17 to 20 percent less time with SVE, 6 percent less with AVX-512, and 2.5 percent more with SSE2. A run of 4000 bytes takes about a quarter to a half of the cycles with AVX-512 and AVX2, and 21 to 29 percent less time with SVE of 128 bits. The numbers are in [the design note](design-regex-derivatives-simd).}
