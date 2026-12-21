@@ -1,0 +1,32 @@
+\title{The state of the regex package, and the scale of a scalable vector from the target}
+\taxon{Session}
+\date{2026-12-21}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{stdlib}
+\tag{regex}
+\tag{simd}
+\tag{performance}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-fable-5-2}
+\import{base-macros}
+
+\p{The maintainer asked for the current state of the regex package, with the remark that a distance to generated code is still there, and that the package must become a regex library in the manner of Rust's \code{\verb~|regex~} crate and not only a lexer library. The maintainer also asked that a scalable vector on a target without scalable vectors can take the best length for the target.}
+
+\p{\strong{Speed.} The scan of 1 GB of JSON was run again on the main branch at \code{\verb~|7385a01b~}. The numbers and the reading of the disassembly are in [the design note](design-regex-derivatives-matches). The distance to the lexer that Paguroidea generates is as large as on 2026-11-16. It is a fixed cost for each match, not a cost for each byte.}
+
+\p{\strong{Function.} The package has these parts: a regex built with calls, with intersection and complement; an automaton that finds the longest match at a given place; a stream and a fold of matches one after another; a lexer with an action for each rule; and the groups of a match by the POSIX rule. Compared with Rust's \code{\verb~|regex~} crate, these parts are absent.}
+\ul{
+\li{A pattern written as text: no parser, and thus no classes such as \code{\verb~|\d~} and \code{\verb~|\w~}, no counted repetition, no flags, no named groups.}
+\li{A search for a match that starts at any place: no \code{\verb~|is_match~}, \code{\verb~|find~} or \code{\verb~|find_iter~}. The automaton starts only at the place it is given.}
+\li{\code{\verb~|captures~} as one call. \code{\verb~|Groups~} must be built and filled apart from the automaton.}
+\li{\code{\verb~|replace~}, \code{\verb~|replace_all~}, \code{\verb~|split~} and \code{\verb~|splitn~}.}
+\li{Anchors and word boundaries, a repetition that takes the fewest bytes, and the tables of Unicode properties and case folding.}
+}
+\p{The engine takes the longest match. Rust's crate takes the first branch that matches. A pattern syntax needs a decision between the two before it is designed. Nothing of this list was designed or built in this session.}
+
+\p{\strong{The scale from the target.} \pr{1229}, a draft: \code{\verb~|rrc --fallback-vscale target~}. The survey of what LLVM reports, the measurements and the open question about the default are in [dec-XFYF](dec-XFYF). Changelog entry [log-V7TG](log-V7TG).}
+
+\p{\strong{Found and not changed.} \code{\verb~|rrc --target-cpu neoverse-v1~} without \code{\verb~|--target-features=+sve~} compiles a scalable vector as a fixed vector, although that CPU has SVE. The compiler reads the feature string and not the features that the CPU name gives.}
+
+\p{The x86 runs were on \code{\verb~|presheaf~} and the ARM runs on \code{\verb~|spark~}. The benchmark trees are in \code{\verb~|~/Documents/experiments/regex-status-20261221~} on each machine.}

@@ -1,0 +1,16 @@
+\title{\code{\verb~|rrc --fallback-vscale target~} takes the scale of a scalable vector from the target}
+\taxon{Change}
+\date{2026-12-21}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler}
+\tag{simd}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1229}
+\import{base-macros}
+
+\p{\pr{1229}, a draft. On a target without scalable vectors, \code{\verb~|--fallback-vscale~} gave one scale to each CPU: the number in the option, or 4. The option now also accepts \code{\verb~|target~}. The scale is then the width of the vector register of the target, divided by 128 bits. \code{\verb~|Simd<[u8; [16]]>~} is then one register: 16 lanes with SSE2 or NEON, 32 with AVX2, 64 with AVX-512 on a CPU that prefers 512 bits.}
+
+\p{The default stays 4. The measurements and the open question about the default are in [dec-XFYF](dec-XFYF).}

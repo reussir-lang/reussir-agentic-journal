@@ -562,6 +562,32 @@ let (rest, found) = matches.next();
 
 \p{A matcher is measured by one scan of a long text with the setup done once. A driver that makes one call for each match measures the call.}
 
+\p{\strong{Measured again on 2026-12-21}, with the compiler and the \code{\verb~|regex~} package of the main branch at \code{\verb~|7385a01b~}, the same input and the same machines. The lexer rows are new.}
+
+\table{
+\tr{\th{How matches are taken}\th{x86, plain}\th{x86, fat LTO}\th{ARM, plain}}
+\tr{\td{Paguroidea, generated code}\td{3,617}\td{3,650}\td{1,893}}
+\tr{\td{pulled from the stream}\td{1,171}\td{1,472}\td{774}}
+\tr{\td{one \code{\verb~|unsafe_longest~} call for each match}\td{1,259}\td{1,688}\td{997}}
+\tr{\td{\code{\verb~|fold~} with a closure}\td{1,194}\td{1,482}\td{792}}
+\tr{\td{one \code{\verb~|longest~} call for each match}\td{567}\td{741}\td{574}}
+\tr{\td{\code{\verb~|Lexer::fold~}, each rule a constant token}\td{820}\td{985}\td{645}}
+\tr{\td{\code{\verb~|Tokens::next~}, each rule a constant token}\td{766}\td{832}\td{530}}
+}
+
+\p{The fold is now as fast as the stream, because the compiler specializes it for its closure (\pr{1060}, \pr{1066}). The stream is 9 to 14 percent slower than in November on x86; the cause was not examined. The distance to generated code is as large as in November: 2.9 to 3.1 times in a plain build on x86.}
+
+\p{The distance is a fixed cost for each match. On x86 in a plain build, one \code{\verb~|unsafe_longest~} call for each match takes 185 instructions and 36 cycles for a token of \code{\verb~|twitter.json~}; generated code takes 64 and 13. A token of one byte takes 111 instructions and 17 cycles against 30 and 4. A string of 400 bytes takes about 580 instructions against about 530, so the skip of a run is as fast as the generated one.}
+
+\p{The disassembly of \code{\verb~|unsafe_longest~} shows where the fixed cost is.}
+\ul{
+\li{The caller gives the automaton as an owned value. The function adds one to the count of \code{\verb~|winners~}, subtracts one from the count of the automaton, reads one cell, and subtracts one from the count of \code{\verb~|winners~}.}
+\li{Each \code{\verb~|array::get~} of a table of unknown length loads the pointer of the array again, compares the index with the length, loads the offset and the stride from the header, and multiplies by the stride. The multiplication is on the path from one cell to the next.}
+\li{\code{\verb~|skip~} is a call. It saves registers and loads its four vectors from memory for each run.}
+\li{The answer is written to memory, and the function saves and restores six registers.}
+}
+\p{A profile by samples gives these shares of the 185 instructions: about 30 for the entry, 30 for the table steps, 75 for the accepting state and the return, 45 for \code{\verb~|skip~}, and 5 for the loop of the caller. With fat LTO the call is inlined and a token takes 147 instructions.}
+
 \p{What this does not have yet is search: finding where the next match begins anywhere in a text, as \code{\verb~|find~} of Rust's \code{\verb~|regex~} does. That is the purpose of the engine, and the stream is the form its matches will take.}
 }
 

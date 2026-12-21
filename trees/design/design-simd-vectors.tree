@@ -69,7 +69,7 @@ Simd<[bool; 16]>          // a mask of 16 lanes            vector<16xi1>
 }
 \p{The rule is checked where a type is written and, for inferred types, when a function is instantiated. A scalable vector is read from and written to memory by the operations themselves; what is forbidden is a value whose layout contains one, and a tuple is such a value.}
 
-\p{\strong{Targets without scalable vectors.} LLVM compiles a scalable vector only for AArch64 with SVE and RISC-V with the vector extension. On any other target the compiler takes a scale of one and lowers a scalable vector as the fixed vector of the same extents, so the same source runs everywhere. See [dec-XFYF](dec-XFYF).}
+\p{\strong{Targets without scalable vectors.} LLVM compiles a scalable vector only for AArch64 with SVE and RISC-V with the vector extension. On any other target the compiler takes a fixed scale and lowers a scalable vector as a fixed vector, so the same source runs everywhere. The scale is 4, or the value of \code{\verb~|rrc --fallback-vscale~}: a number, or \code{\verb~|target~} for the scale at which \code{\verb~|Simd<[u8; [16]]>~} is one vector register. See [dec-XFYF](dec-XFYF).}
 }
 
 }
@@ -178,7 +178,7 @@ Simd<[bool; 16]>          // a mask of 16 lanes            vector<16xi1>
 \ul{
 \li{The \code{\verb~|vector~} dialect is converted to the LLVM dialect inside \code{\verb~|reussir-convert-to-llvm~} and \code{\verb~|convert-to-llvm~}, as the \code{\verb~|ptr~} dialect is.}
 \li{When the target is AArch64 with SVE, the conversion runs with \code{\verb~|enable-arm-sve~}, and \code{\verb~|arm-sve-legalize-vector-storage~} runs before it; that pass makes stored scalable masks and multi-dimensional scalable values legal.}
-\li{Other targets use the plain conversion. Where the target has no scalable vectors, \code{\verb~|reussir-fix-vector-scale~} first turns every scalable vector into a fixed one with a scale of one. RVV takes scalable vectors through generic LLVM.}
+\li{Other targets use the plain conversion. Where the target has no scalable vectors, \code{\verb~|reussir-fix-vector-scale~} first turns every scalable vector into a fixed one with the scale of [dec-XFYF](dec-XFYF). RVV takes scalable vectors through generic LLVM.}
 }
 }
 
