@@ -1,0 +1,45 @@
+\title{\code{\verb~|core::simd~} cannot compare a vector with a set of bytes in one step}
+\taxon{Problem}
+\date{2026-12-21}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{simd}
+\tag{regex}
+\meta{status}{open}
+\meta{created}{2026-12-21}
+\import{base-macros}
+
+\p{\strong{Status:} open. The proposal below is not accepted and not implemented.}
+
+\p{SVE2 has the instruction \code{\verb~|match~}: it compares each byte of a vector with sixteen bytes and writes one predicate. The skip of a regex run needs that question, whether a byte is one of a few. In \code{\verb~|core::simd~} the program writes one exclusive or for each byte of the set, and joins them: [the design of the regex skip](design-regex-derivatives-simd).}
+
+\p{\strong{Measured} on a Cortex-X925 with loops in C that have the form of the skip. Each run starts after the end of the one before, and each call loads its bytes from a table. The numbers are nanoseconds for a run.}
+\table{
+\tr{\th{Loop}\th{8 bytes}\th{40}\th{400}\th{4000}}
+\tr{\td{string, two bytes, joined as bytes (\pr{1232})}\td{6.0}\td{6.8}\td{14.7}\td{92}}
+\tr{\td{string, \code{\verb~|match~}}\td{4.9}\td{5.5}\td{13.2}\td{90}}
+\tr{\td{blanks, a stretch and two bytes, joined as bytes (\pr{1232})}\td{6.6}\td{7.5}\td{16.2}\td{130}}
+\tr{\td{blanks, \code{\verb~|match~}}\td{4.9}\td{5.5}\td{12.7}\td{81}}
+}
+\p{Of the tokens of \code{\verb~|twitter.json~}, 34 percent are blanks and 22 percent are strings, with a median of 13 bytes. From these numbers a token takes about 0.8 ns less, of 7.5. That is an estimate, not a measurement.}
+
+\p{\strong{What LLVM 23.1.3 has.} The intrinsic \code{\verb~|llvm.experimental.vector.match~} takes a fixed or scalable vector, a fixed vector for the set, and a mask. It gives the instruction \code{\verb~|match~} only with SVE2 and a set of sixteen bytes. A set of four bytes becomes 17 instructions with SVE2. On other targets a set of sixteen bytes becomes 48 instructions with NEON, 49 with SVE, 78 with AVX2 and 109 with SSE2: one comparison for each byte. MLIR has no operation for it.}
+
+\p{\strong{Proposal.} Two functions, in the manner of \code{\verb~|swizzle~} and \code{\verb~|swizzle_lanes~}:}
+\pre{\verb~|
+/// The lanes of `v` that are equal to some lane of `set`, a fixed vector
+/// of the same lane type.
+pub fn match_any<V, S, M>(v: V, set: S) -> M;
+
+/// The number of lanes of `set` that `match_any` compares with one
+/// instruction on this machine, for a vector of bytes; zero without one.
+pub fn match_lanes() -> u64;
+~}
+\ul{
+\li{With SVE2 the lowering repeats the set to sixteen bytes, or splits it, and emits the intrinsic.}
+\li{On other targets it joins the exclusive or with each lane of the set by the minimum, and compares with zero once. It does not use the intrinsic there.}
+\li{In the regex package, a state that stays on at most sixteen bytes, or on all but at most sixteen, takes a new form where \code{\verb~|match_lanes~} is at least sixteen. The other forms and the other targets do not change.}
+}
+
+\p{\strong{Open.} The names; whether a masked form comes with it, as for each other comparison; and whether the operation is worth its place for one instruction set.}
