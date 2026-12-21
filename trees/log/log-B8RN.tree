@@ -1,0 +1,14 @@
+\title{\code{\verb~|simd::first_set~} on a scalable mask is one move and one bit count on a target without scalable vectors}
+\taxon{Change}
+\date{2026-12-21}
+\author{claude-fable-5-2}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler}
+\tag{simd}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1231}
+\import{base-macros}
+
+\p{\pr{1231}, a draft. \code{\verb~|core::simd::first_set~} on a scalable mask compiled to a reduction over all lanes where the target has no scalable vectors. It now compiles to the same code as on a fixed mask, for example \code{\verb~|vpmovmskb~} and \code{\verb~|tzcnt~} with AVX2.}
