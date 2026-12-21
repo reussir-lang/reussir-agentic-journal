@@ -69,7 +69,7 @@ Simd<[bool; 16]>          // a mask of 16 lanes            vector<16xi1>
 }
 \p{The rule is checked where a type is written and, for inferred types, when a function is instantiated. A scalable vector is read from and written to memory by the operations themselves; what is forbidden is a value whose layout contains one, and a tuple is such a value.}
 
-\p{\strong{Targets without scalable vectors.} LLVM compiles a scalable vector only for AArch64 with SVE and RISC-V with the vector extension. On any other target the compiler takes a fixed scale and lowers a scalable vector as a fixed vector, so the same source runs everywhere. The scale is 4, or the value of \code{\verb~|rrc --fallback-vscale~}: a number, or \code{\verb~|target~} for the scale at which \code{\verb~|Simd<[u8; [16]]>~} is one vector register. See [dec-XFYF](dec-XFYF).}
+\p{\strong{Targets without scalable vectors.} LLVM compiles a scalable vector only for AArch64 with SVE and RISC-V with the vector extension. On any other target the compiler takes a fixed scale and lowers a scalable vector as a fixed vector, so the same source runs everywhere. The scale is the one at which \code{\verb~|Simd<[u8; [16]]>~} is one vector register of the target, or the number given to \code{\verb~|rrc --fallback-vscale~}. See [dec-XFYF](dec-XFYF).}
 }
 
 }

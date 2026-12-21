@@ -25,8 +25,8 @@
 }
 \p{The engine takes the longest match. Rust's crate takes the first branch that matches. A pattern syntax needs a decision between the two before it is designed. Nothing of this list was designed or built in this session.}
 
-\p{\strong{The scale from the target.} \pr{1229}, a draft: \code{\verb~|rrc --fallback-vscale target~}. The survey of what LLVM reports, the measurements and the open question about the default are in [dec-XFYF](dec-XFYF). Changelog entry [log-V7TG](log-V7TG).}
+\p{\strong{The scale from the target.} \pr{1229}, a draft: \code{\verb~|rrc --fallback-vscale auto~}, the default. The value was first named \code{\verb~|target~} with a default of 4; the maintainer asked for this name and this default. The survey of what LLVM reports and the measurements are in [dec-XFYF](dec-XFYF). Changelog entry [log-V7TG](log-V7TG).}
 
-\p{\strong{Found and not changed.} \code{\verb~|rrc --target-cpu neoverse-v1~} without \code{\verb~|--target-features=+sve~} compiles a scalable vector as a fixed vector, although that CPU has SVE. The compiler reads the feature string and not the features that the CPU name gives.}
+\p{\strong{Found and corrected in \pr{1229}.} \code{\verb~|rrc --target-cpu neoverse-v1~} without \code{\verb~|--target-features=+sve~} compiled a scalable vector as a fixed vector, although that CPU has SVE. The compiler read the feature string and not the features that the CPU name gives. It now asks the subtarget.}
 
 \p{The x86 runs were on \code{\verb~|presheaf~} and the ARM runs on \code{\verb~|spark~}. The benchmark trees are in \code{\verb~|~/Documents/experiments/regex-status-20261221~} on each machine.}
