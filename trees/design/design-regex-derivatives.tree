@@ -737,7 +737,7 @@ let (stream, matches) = stream.finish();         // the end of input
 \tr{\td{set of bytes}\td{a \code{\verb~|Bits~}}}
 \tr{\td{set of characters}\td{a \code{\verb~|CharSet~}}}
 \tr{\td{concatenation, union, intersection}\td{two trees}}
-\tr{\td{star, complement}\td{one tree}}
+\tr{\td{star, once or more, complement}\td{one tree}}
 }
 
 \p{Nodes, in a table that makes equal nodes the same integer:}
@@ -835,7 +835,18 @@ let words = counter.fold(source, 0);
 \tr{\td{keep those that read more than 16 nodes (chosen)}\td{0.332}\td{0.833}\td{11.6}}
 }
 
-\p{Still open: \code{\verb~|+~} around a regex that is no repetition itself, such as \code{\verb~|((r b?)+ b?)+~}, still writes the regex twice for each level. 18 levels take 0.4 to 2.4 seconds. To remove this, \code{\verb~|ByteRegex~} needs a case for "once or more", and that type is public.}
+\p{Added 2026-12-22, \pr{1234}, a draft. \code{\verb~|+~} around a regex that is no repetition itself, such as \code{\verb~|((r b?)+ b?)+~}, still wrote the regex twice for each level. \code{\verb~|ByteRegex~} now has the case \code{\verb~|Plus~}, and \code{\verb~|Nodes::plus~} makes \code{\verb~|r r*~} from the node of \code{\verb~|r~}. The nodes and the states do not change.}
+
+\p{Forms that were measured on the same machine, with 19 levels. The second column is \code{\verb~|(.. b?)+~} around \code{\verb~|ab~}. The third and fourth columns are \code{\verb~|(.. a?)+~} around a repeated complement.}
+
+\table{
+\tr{\th{Form}\th{Around ab, ms}\th{Around a complement, ms}\th{States}}
+\tr{\td{the regex written twice}\td{1,170}\td{4,905}\td{17}}
+\tr{\td{one node for the part, then its repetition (chosen)}\td{0.79}\td{21.6}\td{17}}
+\tr{\td{the same, and only the repetition when the part can be empty}\td{0.79}\td{2,195}\td{685}}
+}
+
+\p{\code{\verb~|r r*~} and \code{\verb~|r*~} match the same strings when \code{\verb~|r~} can be empty. The shorter form gives more states here, so the table does not use it. The rule \code{\verb~|(r+)+ = r+~} of \pr{1233} stays. Without it, one of the measured rules has 69 states and not 10.}
 }
 
 \subtree[design-regex-derivatives-open]{
