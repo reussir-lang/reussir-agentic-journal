@@ -12,4 +12,4 @@
 \meta{pr}{1234}
 \import{base-macros}
 
-\p{\pr{1234}, a draft on top of \pr{1233}. The public type \code{\verb~|ByteRegex~} has a new case, \code{\verb~|Plus~}. Code that matches on every case of the type must handle it. \code{\verb~|to_bytes~} wrote \code{\verb~|r+~} as \code{\verb~|r r*~}, which doubled the regex with each level of repetition. With 19 levels, \code{\verb~|(ab b?)+~} took 1.17 seconds to build. It now takes 0.79 milliseconds. Common rules take the same time as before. The numbers are in [the design note](design-regex-derivatives-nested).}
+\p{\pr{1234}, a draft after \pr{1233}. The public type \code{\verb~|ByteRegex~} has a new case, \code{\verb~|Plus~}. Code that matches on every case of the type must handle it. \code{\verb~|to_bytes~} wrote \code{\verb~|r+~} as \code{\verb~|r r*~}, which doubled the regex with each level of repetition. With 19 levels, \code{\verb~|(ab b?)+~} took 1.17 seconds to build. It now takes 0.79 milliseconds. Common rules take the same time as before. The numbers are in [the design note](design-regex-derivatives-nested).}

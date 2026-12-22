@@ -633,7 +633,7 @@ let (rest, found) = matches.next();
 
 \p{The counts are instructions and not time.}
 
-\p{\strong{Reference counts, 2026-12-22.} The compiler makes a borrowing copy of a function only for calls in the same package. A call into another package passes a counted argument owned. \pr{1235}, a draft, keeps the length of the text in the stream, because \code{\verb~|TextView::len~} is such a call. A second change was tried for \code{\verb~|unsafe_longest~}: to keep the automaton until \code{\verb~|winners~} is read. It took 11 instructions fewer in a plain build and 27 more with fat LTO, so it was not kept. An exported borrowing copy of a public function would remove these counts for all packages. That is not designed.}
+\p{\strong{Reference counts, 2026-12-22.} The compiler makes a borrowing copy of a function only for calls in the same package. A call into another package passes a counted argument owned. \pr{1235}, merged, keeps the length of the text in the stream, because \code{\verb~|TextView::len~} is such a call. A second change was tried for \code{\verb~|unsafe_longest~}: to keep the automaton until \code{\verb~|winners~} is read. It took 11 instructions fewer in a plain build and 27 more with fat LTO, so it was not kept. An exported borrowing copy of a public function would remove these counts for all packages. That is not designed.}
 
 \p{What this does not have yet is search: finding where the next match begins anywhere in a text, as \code{\verb~|find~} of Rust's \code{\verb~|regex~} does. That is the purpose of the engine, and the stream is the form its matches will take.}
 }
@@ -835,7 +835,7 @@ let words = counter.fold(source, 0);
 \subtree[design-regex-derivatives-nested]{
 \title{Repetitions inside repetitions}
 
-\p{Added 2026-12-22, \pr{1233}, a draft. The groups fuzz target found small rules that took from 5 to 45 seconds to build. The automata had few states, so the limit on states did not stop them. There were two causes.}
+\p{Added 2026-12-22, \pr{1233}, merged. The groups fuzz target found small rules that took from 5 to 45 seconds to build. The automata had few states, so the limit on states did not stop them. There were two causes.}
 
 \ul{
 \li{\code{\verb~|r+~} is written out as \code{\verb~|r r*~}. Each \code{\verb~|+~} around another one doubled the regex. The conversion to bytes now makes \code{\verb~|(r*)+~} into \code{\verb~|r*~} and \code{\verb~|(r+)+~} into \code{\verb~|r+~}, also through groups.}
