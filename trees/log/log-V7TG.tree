@@ -11,8 +11,8 @@
 \meta{pr}{1229}
 \import{base-macros}
 
-\p{\pr{1229}, a draft. On a target without scalable vectors, \code{\verb~|--fallback-vscale~} gave one scale to each CPU: the number in the option, or 4. The option now also accepts \code{\verb~|auto~}, which is the default. The scale is then the width of the vector register of the target, divided by 128 bits. \code{\verb~|Simd<[u8; [16]]>~} is then one register: 16 lanes with SSE2 or NEON, 32 with AVX2, 64 with AVX-512 on a CPU that prefers 512 bits.}
+\p{\pr{1229}, merged. On a target without scalable vectors, \code{\verb~|--fallback-vscale~} gave one scale to each CPU: the number in the option, or 4. The option now also accepts \code{\verb~|auto~}, which is the default. The scale is then the width of the vector register of the target, divided by 128 bits. \code{\verb~|Simd<[u8; [16]]>~} is then one register: 16 lanes with SSE2 or NEON, 32 with AVX2, 64 with AVX-512 on a CPU that prefers 512 bits.}
 
-\p{\pr{1230}, a draft. A CPU name that includes SVE or the RISC-V vector extension, such as \code{\verb~|--target-cpu neoverse-v1~}, now gives scalable vectors. Before, only \code{\verb~|--target-features~} did, and such a CPU got fixed vectors.}
+\p{\pr{1230}, merged. A CPU name that includes SVE or the RISC-V vector extension, such as \code{\verb~|--target-cpu neoverse-v1~}, now gives scalable vectors. Before, only \code{\verb~|--target-features~} did, and such a CPU got fixed vectors.}
 
 \p{Compile all packages of a program for the same CPU and features, or give each the same number in \code{\verb~|--fallback-vscale~}. The measurements are in [dec-XFYF](dec-XFYF).}

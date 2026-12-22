@@ -11,6 +11,6 @@
 \meta{pr}{1231}
 \import{base-macros}
 
-\p{\pr{1231}, a draft. \code{\verb~|core::simd::first_set~} had one form for each fixed mask on each target. It now uses \code{\verb~|vfirst.m~} on RISC-V with the vector extension and \code{\verb~|brkb~} with \code{\verb~|cntp~} on SVE, and a sequence of 8 instructions in place of 16 with NEON. For a scalable mask on x86-64 it now uses \code{\verb~|pmovmskb~} and \code{\verb~|tzcnt~} in place of a reduction over the lanes.}
+\p{\pr{1231}, merged. \code{\verb~|core::simd::first_set~} had one form for each fixed mask on each target. It now uses \code{\verb~|vfirst.m~} on RISC-V with the vector extension and \code{\verb~|brkb~} with \code{\verb~|cntp~} on SVE, and a sequence of 8 instructions in place of 16 with NEON. For a scalable mask on x86-64 it now uses \code{\verb~|pmovmskb~} and \code{\verb~|tzcnt~} in place of a reduction over the lanes.}
 
 \p{The code generator emits \code{\verb~|reussir.vector.cttz_elts~} for each mask, and the lowering emits the intrinsic of LLVM. \code{\verb~|reussir-fix-vector-scale~}, which runs only for a target without scalable vectors, turns the operation into a count of trailing zeros of the mask as an integer. The tokens of a JSON file with the \code{\verb~|regex~} package take 11 percent less time on a Cortex-X925 with SVE and 3 percent less with NEON.}
