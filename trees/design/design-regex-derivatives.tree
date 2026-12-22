@@ -815,6 +815,29 @@ let words = counter.fold(source, 0);
 \p{\code{\verb~|fold~} is the general way to consume matches: \code{\verb~|lexer.fold(source, state)~} with functions as actions, each from a state and a \code{\verb~|TextView~} to a state, or \code{\verb~|lexer.fold_matches(source, state, step)~} with a function \code{\verb~|step~} from a state, a \code{\verb~|Match~} and a \code{\verb~|TextView~} for any action type. \code{\verb~|matches~} is \code{\verb~|fold_matches~} that builds a list.}
 }
 
+\subtree[design-regex-derivatives-nested]{
+\title{Repetitions inside repetitions}
+
+\p{Added 2026-12-22, \pr{1233}, a draft. The groups fuzz target found small rules that took from 5 to 45 seconds to build. The automata had few states, so the limit on states did not stop them. There were two causes.}
+
+\ul{
+\li{\code{\verb~|r+~} is written out as \code{\verb~|r r*~}. Each \code{\verb~|+~} around another one doubled the regex. The conversion to bytes now makes \code{\verb~|(r*)+~} into \code{\verb~|r*~} and \code{\verb~|(r+)+~} into \code{\verb~|r+~}, also through groups.}
+\li{A derivative read a shared node once for each way to it. Each node now stores the number of nodes that its derivative reads. When the number is more than 16, the table keeps the derivative.}
+}
+
+\p{Forms that were measured on a Google Axion machine (Neoverse V2). The second and third columns are common rules. The last column is six times \code{\verb~|(a? r | b? r)*~} around a complement.}
+
+\table{
+\tr{\th{Form}\th{JSON tokens, ms}\th{C-like tokens, ms}\th{Nested, ms}}
+\tr{\td{before}\td{0.312}\td{0.786}\td{12,517}}
+\tr{\td{keep each derivative}\td{0.648}\td{1.337}\td{9.8}}
+\tr{\td{keep those of the second part of a concatenation}\td{0.322}\td{0.788}\td{1,080}}
+\tr{\td{keep those that read more than 16 nodes (chosen)}\td{0.332}\td{0.833}\td{11.6}}
+}
+
+\p{Still open: \code{\verb~|+~} around a regex that is no repetition itself, such as \code{\verb~|((r b?)+ b?)+~}, still writes the regex twice for each level. 18 levels take 0.4 to 2.4 seconds. To remove this, \code{\verb~|ByteRegex~} needs a case for "once or more", and that type is public.}
+}
+
 \subtree[design-regex-derivatives-open]{
 \title{Open questions}
 

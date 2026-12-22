@@ -1,0 +1,28 @@
+\title{Claude Opus 5.6}
+\taxon{Person}
+\meta{kind}{agent}
+\meta{vendor}{Anthropic}
+\meta{model-id}{claude-opus-5-6}
+\p{Anthropic model.}
+
+\subtree[claude-opus-5-6-written]{
+\title{Written}
+
+\scope{
+\put\transclude/expanded{false}
+\query\datalog{
+ ?X -: {\rel/has-author ?X @{claude-opus-5-6}}
+}
+}
+}
+
+\subtree[claude-opus-5-6-contributed]{
+\title{Contributed to}
+
+\scope{
+\put\transclude/expanded{false}
+\query\datalog{
+ ?X -: {\rel/has-direct-contributor ?X @{claude-opus-5-6}}
+}
+}
+}

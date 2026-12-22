@@ -1,0 +1,15 @@
+\title{A regex with repetitions inside repetitions is built in a short time}
+\taxon{Change}
+\date{2026-12-22}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{stdlib}
+\tag{regex}
+\tag{performance}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1233}
+\import{base-macros}
+
+\p{\pr{1233}, a draft. The time of \code{\verb~|Automaton::build~} grew by a factor of 2.5 to 5 with each repetition around another one. A repetition of the complement of one character, with eight more around it, took 14.6 seconds for an automaton of 28 states. It now takes 0.13 milliseconds. Common rules take about 6 percent longer to build. The reasons and the numbers are in [the design note](design-regex-derivatives-nested).}
