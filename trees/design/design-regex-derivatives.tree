@@ -852,7 +852,7 @@ let words = counter.fold(source, 0);
 \tr{\td{keep those that read more than 16 nodes (chosen)}\td{0.332}\td{0.833}\td{11.6}}
 }
 
-\p{Added 2026-12-22, \pr{1234}, a draft. \code{\verb~|+~} around a regex that is no repetition itself, such as \code{\verb~|((r b?)+ b?)+~}, still wrote the regex twice for each level. \code{\verb~|ByteRegex~} now has the case \code{\verb~|Plus~}, and \code{\verb~|Nodes::plus~} makes \code{\verb~|r r*~} from the node of \code{\verb~|r~}. The nodes and the states do not change.}
+\p{Added 2026-12-22, \pr{1234}, merged. \code{\verb~|+~} around a regex that is no repetition itself, such as \code{\verb~|((r b?)+ b?)+~}, still wrote the regex twice for each level. \code{\verb~|ByteRegex~} now has the case \code{\verb~|Plus~}, and \code{\verb~|Nodes::plus~} makes \code{\verb~|r r*~} from the node of \code{\verb~|r~}. The nodes and the states do not change.}
 
 \p{Forms that were measured on the same machine, with 19 levels. The second column is \code{\verb~|(.. b?)+~} around \code{\verb~|ab~}. The third and fourth columns are \code{\verb~|(.. a?)+~} around a repeated complement.}
 
