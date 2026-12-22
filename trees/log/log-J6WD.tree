@@ -1,0 +1,14 @@
+\title{A function can ship its body to other packages: \code{\verb~|#[inline]~}}
+\taxon{Change}
+\date{2026-12-22}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{performance}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1236}
+\import{base-macros}
+
+\p{\pr{1236}, a draft. \code{\verb~|#[inline]~} on a function ships its body in the interface of the package. A package that calls the function can then inline the call or borrow the arguments. \code{\verb~|TextView::len~}, \code{\verb~|TextView::is_empty~} and \code{\verb~|TextView::offset~} have the attribute. A change of such a body rebuilds the packages that depend on it. The rules are in [the design note](design-rri-inline-functions).}

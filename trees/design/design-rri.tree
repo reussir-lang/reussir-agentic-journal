@@ -43,7 +43,7 @@
 
 \ul{
 \li{a \strong{generic} callee (any visibility) ships with its body and is walked in turn — a downstream instantiation re-instantiates it locally;}
-\li{a \strong{ground} callee (any visibility) ships as a prototype — its symbol is external in this package's artifact, exactly the \pr{467} \code{\verb~|mono_exports~} guarantee. Ground bodies never ship, \code{\verb~|pub~} or not;}
+\li{a \strong{ground} callee (any visibility) ships as a prototype — its symbol is external in this package's artifact, exactly the \pr{467} \code{\verb~|mono_exports~} guarantee. The body of a ground function does not ship, \code{\verb~|pub~} or not, unless the function has \code{\verb~|#[inline]~}: see [inline functions](design-rri-inline-functions);}
 \li{every \strong{record} mentioned by a shipped signature, body, shipped trait's associated const type, or shipped record field ships in full (fields included — the consumer's mono must resolve layouts), closed to fixed point mirroring \code{\verb~|close_records_over_fields~};}
 \li{\strong{strings} referenced by shipped bodies ship (table filtered and reindexed);}
 \li{\strong{transform anchors/scripts} referenced by shipped bodies ship;}
@@ -53,6 +53,32 @@
 \p{Excluded: trampolines and \code{\verb~|#[main]~} (the package's own C-ABI link surface, not cross-package callable — and mono roots must not leak: a consumer never re-instantiates this package's roots), and everything private outside the closure.}
 
 \p{\strong{The load-bearing invariant:} every bodyless, non-ffi function in an rri names a symbol the producing package's compiled artifact exports with external linkage. Loading gives \code{\verb~|body: None~} a second meaning the consumer pipeline needs anyway: \em{external declaration} — not seeded as a definition root in mono, lowered as a MIR declaration, resolved at link time against the producing package's artifact.}
+}
+
+\subtree[design-rri-inline-functions]{
+\title{Inline functions}
+
+\p{\pr{1236}, a draft. A ground function marked \code{\verb~|#[inline]~} ships with its body, as a generic function does. Each package that calls it compiles its own copy. The attribute does not force the inliner: the backend selects between inlining, a borrowing copy and a call.}
+
+\p{\strong{Reason.} A call into another package passes a counted argument owned, and the call stays. The backend makes the borrowing copies, after the frontend wrote the interface in a different run. The interface thus cannot say which copies exist. With the body, the backend of the caller makes its own copy.}
+
+\p{\strong{Linkage.}}
+
+\ul{
+\li{The package that owns a \code{\verb~|pub~} inline function defines it as \code{\verb~|weak_odr~}. The symbol exists when the owner does not call the function.}
+\li{A package that imports the body defines it as \code{\verb~|linkonce_odr~}. LLVM drops the copy when no call is left. A build with more than one codegen unit uses \code{\verb~|weak_odr~}, because a different unit can refer to the symbol.}
+\li{A private inline function keeps the linkage of a private function.}
+}
+
+\p{COFF has no weak definitions. The existing comdat step (\pr{473}) applies to the two sides. The linker rejects a strong definition beside a comdat copy, so the owner cannot keep the strong symbol. A test with \code{\verb~|lld-link~} showed the duplicate symbol. \code{\verb~|available_externally~} also links with a strong owner. It was not used, because the linkage of generic instances already gives the necessary behavior.}
+
+\p{\strong{Closure.} The traversal enters the body. A ground callee ships as a prototype, and its symbol stays external. An inline callee ships with its body.}
+
+\p{\strong{MIR.} The text has \code{\verb~|#[inline]~} for the package's own function and \code{\verb~|#[inline(import)]~} for a copy, because the linkage depends on the difference.}
+
+\p{\strong{Cost.} A change of an inline body changes the interface, and \code{\verb~|rene~} rebuilds the dependents. The attribute is thus for small functions that do not change frequently. The compiler does not select functions by size.}
+
+\p{\strong{Open.} The format integer of the interface is still 1. An older compiler reports a parse error at the attribute.}
 }
 
 \subtree[design-rri-format]{
