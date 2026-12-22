@@ -618,6 +618,21 @@ let (rest, found) = matches.next();
 }
 \p{A profile by samples gives these shares of the 185 instructions: about 30 for the entry, 30 for the table steps, 75 for the accepting state and the return, 45 for \code{\verb~|skip~}, and 5 for the loop of the caller. With fat LTO the call is inlined and a token takes 147 instructions.}
 
+\p{The same call by cause, added 2026-12-22. These are exact counts from callgrind for each token of \code{\verb~|twitter.json~}. The build is the one of 2026-12-21, before \pr{1232}. The sum is 185.4. Generated code takes 64.2.}
+
+\table{
+\tr{\th{Cause}\th{Instructions}}
+\tr{\td{reference counts, and the registers saved around a release}\td{20.0}}
+\tr{\td{offset and stride in the header of an array of unknown length}\td{8.8}}
+\tr{\td{bounds of arrays, and the address of a table from the record}\td{9.2}}
+\tr{\td{the call of \code{\verb~|unsafe_longest~} (saved registers, arguments, result)}\td{42.0}}
+\tr{\td{the call of \code{\verb~|skip~}}\td{18.8}}
+\tr{\td{the kind of a state and the form of a run, read from tables}\td{41.3}}
+\tr{\td{the steps, the vector loop of \code{\verb~|skip~} and the loop of the caller}\td{45.3}}
+}
+
+\p{The counts are instructions and not time.}
+
 \p{What this does not have yet is search: finding where the next match begins anywhere in a text, as \code{\verb~|find~} of Rust's \code{\verb~|regex~} does. That is the purpose of the engine, and the stream is the form its matches will take.}
 }
 
