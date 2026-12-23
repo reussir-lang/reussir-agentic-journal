@@ -1,0 +1,48 @@
+\title{Debug info for the body of a callee in its caller}
+\taxon{Design}
+\date{2026-12-23}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{design}
+\tag{debuginfo}
+\meta{status}{in progress}
+\meta{created}{2026-12-23}
+\import{base-macros}
+
+\p{\pr{1237}, a draft. Codegen can lower a call as the body of its callee. This note gives the debug info that such a body needs, and the form that carries it.}
+
+\subtree[design-P3FJ-scopes]{
+\title{Scopes and locations}
+
+\p{A location in LLVM has a line and a column, but no file. LLVM takes the file from the scope, which is the subprogram. Code of \code{\verb~|util.rr~} in a function of \code{\verb~|lib.rr~} thus needs the subprogram of its own function. The call goes into \code{\verb~|inlinedAt~}.}
+
+\p{The form in the dialect is a call site with a fused location on each side:}
+
+\pre{\verb~|
+callsite(fused<callee>["util.rr":27:17] at fused<caller>["lib.rr":6:13])
+~}
+
+\p{The caller side needs its subprogram. For a \code{\verb~|dbg.declare~}, MLIR gives the scope of the variable to a caller side that has none. The caller then has the scope of the callee, and LLVM drops the variable without a message.}
+
+\p{The metadata is \code{\verb~|#reussir.dbg_subprogram~}. The callee can be absent when the debug info pass runs: symbol removal deletes it, or a different codegen unit has it. The attribute thus has an optional \code{\verb~|declaration~}. The pass makes one subprogram for each callee, and uses the subprogram of the function itself when the module has it.}
+
+\p{An op that a pass adds to a function must not have the subprogram in its location. If the inliner moves such an op, the op looks like a call frame. The passes for borrow specialization, tail recursion and unique arguments use \code{\verb~|withoutSubprogram~}.}
+}
+
+\subtree[design-P3FJ-variables]{
+\title{Variables}
+
+\p{The location of the op or of the block argument that defines a value also names its variables: \code{\verb~|fused<variable>[location of the op, declaration]~}. The location of the op can name another variable, so a value can have many. The declaration has its own scope. One value can thus be a local of the caller and a parameter of two calls.}
+
+\p{\strong{Rejected: an op for a parameter.} An op has a use of the value. A pass that counts uses then gives different code with \code{\verb~|-g~}. A location has no such effect.}
+
+\p{The stack slot of a variable is in the entry block. A slot at the definition is allocated again in each iteration of a loop.}
+
+\p{\strong{Limit.} MLIR removes the location of a constant when it folds the constant. A variable whose value is a literal can thus have no description.}
+}
+
+\subtree[design-P3FJ-coverage]{
+\title{Source coverage}
+
+\p{Coverage counts the lines of a function in the function itself. A body in the caller has no counter of its own, and its lines extend the regions of the caller. With \code{\verb~|--instrument-coverage~}, codegen thus keeps each call. A kernel has no counters, so this does not apply to kernels.}
+}

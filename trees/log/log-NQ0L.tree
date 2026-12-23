@@ -1,0 +1,15 @@
+\title{Debug info and coverage name the callee when its body replaces a call}
+\taxon{Change}
+\date{2026-12-23}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{debuginfo}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1237}
+\import{base-macros}
+
+\p{\pr{1237}, a draft. A debugger shows a small wrapper function as a frame with its own file, parameters and locals, although the compiler put its body in the caller. Source coverage counts such a function in the function itself. The reasons are in [the design note](design-P3FJ).}
+
+\p{A program with a \code{\verb~|let~} in a long loop no longer overflows the stack with \code{\verb~|-O none -g~}.}
