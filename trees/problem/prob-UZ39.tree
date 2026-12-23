@@ -1,0 +1,51 @@
+\title{Most of the time to load a package interface is the parse of its text}
+\taxon{Problem}
+\date{2026-12-23}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{performance}
+\meta{status}{open}
+\meta{created}{2026-12-23}
+\import{base-macros}
+
+\p{\strong{Status:} open. The maintainer prefers \code{\verb~|postcard~} for a binary form. The layout below is a proposal. It is not accepted and not implemented.}
+
+\p{An \code{\verb~|.rri~} file is textual HIR: [the design of the interface](design-rri). Each run of \code{\verb~|rrc~} parses the full text of each dependency, also when it uses few items.}
+
+\p{\strong{Measured} on a Ryzen 9 9950X, at the branch of \pr{1236}. The time is the minimum of many loads in one process.}
+\table{
+\tr{\th{Package}\th{File}\th{Lexer}\th{Text to parsed tree}\th{Text to HIR}}
+\tr{\td{\code{\verb~|core~}}\td{67 KB}\td{0.12 ms}\td{1.02 ms}\td{1.24 ms}}
+\tr{\td{\code{\verb~|std~}}\td{1317 KB}\td{2.2 ms}\td{19.9 ms}\td{22.7 ms}}
+}
+
+\p{\strong{Two binary forms of the same tree.} The test encoded the parsed tree of \code{\verb~|std~}. Each path and each type is in a table, and the tree refers to it by a number. All source positions stay. Each form decoded to an equal tree.}
+\table{
+\tr{\th{}\th{Text}\th{\code{\verb~|postcard~} 1.2}\th{\code{\verb~|rkyv~} 0.8.18}}
+\tr{\td{File}\td{1317 KB}\td{293 KB}\td{1594 KB}}
+\tr{\td{Decode all, or check all for \code{\verb~|rkyv~}}\td{19.9 ms}\td{1.06 ms}\td{0.12 ms}}
+\tr{\td{Read each node once, with the decode or the check}\td{}\td{1.24 ms}\td{0.25 ms}}
+\tr{\td{Read one function, mean of 970}\td{}\td{0.90 us}\td{0.23 us}}
+}
+\p{Without the tables, the \code{\verb~|postcard~} file has 861 KB and decodes in 2.2 ms.}
+
+\p{\strong{Reason for \code{\verb~|postcard~}.} It removes most of the parse time, and its file is five times smaller than the file of \code{\verb~|rkyv~}. It has a specified wire format. It decodes to the Rust types that the HIR builder reads now. \code{\verb~|rkyv~} is approximately 1 ms faster for \code{\verb~|std~}, but the builder must then read the archived types that it generates.}
+
+\p{\strong{Proposed layout.}}
+\ol{
+\li{A fixed header: the format, the package and the version of the producer. The loader reads it first, so a file from a different compiler gets the error message of today.}
+\li{The tables of files, strings, paths and types.}
+\li{A table from the path of each item to the offset of its data.}
+\li{The items. Each item is one \code{\verb~|postcard~} value, and the loader can decode it alone.}
+}
+\p{A source position is the difference from the start of the position before it, and a length. The first position of an item is absolute. In a text of \code{\verb~|std~} from 2026-12-12, 15816 positions use 212 KB. As differences, they use 38 KB.}
+\p{The file has no compression of its own, because compression of the full file prevents the decode of one item. A cache or a package archive can compress it.}
+\p{The text form stays as a dump. The conversion must be complete in the two directions.}
+
+\p{\strong{Open.}}
+\ul{
+\li{Which items a load must always decode. Trait implementations are found by type and not by path.}
+\li{Whether the first version decodes the full file. That version needs no offset table and no change in the builder.}
+\li{How much time the HIR builder uses when types come from a table. The 2.8 ms of today include the release of the parsed tree.}
+}

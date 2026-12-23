@@ -3,6 +3,7 @@
 \date{2026-12-21}
 \author{claude-fable-5-2}
 \contributor{schrodingerzy}
+\contributor{claude-opus-5-6}
 \tag{stdlib}
 \tag{regex}
 \tag{simd}
@@ -34,3 +35,5 @@
 \p{The x86 runs were on \code{\verb~|presheaf~} and the ARM runs on \code{\verb~|spark~}. The benchmark trees are in \code{\verb~|~/Documents/experiments/regex-status-20261221~} on each machine.}
 
 \p{\strong{Continued on 2026-12-22.} A longer fuzz run before the merge of \pr{1232} found no failure in that change. It found rules with nested repetitions that take seconds to build, which \pr{1232} did not cause. \pr{1233}, merged, corrects them: [log-N7RP](log-N7RP). \pr{1234}, merged, adds the case for once or more: [log-Q8PX](log-Q8PX). \pr{1235}, merged, removes a reference count from the stream of matches: [log-L4NH](log-L4NH). \pr{1236}, a draft, adds \code{\verb~|#[inline]~} for functions that other packages call: [log-J6WD](log-J6WD). The timings are from a Google Axion machine.}
+
+\p{\strong{Continued on 2026-12-23.} The maintainer asked which binary encoding is a good base for the package interface. The load of \code{\verb~|std~} was measured, and \code{\verb~|postcard~} and \code{\verb~|rkyv~} were compared on its parsed tree: [prob-UZ39](prob-UZ39). No code changed. The test is in \code{\verb~|~/Documents/experiments/rri-encode-20261223~} on \code{\verb~|presheaf~}.}
