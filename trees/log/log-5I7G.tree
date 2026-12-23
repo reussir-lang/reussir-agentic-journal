@@ -1,0 +1,16 @@
+\title{A function can replace its calls with its body: \code{\verb~|#[inline(substitution)]~}}
+\taxon{Change}
+\date{2026-12-23}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{performance}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1238}
+\import{base-macros}
+
+\p{\pr{1238}, a draft. \code{\verb~|#[inline(substitution)]~} on a function puts its body in place of each call, before all MLIR passes and at each optimization level. \code{\verb~|#[inline]~} and \code{\verb~|#[inline(normal)]~} are the same, and leave the decision to LLVM. A \code{\verb~|#[kernel]~} function can have the substitution mode.}
+
+\p{\strong{Changed.} The compiler no longer selects small wrappers of an intrinsic by the form of their body. A wrapper in a user package needs the attribute for the same effect. The library functions that need it have it. The rules are in [the design note](design-rri-inline-functions).}

@@ -1,0 +1,26 @@
+\title{Two modes for the inline attribute, and the debug info that they need}
+\taxon{Session}
+\date{2026-12-23}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{debuginfo}
+\tag{fuzzing}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{The maintainer asked for a normal mode and a substitution mode of \code{\verb~|#[inline]~}, with the substitution at the level of expressions, and for the removal of the special rule for wrappers of an intrinsic. The substitution must keep correct lines. A check of the existing rule showed wrong debug info and wrong coverage, so the work is a stack of three drafts: \pr{1236} (the attribute, [log-J6WD](log-J6WD)), \pr{1237} (debug info, [log-NQ0L](log-NQ0L)) and \pr{1238} (the substitution mode, [log-5I7G](log-5I7G)). None is merged.}
+
+\p{\strong{Tests of the last commit of the stack,} \code{\verb~|b2c942ff~}:}
+\ul{
+\li{x86-64, with kernels and four sanitizers: all steps of the CI pass, with 1106 integration tests and 54 sanitizer tests.}
+\li{AArch64: 1050 integration tests with kernels on \code{\verb~|spark~}, 999 without kernels on \code{\verb~|groupoid~}. No failure.}
+\li{Debug info: \code{\verb~|llvm-dwarfdump --verify~} accepts 360 test programs and 295 generated programs, each at three levels.}
+\li{Fuzzing: 2132 generated programs with random inline attributes, in 8 configurations. No wrong result, no memory error and no leak comes from the attributes. Two programs stop the compiler on AArch64 only with the attributes, because of a defect in LLVM: [prob-HB1M](prob-HB1M).}
+\li{Machine code: \code{\verb~|libstd.a~} is the same as with the old rule. 25 of the 31 benchmark programs give the same instructions, after their constructors were changed to the current syntax. The other 6 need big integers, and the builds did not have them.}
+}
+
+\p{The benchmark repository does not compile with the current syntax for constructors. It was not changed.}
+
+\p{The fuzz tools are in \code{\verb~|~/Documents/experiments/inline-test-20261223/fuzz~} on \code{\verb~|manifold~}: \code{\verb~|mark_run.py~} adds the attributes, \code{\verb~|triage.py~} runs each failure again without them, and \code{\verb~|dwarf_smith.py~} checks the debug info.}

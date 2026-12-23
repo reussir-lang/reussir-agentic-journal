@@ -58,7 +58,27 @@
 \subtree[design-rri-inline-functions]{
 \title{Inline functions}
 
-\p{\pr{1236}, a draft. A ground function marked \code{\verb~|#[inline]~} ships with its body, as a generic function does. Each package that calls it compiles its own copy. The attribute does not force the inliner: the backend selects between inlining, a borrowing copy and a call.}
+\p{\pr{1236} and \pr{1238}, drafts. A ground function marked \code{\verb~|#[inline]~} ships with its body, as a generic function does. Each package that calls it compiles its own copy. The attribute has two modes:}
+
+\ul{
+\li{\code{\verb~|#[inline]~} or \code{\verb~|#[inline(normal)]~}: the backend selects between inlining, a borrowing copy and a call. LLVM gets the attribute \code{\verb~|inlinehint~}.}
+\li{\code{\verb~|#[inline(substitution)]~}: codegen puts the body in place of the call, in MLIR. The other parts of this note apply to the two modes.}
+}
+
+\p{\strong{Substitution.} The caller evaluates the arguments one time, in order. The body has its own variables and its own ownership analysis, as in a call. The body can have any form. A regional function gets the region of the caller. The debug info is in [design-P3FJ](design-P3FJ). These calls stay:}
+
+\ul{
+\li{a call to a function whose body is being lowered, so the substitution always ends;}
+\li{a call in a region, if the body opens a region, because a \code{\verb~|region.run~} cannot enclose another one;}
+\li{a call to a function with a launch, because the kernel is outlined one time, for the function that has the launch;}
+\li{each call in host code with \code{\verb~|--instrument-coverage~}.}
+}
+
+\p{\strong{Why an attribute.} Before \pr{1238}, codegen did this for each straight-line body with exactly one intrinsic (\pr{710}). A second intrinsic or an \code{\verb~|if~} stopped it without a message, and the source could not ask for it. The library functions that need the substitution now have the attribute. A wrapper in a user package without the attribute is a call in MLIR.}
+
+\p{\strong{No limit for the size.} In a chain of marked functions with two calls at each level, the code doubles at each level. A generated program with 22 marked functions went from 9651 to 225199 lines of MLIR. \code{\verb~|always_inline~} in C++ has the same property.}
+
+\p{\strong{Kernels.} \code{\verb~|#[kernel]~} accepts only the substitution mode, because a kernel has no LLVM function. A transform anchor accepts no mode, because it must stay a function.}
 
 \p{\strong{Reason.} A call into another package passes a counted argument owned, and the call stays. The backend makes the borrowing copies, after the frontend wrote the interface in a different run. The interface thus cannot say which copies exist. With the body, the backend of the caller makes its own copy.}
 
@@ -74,11 +94,11 @@
 
 \p{\strong{Closure.} The traversal enters the body. A ground callee ships as a prototype, and its symbol stays external. An inline callee ships with its body.}
 
-\p{\strong{MIR.} The text has \code{\verb~|#[inline]~} for the package's own function and \code{\verb~|#[inline(import)]~} for a copy, because the linkage depends on the difference.}
+\p{\strong{MIR.} The text has \code{\verb~|#[inline]~} for the package's own function and \code{\verb~|#[inline(import)]~} for a copy, because the linkage depends on the difference. The substitution mode has the forms \code{\verb~|#[inline(substitution)]~} and \code{\verb~|#[inline(substitution, import)]~}.}
 
 \p{\strong{Cost.} A change of an inline body changes the interface, and \code{\verb~|rene~} rebuilds the dependents. The attribute is thus for small functions that do not change frequently. The compiler does not select functions by size.}
 
-\p{\strong{Open.} The format integer of the interface is still 1. An older compiler reports a parse error at the attribute.}
+\p{\strong{Format.} The format integer of the interface stays 1, because no release has the format. An older compiler reports a parse error at the attribute.}
 }
 
 \subtree[design-rri-format]{
