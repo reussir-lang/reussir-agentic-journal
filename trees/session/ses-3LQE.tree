@@ -10,7 +10,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{The maintainer asked for a normal mode and a substitution mode of \code{\verb~|#[inline]~}, with the substitution at the level of expressions, and for the removal of the special rule for wrappers of an intrinsic. The substitution must keep correct lines. A check of the existing rule showed wrong debug info and wrong coverage, so the work is a stack of three drafts: \pr{1236} (the attribute, [log-J6WD](log-J6WD)), \pr{1237} (debug info, [log-NQ0L](log-NQ0L)) and \pr{1238} (the substitution mode, [log-5I7G](log-5I7G)). None is merged.}
+\p{The maintainer asked for a normal mode and a substitution mode of \code{\verb~|#[inline]~}, with the substitution at the level of expressions, and for the removal of the special rule for wrappers of an intrinsic. The substitution must keep correct lines. A check of the existing rule showed wrong debug info and wrong coverage, so the work is a stack of three drafts: \pr{1236} (the attribute, [log-J6WD](log-J6WD)), \pr{1237} (debug info, [log-NQ0L](log-NQ0L)) and \pr{1238} (the substitution mode, [log-5I7G](log-5I7G)). \pr{1236} was merged on 2026-12-24.}
 
 \p{\strong{Tests of the last commit of the stack,} \code{\verb~|b2c942ff~}:}
 \ul{

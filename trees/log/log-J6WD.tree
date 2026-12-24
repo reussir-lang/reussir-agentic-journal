@@ -11,4 +11,4 @@
 \meta{pr}{1236}
 \import{base-macros}
 
-\p{\pr{1236}, a draft. \code{\verb~|#[inline]~} on a function ships its body in the interface of the package. A package that calls the function can then inline the call or borrow the arguments. \code{\verb~|TextView::len~}, \code{\verb~|TextView::is_empty~} and \code{\verb~|TextView::offset~} have the attribute. A change of such a body rebuilds the packages that depend on it. The rules are in [the design note](design-rri-inline-functions).}
+\p{\pr{1236}, merged. \code{\verb~|#[inline]~} on a function ships its body in the interface of the package. A package that calls the function can then inline the call or borrow the arguments. \code{\verb~|TextView::len~}, \code{\verb~|TextView::is_empty~} and \code{\verb~|TextView::offset~} have the attribute. A change of such a body rebuilds the packages that depend on it. The rules are in [the design note](design-rri-inline-functions).}

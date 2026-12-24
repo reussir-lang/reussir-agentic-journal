@@ -58,7 +58,7 @@
 \subtree[design-rri-inline-functions]{
 \title{Inline functions}
 
-\p{\pr{1236} and \pr{1238}, drafts. A ground function marked \code{\verb~|#[inline]~} ships with its body, as a generic function does. Each codegen unit that calls it compiles its own copy. The attribute has two modes:}
+\p{\pr{1236}, merged, and \pr{1238}, a draft. A ground function marked \code{\verb~|#[inline]~} ships with its body, as a generic function does. Each codegen unit that calls it compiles its own copy. The attribute has two modes:}
 
 \ul{
 \li{\code{\verb~|#[inline]~} or \code{\verb~|#[inline(normal)]~}: the backend selects between inlining, a borrowing copy and a call. LLVM gets the attribute \code{\verb~|inlinehint~}.}
