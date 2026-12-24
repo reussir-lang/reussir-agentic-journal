@@ -31,6 +31,19 @@ pub fn seven() -> u64 { dep::via<u64>(9, 7, 0) }
 
 \p{\strong{Cause.} Each package has an instance of \code{\verb~|helper<u64>~}, with the linkage \code{\verb~|weak_odr~}. The linker keeps one of them. \code{\verb~|helper~} has no \code{\verb~|pub~}, so in a build with one codegen unit its MLIR visibility is \code{\verb~|private~}. MLIR \code{\verb~|sccp~} knows all calls of a private function in the module. In \code{\verb~|dep~}, each call that can run has the value 10 for \code{\verb~|by~}, so \code{\verb~|sccp~} writes 10 into the body. The body is then wrong for the calls of \code{\verb~|app~}.}
 
-\p{\strong{Rule for a correction.} A function whose definition the linker can join with a definition from a different object must be public in MLIR. This includes each \code{\verb~|weak_odr~} instance. \pr{1236} has this rule for \code{\verb~|#[inline]~} functions only. The effect of the rule on the generated code of the generic instances is not measured.}
+\p{\strong{Rule for a correction.} A function whose definition the linker can join with a definition from a different object must be public in MLIR. This includes each \code{\verb~|weak_odr~} instance. \pr{1236} has this rule for \code{\verb~|#[inline]~} functions only.}
+
+\p{\strong{State after \pr{1238}.} The defect is still on the main branch at \code{\verb~|72875992~}. With \code{\verb~|#[inline]~} or \code{\verb~|pub~} on \code{\verb~|helper~}, the result is correct.}
+
+\p{\strong{Measurement.} The MLIR text of the libraries was changed by hand, then compiled with one codegen unit. \code{\verb~|std~} has 15 private \code{\verb~|weak_odr~} instances, and \code{\verb~|regex~} has 111. The two corrections below give the correct result for the example at each optimization level and in the two link orders.}
+
+\ul{
+  \li{Public with \code{\verb~|weak_odr~}: the machine code of \code{\verb~|std~} and \code{\verb~|regex~} becomes 1.7\% to 4.5\% larger, because LLVM must keep instances that have no more calls.}
+  \li{Public with \code{\verb~|linkonce_odr~}, for the instances that are private now: the machine code has the same size or is at most 0.5\% smaller. LLVM can remove an instance that has no more calls.}
+}
+
+\p{A direct run of \code{\verb~|sccp~} on the MLIR of \code{\verb~|std~} and \code{\verb~|regex~}, before the other passes, changes no body of these instances. The state after the inliner is not examined.}
+
+\p{\strong{A second function with the same form.} The function that retains the members of a \code{\verb~|[value]~} record (\code{\verb~|acquire_in_place~}) is private with \code{\verb~|linkonce_odr~}, and it has a parameter for the count. \code{\verb~|sccp~} writes a constant count into its body. No source program is known to get a wrong result from this: each call has the count 1. The initial value of an array can have a different count, but an array cannot have \code{\verb~|[value]~} records as elements. Correct this function before such arrays are permitted.}
 
 \p{A build with more than one codegen unit makes each definition public, and does not have the defect.}
