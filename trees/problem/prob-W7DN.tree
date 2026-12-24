@@ -1,0 +1,36 @@
+\title{Two packages compile different bodies for one private generic instance}
+\taxon{Problem}
+\date{2026-12-24}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{linkage}
+\meta{status}{open}
+\meta{created}{2026-12-24}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{On the main branch at \code{\verb~|026eaf73~}, a program with these two packages can get a wrong result at each optimization level, without a message:}
+
+\pre{\verb~|
+// package dep
+fn helper<T>(n: u64, by: u64, tag: T) -> u64 {
+    if n < 2 { by } else {
+        helper<T>(n / 2, by, tag) + (n % by) * 3 + helper<T>(n - 2, by, tag) % 11
+    }
+}
+pub fn via<T>(n: u64, by: u64, tag: T) -> u64 { helper<T>(n, by, tag) }
+pub fn ten() -> u64 { helper<u64>(9, 10, 0) }
+
+// package app
+pub fn seven() -> u64 { dep::via<u64>(9, 7, 0) }
+~}
+
+\p{\code{\verb~|seven()~} must give 51. It gives 79 when the object of \code{\verb~|dep~} comes first in the link.}
+
+\p{\strong{Cause.} Each package has an instance of \code{\verb~|helper<u64>~}, with the linkage \code{\verb~|weak_odr~}. The linker keeps one of them. \code{\verb~|helper~} has no \code{\verb~|pub~}, so in a build with one codegen unit its MLIR visibility is \code{\verb~|private~}. MLIR \code{\verb~|sccp~} knows all calls of a private function in the module. In \code{\verb~|dep~}, each call that can run has the value 10 for \code{\verb~|by~}, so \code{\verb~|sccp~} writes 10 into the body. The body is then wrong for the calls of \code{\verb~|app~}.}
+
+\p{\strong{Rule for a correction.} A function whose definition the linker can join with a definition from a different object must be public in MLIR. This includes each \code{\verb~|weak_odr~} instance. \pr{1236} has this rule for \code{\verb~|#[inline]~} functions only. The effect of the rule on the generated code of the generic instances is not measured.}
+
+\p{A build with more than one codegen unit makes each definition public, and does not have the defect.}
