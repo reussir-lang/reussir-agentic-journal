@@ -10,7 +10,7 @@
 \meta{pr}{1239}
 \import{base-macros}
 
-\p{\pr{1239}, a draft. Two packages that use the same generic function with one closure in it did not link at \code{\verb~|-O aggressive~} and \code{\verb~|-O size~}. Each object had a strong definition of the closure functions, with the suffix \code{\verb~|.llvm.merged~}.}
+\p{\pr{1239}, merged. Two packages that use the same generic function with one closure in it did not link at \code{\verb~|-O aggressive~} and \code{\verb~|-O size~}. Each object had a strong definition of the closure functions, with the suffix \code{\verb~|.llvm.merged~}.}
 
 \p{\strong{Cause.} \code{\verb~|WholeProgramDevirtPass~} makes a local target external when a summary lists a user of the call. LLVM 23.1 builds a summary from the module itself when it gets none. The callers in the module are then users, thus each target became external. The backend now gives the pass an empty summary. The details are in [the design note](design-closure-wpd).}
 

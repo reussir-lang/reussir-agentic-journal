@@ -9,7 +9,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{Generated programs with several codegen units, built with the stack of [ses-3LQE](ses-3LQE), showed two defects that are also on the main branch. Each has its own draft into the main branch: \pr{1239} for the closure functions that do not link ([log-3F4T](log-3F4T)), and \pr{1240} for the read of a released value ([log-69FN](log-69FN)). None is merged.}
+\p{Generated programs with several codegen units, built with the stack of [ses-3LQE](ses-3LQE), showed two defects that are also on the main branch. Each has its own pull request into the main branch: \pr{1239} for the closure functions that do not link ([log-3F4T](log-3F4T)), and \pr{1240} for the read of a released value ([log-69FN](log-69FN)). Both are merged.}
 
 \p{\strong{Tests of the stack with both corrections:}}
 \ul{
