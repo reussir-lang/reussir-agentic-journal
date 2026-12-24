@@ -10,7 +10,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{The maintainer asked for a normal mode and a substitution mode of \code{\verb~|#[inline]~}, with the substitution at the level of expressions, and for the removal of the special rule for wrappers of an intrinsic. The substitution must keep correct lines. A check of the existing rule showed wrong debug info and wrong coverage, so the work is a stack of three drafts: \pr{1236} (the attribute, [log-J6WD](log-J6WD)), \pr{1237} (debug info, [log-NQ0L](log-NQ0L)) and \pr{1238} (the substitution mode, [log-5I7G](log-5I7G)). \pr{1236} and \pr{1237} were merged on 2026-12-24.}
+\p{The maintainer asked for a normal mode and a substitution mode of \code{\verb~|#[inline]~}, with the substitution at the level of expressions, and for the removal of the special rule for wrappers of an intrinsic. The substitution must keep correct lines. A check of the existing rule showed wrong debug info and wrong coverage, so the work is a stack of three drafts: \pr{1236} (the attribute, [log-J6WD](log-J6WD)), \pr{1237} (debug info, [log-NQ0L](log-NQ0L)) and \pr{1238} (the substitution mode, [log-5I7G](log-5I7G)). All three were merged on 2026-12-24.}
 
 \p{\strong{Tests of the last commit of the stack,} \code{\verb~|b2c942ff~}:}
 \ul{
@@ -31,6 +31,8 @@
 \li{Fuzzing: 527 generated programs in 8 configurations, and 482 with 1 to 8 codegen units. No failure comes from the attributes. One program overflows the stack at \code{\verb~|-O none~}, because it recurses 8300 times; the main branch does the same.}
 \li{Machine code: \pr{1238} removes 6 functions of \code{\verb~|std~} and \code{\verb~|regex~} that nothing calls. All other functions of the two libraries have the same instructions as with \pr{1237}, and so do all 31 benchmark programs. The 6 programs with big integers also give the expected results.}
 }
+
+\p{\strong{Two packages.} The CI did not find the wrong result of \pr{1236}, because no test has random programs in two packages. A new fuzz check puts a generated program in one package, and a second package calls some of its functions. Each program is linked in both orders. The check finds the defect in two builds that have it. With the merged code, 311 programs in 2488 runs give the expected results. The tool is \code{\verb~|pkg_run.py~}.}
 
 \p{The benchmark repository does not compile with the current syntax for constructors. It was not changed.}
 

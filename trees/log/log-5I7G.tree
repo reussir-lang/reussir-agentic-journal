@@ -11,6 +11,6 @@
 \meta{pr}{1238}
 \import{base-macros}
 
-\p{\pr{1238}, a draft. \code{\verb~|#[inline(substitution)]~} on a function puts its body in place of each call, before all MLIR passes and at each optimization level. \code{\verb~|#[inline]~} and \code{\verb~|#[inline(normal)]~} are the same, and leave the decision to LLVM. A \code{\verb~|#[kernel]~} function can have the substitution mode. In one function, a call stays after 65536 expressions replaced calls.}
+\p{\pr{1238}, merged. \code{\verb~|#[inline(substitution)]~} on a function puts its body in place of each call, before all MLIR passes and at each optimization level. \code{\verb~|#[inline]~} and \code{\verb~|#[inline(normal)]~} are the same, and leave the decision to LLVM. A \code{\verb~|#[kernel]~} function can have the substitution mode. In one function, a call stays after 65536 expressions replaced calls.}
 
 \p{\strong{Changed.} The compiler no longer selects small wrappers of an intrinsic by the form of their body. A wrapper in a user package needs the attribute for the same effect. The library functions that need it have it. The rules are in [the design note](design-rri-inline-functions).}
