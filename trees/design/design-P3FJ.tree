@@ -9,7 +9,7 @@
 \meta{created}{2026-12-23}
 \import{base-macros}
 
-\p{\pr{1237}, a draft. Codegen can lower a call as the body of its callee. This note gives the debug info that such a body needs, and the form that carries it.}
+\p{\pr{1237}, merged. Codegen can lower a call as the body of its callee. This note gives the debug info that such a body needs, and the form that carries it.}
 
 \subtree[design-P3FJ-scopes]{
 \title{Scopes and locations}
