@@ -101,11 +101,11 @@
         "opam-repository": "opam-repository"
       },
       "locked": {
-        "lastModified": 1794566242,
-        "narHash": "sha256-3tf45fEicbnUeiDUR/ofQdBF3+jsJWkKf5bDyOElCPA=",
+        "lastModified": 1794818667,
+        "narHash": "sha256-VkpI6nxetzHktHJyBHyOQRLJawkyZoq4oDbGTOOEmQU=",
         "owner": "~jonsterling",
         "repo": "ocaml-forester",
-        "rev": "c6e93878c3667ba1396c2855227f88f0b9080cf2",
+        "rev": "3150fede59eb77e3521c2f01b61f2c5d6074d9a2",
         "type": "sourcehut"
       },
       "original": {
