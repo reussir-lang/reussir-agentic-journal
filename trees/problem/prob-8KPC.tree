@@ -1,0 +1,26 @@
+\title{A name for a whole \code{\verb~|Nullable~} value does not compile in the \code{\verb~|NonNull~} case}
+\taxon{Problem}
+\date{2026-12-23}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-23}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{On the main branch at \code{\verb~|66a81a93~}, the type checker accepts this program, but the MLIR verifier rejects its code at each optimization level.}
+
+\pre{\verb~|
+pub struct S(i64);
+pub fn b(q: Nullable<S>) -> Nullable<S> {
+    match q { Nullable::Null => Nullable::Null, x => x }
+}
+~}
+
+\p{\strong{Cause.} The decision tree has a \code{\verb~|NonNull~} case that binds \code{\verb~|x~} to the whole scrutinee. \code{\verb~|nullable_switch~} in \code{\verb~|lower/expr.rs~} replaces the scrutinee with the payload in that case. The name \code{\verb~|x~} then has the type \code{\verb~|Nullable<S>~} and the value of type \code{\verb~|S~}. A \code{\verb~|match~} with only the arm \code{\verb~|x => x~} compiles, because it has no \code{\verb~|NonNull~} case.}
+
+\p{\strong{A possible correction.} \code{\verb~|ctor_switch~} keeps the whole value of an enum in the anchor of each case, and a name for the whole value uses it. The nullable switch can do the same.}
+
+\p{\strong{Seen} with generated programs: 63 of 1689 programs on AArch64 stop with a verifier error of this kind, in each of 8 configurations. Not each of them was reduced to this case.}

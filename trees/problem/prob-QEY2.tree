@@ -1,0 +1,35 @@
+\title{A self call borrows a value from a cell after its release}
+\taxon{Problem}
+\date{2026-12-23}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{ownership}
+\meta{status}{open}
+\meta{created}{2026-12-23}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{On the main branch at \code{\verb~|66a81a93~}, this program reads freed memory at \code{\verb~|-O default~} and \code{\verb~|-O aggressive~}. The address sanitizer reports it. The result is correct at \code{\verb~|-O none~} and with \code{\verb~|--disable-borrow-analysis~}.}
+
+\pre{\verb~|
+import core::intrinsic::cell;
+enum List { Nil, Cons(i64, List) }
+struct Boxed { n: i64 }
+struct Holder { cell: Cell<Boxed> }
+
+fn g(h: Holder, cur: Boxed, n: i64) -> List {
+    if n == 0 { List::Nil } else {
+        cell::set(h.cell, Boxed { n: n });
+        let v = cell::get(h.cell);
+        let x = cur.n;
+        let rest = g(h, v, n - 1);
+        List::Cons(x + v.n, rest)
+    }
+}
+~}
+
+\p{The self call borrows \code{\verb~|v~}, and the callee replaces the value in the cell. The caller must keep \code{\verb~|v~} until the call returns. The cause is not located yet. The first candidate is the change of the self call into a loop, which can move the release of \code{\verb~|v~} before the next round.}
+
+\p{\pr{1240} corrects a different defect with cells and does not change this one. See [log-69FN](log-69FN).}

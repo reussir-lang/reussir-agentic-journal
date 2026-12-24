@@ -1,0 +1,24 @@
+\title{Two corrections that fuzzing of the inline stack found}
+\taxon{Session}
+\date{2026-12-23}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{fuzzing}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{Generated programs with several codegen units, built with the stack of [ses-3LQE](ses-3LQE), showed two defects that are also on the main branch. Each has its own draft into the main branch: \pr{1239} for the closure functions that do not link ([log-3F4T](log-3F4T)), and \pr{1240} for the read of a released value ([log-69FN](log-69FN)). None is merged.}
+
+\p{\strong{Tests of the stack with both corrections:}}
+\ul{
+\li{x86-64, with kernels and four sanitizers: all steps of the CI pass, with 1109 integration tests and 54 sanitizer tests.}
+\li{AArch64, 1689 generated programs with inline attributes in 8 configurations: no link failure, no wrong result and no memory error.}
+\li{Of these, 63 programs do not compile in each configuration, with verifier errors as in [prob-8KPC](prob-8KPC). 4 programs stop the compiler because of [prob-HB1M](prob-HB1M).}
+\li{Cells: 2560 generated functions with random reads and writes of cells and regional fields pass in 7 configurations. With the main branch, 88 of 128 such functions fail.}
+}
+
+\p{\strong{Still open:} a self call that borrows a value from a cell reads it after its release, [prob-QEY2](prob-QEY2).}
+
+\p{The generator for cells is \code{\verb~|~/Documents/experiments/cell-fuzz-20261223/cellsmith.py~} on \code{\verb~|manifold~}. Its model gives the expected value of each function.}

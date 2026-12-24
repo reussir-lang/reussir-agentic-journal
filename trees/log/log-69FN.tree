@@ -1,0 +1,19 @@
+\title{A match on a value from a cell does not read a released value}
+\taxon{Change}
+\date{2026-12-23}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1240}
+\import{base-macros}
+
+\p{\pr{1240}, a draft. A program could read freed memory at \code{\verb~|-O default~} and higher. It matched a value from a cell, replaced the value with \code{\verb~|cell::set~}, and matched the value from the cell again.}
+
+\p{\strong{Cause.} \code{\verb~|EquivalenceAnalysis~} related two loads through the same address and ignored a write between them. That is correct in a record box, which does not change, but not in a cell or a regional field. Since \pr{800}, the expansion of drops shares the loads of members with this rule. The second match thus read a member of the old value.}
+
+\p{\strong{Rule.} Two loads from a cell or a regional field are equivalent only when no operation between them can write such a slot. The check uses the memory effects of MLIR.}
+
+\p{The cancellation of retains used the same rule. At \code{\verb~|-O aggressive~} it paired the retain of a value from a cell with the release of a later value of that cell, when an \code{\verb~|array::tabulate~} body between them replaced the value. The new rule corrects this also.}

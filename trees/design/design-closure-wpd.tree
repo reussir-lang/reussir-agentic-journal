@@ -4,9 +4,10 @@
 \author{claude-fable-5}
 \contributor{schrodingerzy}
 \contributor{yekai-pan}
+\contributor{claude-opus-5-6}
 \tag{design}
 \meta{created}{2026-07-10}
-\meta{updated}{2026-10-11}
+\meta{updated}{2026-12-23}
 \meta{origin}{docs/design/closure-wpd.md}
 \import{base-macros}
 
@@ -37,7 +38,9 @@
 \subtree[design-closure-wpd-speculative-devirtualization-sound-on-any-world]{
 \title{Speculative devirtualization — sound on any world}
 
-\p{The backend runs \code{\verb~|WholeProgramDevirtPass(nullptr, nullptr, /*DevirtSpeculatively=*/true)~}. In this mode a single-implementation family is not folded unconditionally: WPD \strong{versions the call site} — compare the loaded function pointer against the sole implementation, direct call (which then inlines) on the likely arm, the original indirect call as the fallback. A vtable the module has never seen simply takes the fallback, so the transform needs no closed-world assumption: \code{\verb~|closure-wpd~} is a compile-time knob, not a soundness gate. Partitioned builds (\code{\verb~|--codegen-units N~}) and even JIT increments could opt in — each module devirtualizes the families it sees whole and leaves the rest indirect. Speculative mode also structurally skips branch funnels and virtual constant propagation, neither of which survives instruction selection outside the LTO pipelines (a funnel emitted here would abort codegen: "all llvm.icall.branch.funnel operands must refer to the same GlobalValue").}
+\p{The backend runs \code{\verb~|WholeProgramDevirtPass~} with \code{\verb~|DevirtSpeculatively~} set and an empty export summary. In this mode a single-implementation family is not folded unconditionally: WPD \strong{versions the call site} — compare the loaded function pointer against the sole implementation, direct call (which then inlines) on the likely arm, the original indirect call as the fallback. A vtable the module has never seen simply takes the fallback, so the transform needs no closed-world assumption: \code{\verb~|closure-wpd~} is a compile-time knob, not a soundness gate. Partitioned builds (\code{\verb~|--codegen-units N~}) and even JIT increments could opt in — each module devirtualizes the families it sees whole and leaves the rest indirect. Speculative mode also structurally skips branch funnels and virtual constant propagation, neither of which survives instruction selection outside the LTO pipelines (a funnel emitted here would abort codegen: "all llvm.icall.branch.funnel operands must refer to the same GlobalValue").}
+
+\p{\strong{The empty summary.} The pass makes a local target external when the summary lists a user of the call, because another ThinLTO module can then call it. Without a summary, LLVM 23.1 builds one from the module itself, and the callers in the module count as users. Two objects with the same closure then have the same strong symbol and do not link. An empty summary lists no user, thus the calls become direct and the targets stay local. The summary that the linker reads for ThinLTO is a different object, which is built when the bitcode is written. See [log-3F4T](log-3F4T).}
 
 \p{The \code{\verb~|!vcall_visibility~} stamp is not required by speculative mode; it is kept because it is free and leaves an unconditional closed-world WPD mode — no guard, but single-CGU-only and genuinely unsound cross-module — one pipeline switch away should the guard ever show up in profiles.}
 }
