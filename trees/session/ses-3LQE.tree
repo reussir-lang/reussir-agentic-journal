@@ -21,6 +21,8 @@
 \li{Machine code: \code{\verb~|libstd.a~} is the same as with the old rule. 25 of the 31 benchmark programs give the same instructions, after their constructors were changed to the current syntax. The other 6 need big integers, and the builds did not have them.}
 }
 
+\p{\strong{Review of 2026-12-24.} The maintainer reviewed the three drafts. Each comment was tested with a program before a change. The proposal to make each inline function private in MLIR gives a wrong result, because \code{\verb~|sccp~} specializes private functions. The test of this proposal showed that \pr{1236} already had the defect for an inline function without \code{\verb~|pub~}. The main branch has it for generic instances: [prob-W7DN](prob-W7DN).}
+
 \p{The benchmark repository does not compile with the current syntax for constructors. It was not changed.}
 
 \p{The fuzz tools are in \code{\verb~|~/Documents/experiments/inline-test-20261223/fuzz~} on \code{\verb~|manifold~}: \code{\verb~|mark_run.py~} adds the attributes, \code{\verb~|triage.py~} runs each failure again without them, and \code{\verb~|dwarf_smith.py~} checks the debug info.}

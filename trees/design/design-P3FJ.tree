@@ -32,11 +32,19 @@ callsite(fused<callee>["util.rr":27:17] at fused<caller>["lib.rr":6:13])
 \subtree[design-P3FJ-variables]{
 \title{Variables}
 
-\p{The location of the op or of the block argument that defines a value also names its variables: \code{\verb~|fused<variable>[location of the op, declaration]~}. The location of the op can name another variable, so a value can have many. The declaration has its own scope. One value can thus be a local of the caller and a parameter of two calls.}
+\p{The location of the op or of the block argument that defines a value also names its variables: \code{\verb~|fused<variable>[location of the op, "declaration"(declaration)]~}. The location of the op can name another variable, so a value can have many. The declaration is a named location, because MLIR joins equal children of a fused location and removes unknown ones. The \code{\verb~|let~} of a tuple pattern has the position of its value, so without the name one of the two is lost. The declaration has its own scope. One value can thus be a local of the caller and a parameter of two calls.}
 
 \p{\strong{Rejected: an op for a parameter.} An op has a use of the value. A pass that counts uses then gives different code with \code{\verb~|-g~}. A location has no such effect.}
 
 \p{The stack slot of a variable is in the entry block. A slot at the definition is allocated again in each iteration of a loop.}
+
+\p{The MLIR inliner puts the full location of an op on the callee side of a call site. The pass thus looks for variables in a call site too. It finds the scope of a variable at the innermost callee.}
+
+\p{The parameters of a function that is not replaced are in \code{\verb~|reussir.dbg_func_args~}, by position. A unit attribute keeps the place of a parameter with no debug type. Without it, each parameter before that one got the wrong argument.}
+
+\p{Code with no position is at line 0 of its function. This includes the caller side of a call site: the code of a callee needs the location of its call.}
+
+\p{\strong{Limit.} A function that the MLIR inliner copies loses its own variables. The position of its code does not name its subprogram, because only the code of a substituted body has the subprogram in its location. A variable of a substituted body in this function stays, unless its value is a parameter of the function: the inliner replaces the block argument, and its location is lost.}
 
 \p{\strong{Limit.} MLIR removes the location of a constant when it folds the constant. A variable whose value is a literal can thus have no description.}
 

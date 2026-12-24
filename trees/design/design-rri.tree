@@ -76,7 +76,7 @@
 
 \p{\strong{Why an attribute.} Before \pr{1238}, codegen did this for each straight-line body with exactly one intrinsic (\pr{710}). A second intrinsic or an \code{\verb~|if~} stopped it without a message, and the source could not ask for it. The library functions that need the substitution now have the attribute. A wrapper in a user package without the attribute is a call in MLIR.}
 
-\p{\strong{No limit for the size.} In a chain of marked functions with two calls at each level, the code doubles at each level. A generated program with 22 marked functions went from 9651 to 225199 lines of MLIR. \code{\verb~|always_inline~} in C++ has the same property.}
+\p{\strong{Limit for the size.} In a chain of marked functions with two calls at each level, the code doubles at each level. In one function, the bodies that replace calls have at most 65536 expressions in total. After that, a call stays, in the same manner as a recursive call. The largest use in the tests and the libraries has 64 expressions, so the limit is only for a mistake. A large kernel can have many wrappers of tensor operations, so a much smaller limit is not safe. A chain of 22 levels compiles in about 2 s at \code{\verb~|-O none~} and in about 9 s at \code{\verb~|-O aggressive~}. The compiler gives no message at the limit.}
 
 \p{\strong{Kernels.} \code{\verb~|#[kernel]~} accepts only the substitution mode, because a kernel has no LLVM function. A transform anchor accepts no mode, because it must stay a function.}
 
@@ -92,12 +92,14 @@
 \li{a package that does not call its own inline function does not have the symbol. The attribute does not promise one.}
 }
 
+\p{\strong{Equal copies.} The linker keeps one copy for all callers, so each copy must be correct for each caller. A definition is thus public in MLIR, also without \code{\verb~|pub~}. MLIR \code{\verb~|sccp~} changes the body of a private function for the constant arguments of the calls in the module. As a private function, a copy can have a constant of one package, and the linker can keep it for a different one. The generic instances still have this defect: [prob-W7DN](prob-W7DN).}
+
 \p{The functions without the attribute have one home unit, which a hash of the symbol selects. With this rule for inline functions, the result of the attribute would depend on the hash: with eight units, the loop and the function of \code{\verb~|frontend/extern_inline.rr~} are in different units, and the call stayed.}
 
 \p{Two cases are different:}
 
 \ul{
-\li{With \code{\verb~|--instrument-coverage~}, the unit that the hash selects also compiles a function that it does not call, as a private function. \code{\verb~|symbol-dce~} removes the code, and the coverage record stays. The report thus has a function without a call, with the count 0 (\pr{1168}).}
+\li{With \code{\verb~|--instrument-coverage~}, the unit that the hash selects also compiles a function that it does not call, as a private function. \code{\verb~|symbol-dce~} removes the code, and the coverage record stays. At \code{\verb~|-O none~} the pass does not run, and the code stays. It is equal to the other copies, because no code that can run calls it in this unit. The report thus has a function without a call, with the count 0 (\pr{1168}).}
 \li{The REPL adds one module for each input, and a later module refers to the functions of an earlier one. It keeps one external definition.}
 }
 

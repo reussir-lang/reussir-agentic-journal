@@ -12,4 +12,4 @@
 
 \p{\pr{1237}, a draft. A debugger shows a small wrapper function as a frame with its own file, parameters and locals, although the compiler put its body in the caller. Source coverage counts such a function in the function itself. The reasons are in [the design note](design-P3FJ).}
 
-\p{A program with a \code{\verb~|let~} in a long loop no longer overflows the stack with \code{\verb~|-O none -g~}.}
+\p{A program with a \code{\verb~|let~} in a long loop no longer overflows the stack with \code{\verb~|-O none -g~}. A debugger shows the correct value of a parameter that comes before a closure or a cell.}
