@@ -58,7 +58,7 @@
 \subtree[design-rri-inline-functions]{
 \title{Inline functions}
 
-\p{\pr{1236} and \pr{1238}, drafts. A ground function marked \code{\verb~|#[inline]~} ships with its body, as a generic function does. Each package that calls it compiles its own copy. The attribute has two modes:}
+\p{\pr{1236} and \pr{1238}, drafts. A ground function marked \code{\verb~|#[inline]~} ships with its body, as a generic function does. Each codegen unit that calls it compiles its own copy. The attribute has two modes:}
 
 \ul{
 \li{\code{\verb~|#[inline]~} or \code{\verb~|#[inline(normal)]~}: the backend selects between inlining, a borrowing copy and a call. LLVM gets the attribute \code{\verb~|inlinehint~}.}
@@ -82,19 +82,30 @@
 
 \p{\strong{Reason.} A call into another package passes a counted argument owned, and the call stays. The backend makes the borrowing copies, after the frontend wrote the interface in a different run. The interface thus cannot say which copies exist. With the body, the backend of the caller makes its own copy.}
 
-\p{\strong{Linkage.}}
+\p{\strong{Definitions and linkage.} A codegen unit defines each inline function that it calls, also through a different inline function. A C trampoline and \code{\verb~|#[main]~} count as a call. The rule is the same in the package that owns the function and in a package that imports it. Each definition is \code{\verb~|linkonce_odr~}: LLVM drops it when no call is left, and the linker keeps one of the others.}
+
+\p{No object refers to a definition in a different object:}
 
 \ul{
-\li{The package that owns a \code{\verb~|pub~} inline function defines it as \code{\verb~|weak_odr~}. The symbol exists when the owner does not call the function.}
-\li{A package that imports the body defines it as \code{\verb~|linkonce_odr~}. LLVM drops the copy when no call is left. A build with more than one codegen unit uses \code{\verb~|weak_odr~}, because a different unit can refer to the symbol.}
-\li{A private inline function keeps the linkage of a private function.}
+\li{a different package always has the body from the interface;}
+\li{a different unit has its own definition;}
+\li{a package that does not call its own inline function does not have the symbol. The attribute does not promise one.}
 }
 
-\p{COFF has no weak definitions. The existing comdat step (\pr{473}) applies to the two sides. The linker rejects a strong definition beside a comdat copy, so the owner cannot keep the strong symbol. A test with \code{\verb~|lld-link~} showed the duplicate symbol. \code{\verb~|available_externally~} also links with a strong owner. It was not used, because the linkage of generic instances already gives the necessary behavior.}
+\p{The functions without the attribute have one home unit, which a hash of the symbol selects. With this rule for inline functions, the result of the attribute would depend on the hash: with eight units, the loop and the function of \code{\verb~|frontend/extern_inline.rr~} are in different units, and the call stayed.}
+
+\p{Two cases are different:}
+
+\ul{
+\li{With \code{\verb~|--instrument-coverage~}, the unit that the hash selects also compiles a function that it does not call, as a private function. \code{\verb~|symbol-dce~} removes the code, and the coverage record stays. The report thus has a function without a call, with the count 0 (\pr{1168}).}
+\li{The REPL adds one module for each input, and a later module refers to the functions of an earlier one. It keeps one external definition.}
+}
+
+\p{COFF has no weak definitions. The existing comdat step (\pr{473}) applies to each definition.}
 
 \p{\strong{Closure.} The traversal enters the body. A ground callee ships as a prototype, and its symbol stays external. An inline callee ships with its body.}
 
-\p{\strong{MIR.} The text has \code{\verb~|#[inline]~} for the package's own function and \code{\verb~|#[inline(import)]~} for a copy, because the linkage depends on the difference. The substitution mode has the forms \code{\verb~|#[inline(substitution)]~} and \code{\verb~|#[inline(substitution, import)]~}.}
+\p{\strong{HIR and MIR.} The text always has the mode: \code{\verb~|#[inline(normal)]~} or \code{\verb~|#[inline(substitution)]~}. It does not tell the package's own function from an imported one, because the two compile the same way.}
 
 \p{\strong{Cost.} A change of an inline body changes the interface, and \code{\verb~|rene~} rebuilds the dependents. The attribute is thus for small functions that do not change frequently. The compiler does not select functions by size.}
 
