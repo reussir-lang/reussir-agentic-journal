@@ -10,6 +10,7 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-5I7G}
 \transclude{log-B2RL}
 \transclude{log-JDV0}
 \transclude{log-XEAB}
@@ -65,6 +66,8 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-R4CM}
+\transclude{log-NQ0L}
 \transclude{log-I50Q}
 \transclude{log-V7TG}
 \transclude{log-B8RN}

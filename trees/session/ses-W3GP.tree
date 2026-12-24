@@ -1,0 +1,27 @@
+\title{Private generic instances in two packages}
+\taxon{Session}
+\date{2026-12-24}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{linkage}
+\tag{fuzzing}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{The draft \pr{1241} corrects [prob-W7DN](prob-W7DN). The maintainer set two conditions: the frontend writes the correct attributes, without a later correction in the MLIR passes, and a function that is really internal keeps the optimizations for its calls. The changelog entry is [log-R4CM](log-R4CM).}
+
+\p{\strong{Selection.} The first plan made each private generic instance mergeable and public. This removes \code{\verb~|sccp~} for the instances that stay in the package. The export closure of the interface already shows which bodies other packages get, so \code{\verb~|mono_exports~} now gives the linkage of generic and \code{\verb~|#[inline]~} functions too.}
+
+\p{\strong{Limit.} The textual MIR does not have the mark of \code{\verb~|mono_exports~}. A build from a \code{\verb~|.mir~} file makes each private instance \code{\verb~|internal~}. The result is correct, but the linker cannot merge the copies.}
+
+\p{\strong{Tests,} \code{\verb~|8ee94ce7~}:}
+\ul{
+\li{x86-64, with kernels and four sanitizers: all steps of the CI pass, with 1115 integration tests and 54 sanitizer tests.}
+\li{AArch64 with kernels: 1059 integration tests. No failure.}
+\li{Two packages: a new mode of \code{\verb~|pkg_run.py~} makes random private functions generic. The main branch gives a wrong result for 2 of 90 programs. With the draft, 147 programs with generic functions and 88 with inline functions give the expected results in 1878 runs.}
+\li{Machine code: all 31 benchmark programs are the same. \code{\verb~|std~} and \code{\verb~|regex~} become 0.2\% to 0.5\% smaller. \code{\verb~|find_byte~} and \code{\verb~|rfind_byte~} have 94 instructions instead of 132, because their generic helper is now internal.}
+}
+
+\p{The fuzz check found one more program that shows [prob-HB1M](prob-HB1M), now on x86-64.}

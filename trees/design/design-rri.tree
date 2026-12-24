@@ -25,6 +25,8 @@
 }
 
 \p{\pr{467} already did the linkage half of this contract: \code{\verb~|mono::mono_exports~} computes the private ground functions reachable from \code{\verb~|pub~} generic bodies and keeps their symbols externally linkable (\code{\verb~|LinkagePolicy::Aot~}), and foreign re-instantiations dedup as \code{\verb~|weak_odr~}. The rri is the other half: the set of things it ships is computed by the \em{same traversal}, so the two cannot drift.}
+
+\p{\pr{1241} adds the private generic and \code{\verb~|#[inline]~} functions to the set of \code{\verb~|mono_exports~}. A different package can define the same symbol for each of them. The imported private functions with a body are also in the set. All other private functions stay in this package, and are \code{\verb~|internal~} in a build with one codegen unit.}
 }
 
 \subtree[design-rri-contents-the-export-closure]{
@@ -82,7 +84,7 @@
 
 \p{\strong{Reason.} A call into another package passes a counted argument owned, and the call stays. The backend makes the borrowing copies, after the frontend wrote the interface in a different run. The interface thus cannot say which copies exist. With the body, the backend of the caller makes its own copy.}
 
-\p{\strong{Definitions and linkage.} A codegen unit defines each inline function that it calls, also through a different inline function. A C trampoline and \code{\verb~|#[main]~} count as a call. The rule is the same in the package that owns the function and in a package that imports it. Each definition is \code{\verb~|linkonce_odr~}: LLVM drops it when no call is left, and the linker keeps one of the others.}
+\p{\strong{Definitions and linkage.} A codegen unit defines each inline function that it calls, also through a different inline function. A C trampoline and \code{\verb~|#[main]~} count as a call. The rule is the same in the package that owns the function and in a package that imports it. Each definition is \code{\verb~|linkonce_odr~}: LLVM drops it when no call is left, and the linker keeps one of the others. A private function that no other package can compile is \code{\verb~|internal~} in a build with one codegen unit (\pr{1241}).}
 
 \p{No object refers to a definition in a different object:}
 
@@ -92,7 +94,7 @@
 \li{a package that does not call its own inline function does not have the symbol. The attribute does not promise one.}
 }
 
-\p{\strong{Equal copies.} The linker keeps one copy for all callers, so each copy must be correct for each caller. A definition is thus public in MLIR, also without \code{\verb~|pub~}. MLIR \code{\verb~|sccp~} changes the body of a private function for the constant arguments of the calls in the module. As a private function, a copy can have a constant of one package, and the linker can keep it for a different one. The generic instances still have this defect: [prob-W7DN](prob-W7DN).}
+\p{\strong{Equal copies.} The linker keeps one copy for all callers, so each copy must be correct for each caller. A definition that the linker can merge is thus public in MLIR, also without \code{\verb~|pub~}. MLIR \code{\verb~|sccp~} changes the body of a private function for the constant arguments of the calls in the module. As a private function, a copy can have a constant of one package, and the linker can keep it for a different one. The generic instances had this defect: [prob-W7DN](prob-W7DN). An \code{\verb~|internal~} function is private in MLIR, so \code{\verb~|sccp~} can change it for its calls.}
 
 \p{The functions without the attribute have one home unit, which a hash of the symbol selects. With this rule for inline functions, the result of the attribute would depend on the hash: with eight units, the loop and the function of \code{\verb~|frontend/extern_inline.rr~} are in different units, and the call stayed.}
 

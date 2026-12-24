@@ -9,7 +9,7 @@
 \meta{created}{2026-12-24}
 \import{base-macros}
 
-\p{\strong{Status:} open.}
+\p{\strong{Status:} open. The draft \pr{1241} corrects it.}
 
 \p{On the main branch at \code{\verb~|026eaf73~}, a program with these two packages can get a wrong result at each optimization level, without a message:}
 

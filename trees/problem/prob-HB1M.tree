@@ -35,6 +35,8 @@ next:
 
 \p{\strong{Seen} with generated programs for AArch64, with \code{\verb~|-O default~} and \code{\verb~|-O aggressive~}: 2 of 591 programs on a Cortex-X925 and 1 of 319 on a Snapdragon X. The last one also fails without inline attributes, so the defect does not depend on \pr{1238}. More inlining can make it more frequent. 1222 programs for x86-64 did not show it.}
 
+\p{\strong{Also on x86-64.} A generated program with private generic functions stops \code{\verb~|rrc~} at \code{\verb~|-O aggressive~} on x86-64, on the main branch at \code{\verb~|72875992~}. A function uses the load from \code{\verb~|inttoptr (i64 6 to ptr)~} of a different function. This is 1 of 308 programs. The same program without generic functions compiles.}
+
 \p{\strong{Correction in LLVM.} \<html:a>[href]{\verb~|https://github.com/llvm/llvm-project/pull/223456~}{llvm-project 223456} of 2026-10-05 stops at each constant, not only at a global value. The test is in \code{\verb~|MemoryDependenceAnalysis.cpp~}.}
 
 \p{\strong{Decision: Reussir does not carry the correction as a patch.} The CI job for macOS gets LLVM and MLIR from \code{\verb~|cache.nixos.org~}. With a patch, that job must compile LLVM, and this is not practical in CI. The correction comes with a new version of LLVM in \code{\verb~|flake.lock~}.}

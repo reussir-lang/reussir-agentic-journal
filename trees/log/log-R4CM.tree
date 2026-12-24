@@ -1,0 +1,15 @@
+\title{A private generic function gives the correct result in two packages}
+\taxon{Change}
+\date{2026-12-24}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1241}
+\import{base-macros}
+
+\p{\pr{1241}, draft. \strong{Fixed.} Two packages can compile the same instance of a private generic function. The result could be wrong, without a message, when the calls in one package had a constant argument: [prob-W7DN](prob-W7DN).}
+
+\p{\strong{Changed.} In a build with one codegen unit, a private generic or \code{\verb~|#[inline]~} function that no other package can compile is \code{\verb~|internal~}. The compiler can thus change it for its calls. The rules are in [the design note](design-rri-inline-functions).}

@@ -32,7 +32,9 @@
 \li{Machine code: \pr{1238} removes 6 functions of \code{\verb~|std~} and \code{\verb~|regex~} that nothing calls. All other functions of the two libraries have the same instructions as with \pr{1237}, and so do all 31 benchmark programs. The 6 programs with big integers also give the expected results.}
 }
 
-\p{\strong{Two packages.} The CI did not find the wrong result of \pr{1236}, because no test has random programs in two packages. A new fuzz check puts a generated program in one package, and a second package calls some of its functions. Each program is linked in both orders. The check finds the defect in two builds that have it. With the merged code, 311 programs in 2488 runs give the expected results. The tool is \code{\verb~|pkg_run.py~}.}
+\p{\strong{Two packages.} The CI did not find the wrong result of \pr{1236}, because no test has random programs in two packages. A new fuzz check puts a generated program in one package, and a second package calls some of its functions. Each program is linked in both orders. The check finds the defect in two builds that have it. With the merged code, 311 programs give the expected results. The tool is \code{\verb~|pkg_run.py~}.}
+
+\p{\strong{Correction.} One of the four configurations of that check, the build with three codegen units, linked the objects of the configuration before it. Its runs thus showed nothing. After a correction of the tool, 209 programs give the expected results with the merged code in 1672 runs, also with three units.}
 
 \p{The benchmark repository does not compile with the current syntax for constructors. It was not changed.}
 
