@@ -1,0 +1,20 @@
+\title{\code{\verb~|rene.exe~} stops at random under Wine in the CI}
+\taxon{Problem}
+\date{2026-12-23}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{tooling}
+\tag{ci}
+\meta{status}{open}
+\meta{created}{2026-12-23}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{In the CI job \code{\verb~|wine-lit~}, one test of the directory \code{\verb~|rene~} sometimes fails with exit code 139, a segmentation fault. The test is a different one each time, and the branches have no common change.}
+
+\p{\strong{Seen} from 2026-11-15 to 2026-12-10 in \code{\verb~|calc~}, \code{\verb~|trait_hash~}, \code{\verb~|inventory~}, \code{\verb~|stats~}, \code{\verb~|compcache_std~} and \code{\verb~|btree_set_rc~}.}
+
+\p{\strong{A second form.} \code{\verb~|core_bigint_disabled~} and \code{\verb~|std_bigint_disabled~} expect an error from \code{\verb~|rene~} and run it below \code{\verb~|not~}. The program \code{\verb~|not~} gives exit code 1 for a crash, so the log shows no signal. \code{\verb~|FileCheck~} reports nothing, because \code{\verb~|rene~} printed the expected messages. \pr{1236} had this form on 2026-12-23.}
+
+\p{\strong{Not known.} The defect can be in \code{\verb~|rene~}, in the compiler that it loads, or in Wine. No log has a stack trace. A stack trace from Wine for one of these tests in a loop is the next step.}
