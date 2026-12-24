@@ -48,7 +48,7 @@ callsite(fused<callee>["util.rr":27:17] at fused<caller>["lib.rr":6:13])
 
 \p{\strong{Limit.} MLIR removes the location of a constant when it folds the constant. A variable whose value is a literal can thus have no description.}
 
-\p{\strong{Limit.} At \code{\verb~|-O default~} and \code{\verb~|-O aggressive~}, \code{\verb~|-g~} changes the code of 6 of 339 test programs. The same 6 changed before \pr{1237}. The stack slots of large values are the probable cause; this was not examined.}
+\p{\strong{Limit.} At \code{\verb~|-O default~} and \code{\verb~|-O aggressive~}, \code{\verb~|-g~} changes the code of 8 of 383 test programs. The same 8 programs also change on the main branch. The stack slots of large values are the probable cause; this was not examined.}
 }
 
 \subtree[design-P3FJ-coverage]{
