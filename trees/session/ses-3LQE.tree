@@ -18,7 +18,7 @@
 \li{AArch64: 1050 integration tests with kernels on \code{\verb~|spark~}, 999 without kernels on \code{\verb~|groupoid~}. No failure.}
 \li{Debug info: \code{\verb~|llvm-dwarfdump --verify~} accepts 360 test programs and 295 generated programs, each at three levels.}
 \li{Fuzzing: 2132 generated programs with random inline attributes, in 8 configurations. No wrong result, no memory error and no leak comes from the attributes. Two programs stop the compiler on AArch64 only with the attributes, because of a defect in LLVM: [prob-HB1M](prob-HB1M).}
-\li{Machine code: \code{\verb~|libstd.a~} is the same as with the old rule. 25 of the 31 benchmark programs give the same instructions, after their constructors were changed to the current syntax. The other 6 need big integers, and the builds did not have them.}
+\li{Machine code: \code{\verb~|libstd.a~} is the same as with the old rule. 25 of the 31 benchmark programs give the same instructions, after their constructors were changed to the current syntax. The other 6 use big integers. They did not compile then, because the conversion added a wrong import; the tests after the review include them.}
 }
 
 \p{\strong{Review of 2026-12-24.} The maintainer reviewed the three drafts. Each comment was tested with a program before a change. The proposal to make each inline function private in MLIR gives a wrong result, because \code{\verb~|sccp~} specializes private functions. The test of this proposal showed that \pr{1236} already had the defect for an inline function without \code{\verb~|pub~}. The main branch has it for generic instances: [prob-W7DN](prob-W7DN).}
@@ -29,7 +29,7 @@
 \li{AArch64 with kernels: 1058 integration tests. No failure.}
 \li{Debug info: \code{\verb~|llvm-dwarfdump --verify~} accepts 386 test programs and 277 generated programs with the attributes, each at three levels.}
 \li{Fuzzing: 527 generated programs in 8 configurations, and 482 with 1 to 8 codegen units. No failure comes from the attributes. One program overflows the stack at \code{\verb~|-O none~}, because it recurses 8300 times; the main branch does the same.}
-\li{Machine code: \pr{1238} removes 6 functions of \code{\verb~|std~} and \code{\verb~|regex~} that nothing calls. All other functions of the two libraries have the same instructions as with \pr{1237}, and so do 25 benchmark programs.}
+\li{Machine code: \pr{1238} removes 6 functions of \code{\verb~|std~} and \code{\verb~|regex~} that nothing calls. All other functions of the two libraries have the same instructions as with \pr{1237}, and so do all 31 benchmark programs. The 6 programs with big integers also give the expected results.}
 }
 
 \p{The benchmark repository does not compile with the current syntax for constructors. It was not changed.}
