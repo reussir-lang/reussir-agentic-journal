@@ -1,0 +1,18 @@
+\title{The end of a foreign block}
+\taxon{Session}
+\date{2026-12-25}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{language}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{The draft \pr{1242} gives foreign blocks a lexical rule that does not depend on the foreign language. The changelog entry is [log-UUTM](log-UUTM).}
+
+\p{\strong{Old rule.} The lexer counted braces and skipped strings and comments. It did not know the character and raw string literals of Rust. It rejected \code{\verb~|'{'~}, \code{\verb~|'}'~} and \code{\verb~|r"~} followed by a backslash and a quote.}
+
+\p{\strong{Selection.} The maintainer selected escapes in the block. The lexer then needs no knowledge of Rust or MLIR. The cost is an escape for \code{\verb~|}]~} in Rust code such as a slice that ends with a record. No \code{\verb~|.rr~} file of the repository contains such text.}
+
+\p{\strong{Locations.} An escape is two bytes longer than its text. The decoded text contains \code{\verb~|[{~} or \code{\verb~|}]~} only where the source has an escape. Thus the decoded text is sufficient to calculate each location in the source, and HIR and MIR need no new data.}

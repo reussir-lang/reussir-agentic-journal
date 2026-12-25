@@ -6,10 +6,11 @@
 \contributor{claude-fable-5}
 \contributor{yekai-pan}
 \contributor{claude-opus-5-5}
+\contributor{claude-opus-5-6}
 \contributor{queclr}
 \tag{design}
 \meta{created}{2026-07-22}
-\meta{updated}{2026-10-28}
+\meta{updated}{2026-12-25}
 \meta{origin}{docs/design/polymorphic-ffi.md}
 \import{base-macros}
 
@@ -45,6 +46,8 @@ pub fn push<T>(v: Vec<T>, x: T) -> Vec<T> [{ RVec::push(v, x) }];
 \li{\code{\verb~|#[ffi(rust = "path")] struct Name<T...>;~} — an \strong{opaque record}. No fields, no constructors, no patterns, no projections; always \code{\verb~|[shared]~}. The \code{\verb~|path~} must be an absolute (\code{\verb~|::~}-rooted) path to a Rust type that is a \code{\verb~|#[repr(transparent)]~} wrapper over \code{\verb~|reussir_rt::rc::Rc~} (see the contract below).}
 \li{\code{\verb~|#[ffi(import)] fn f<T...>(...) -> R [{ body }];~} — an \strong{imported function}. The signature is elaborated and type-checked as ordinary Reussir; the body is opaque Rust, evaluated with the parameters in scope at their Rust spellings. \code{\verb~|[:T:]~} in the body substitutes the instance's Rust spelling of generic \code{\verb~|T~} (rarely needed — inference from the bound parameters usually suffices).}
 }
+
+\p{\strong{Lexical rule of a foreign block.} The block starts with \code{\verb~|[{~} and ends at the first \code{\verb~|}]~}. Braces, comments and literals of the foreign language have no effect. In the text, \code{\verb~|[{[{~} stands for \code{\verb~|[{~} and \code{\verb~|}]}]~} stands for \code{\verb~|}]~}. A \code{\verb~|[{~} without an escape is an error. A \code{\verb~|transform~} script uses the same block.}
 }
 
 \subtree[design-polymorphic-ffi-ownership-the-boundary-consumes]{

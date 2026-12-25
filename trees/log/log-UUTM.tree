@@ -1,0 +1,14 @@
+\title{A foreign block ends at the first \code{\verb~|}]~}}
+\taxon{Change}
+\date{2026-12-25}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{ffi}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1242}
+\import{base-macros}
+
+\p{\pr{1242}, draft. The lexer no longer counts braces in a foreign block, so a Rust body can contain a literal such as \code{\verb~|'{'~}. The first \code{\verb~|}]~} ends the block. In the text, \code{\verb~|[{[{~} stands for \code{\verb~|[{~} and \code{\verb~|}]}]~} stands for \code{\verb~|}]~}. A \code{\verb~|[{~} without an escape is an error. \strong{Incompatible:} a \code{\verb~|}]~} or \code{\verb~|[{~} in a foreign string or comment now needs an escape. The rule is in [the design note](design-polymorphic-ffi-surface).}

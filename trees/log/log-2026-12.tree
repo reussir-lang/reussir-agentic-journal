@@ -3,6 +3,7 @@
 
 \p{Changelog entries dated December 2026, newest first.}
 
+\transclude{log-UUTM}
 \transclude{log-R4CM}
 \transclude{log-5I7G}
 \transclude{log-NQ0L}
