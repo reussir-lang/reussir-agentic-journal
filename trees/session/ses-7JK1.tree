@@ -1,0 +1,17 @@
+\title{Integer literals in hexadecimal}
+\taxon{Session}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{\pr{1243}, a draft on 2026-12-26, gives large integer literals to MLIR in hexadecimal. The changelog entry is [log-CPNP](log-CPNP). The patch is by [Yekai Pan](yekai-pan) and comes from the patch series of \code{\verb~|lean-to-reussir~}, where its name is 20-e.}
+
+\p{\strong{Changes to the patch.} The unit test compared two \code{\verb~|Option~} values, thus it also passed when no text was correct. It now stops when a text does not parse. The test of the text is a function of its own.}
+
+\p{\strong{Time.} On a Ryzen 9 9950X, a constant of 10000 digits changes from 917 ms to 17 ms. Two match keys of 10000 digits change from 3702 ms to 41 ms. A constant of 100000 digits needs 644 ms after the change. The parse of hexadecimal text is quadratic, because each digit shifts the full \code{\verb~|APInt~}.}
+
+\p{\strong{Tests,} \code{\verb~|b6470261~}: the lit suite, the sanitizer tests, the C++ unit tests and the crate tests pass on x86-64. The object files before and after the change are byte-identical for literals of 5000 to 40000 digits.}
