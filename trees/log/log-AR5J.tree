@@ -1,0 +1,17 @@
+\title{The drop glue of a long type is found without its name}
+\taxon{Change}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1198}
+\import{base-macros}
+
+\p{\pr{1198}, merged. The name of a worklist drop function contains a hash of its printed signature. The compiler printed the signature again for each drop of the type. Programs with long, nested types compiled slowly for this reason.}
+
+\p{\strong{Changed.} \code{\verb~|reussir-acquire-drop-expansion~} now keeps the functions that it found in one run. The key is the module, the function type and the role. For 5000 drops of a record with a name of 1000000 characters, the time changes from 52 s to 0.18 s on a Ryzen 9 9950X. The output is byte-identical.}
+
+\p{\strong{C++ interface.} \code{\verb~|populateAcquireDropExpansionConversionPatterns~} now takes a \code{\verb~|DropGlueSymbols &~}. The argument has no default value.}

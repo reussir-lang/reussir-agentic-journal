@@ -1,4 +1,4 @@
-\title{Integer literals in hexadecimal}
+\title{Integer literals in hexadecimal and the lookup of drop glue}
 \taxon{Session}
 \date{2026-12-26}
 \author{claude-opus-5-6}
@@ -15,3 +15,7 @@
 \p{\strong{Time.} On a Ryzen 9 9950X, a constant of 10000 digits changes from 917 ms to 17 ms. Two match keys of 10000 digits change from 3702 ms to 41 ms. A constant of 100000 digits needs 644 ms after the change. The parse of hexadecimal text is quadratic, because each digit shifts the full \code{\verb~|APInt~}.}
 
 \p{\strong{Tests,} \code{\verb~|b6470261~}: the lit suite, the sanitizer tests, the C++ unit tests and the crate tests pass on x86-64. The object files before and after the change are byte-identical for literals of 5000 to 40000 digits.}
+
+\p{\pr{1198}, merged on 2026-12-26, is by [QueClr](queclr). The changelog entry is [log-AR5J](log-AR5J). The review found no new MLIR attribute. It found paths for a null pointer that no caller used, and a second commit removed them. The commit \code{\verb~|4cf1c9da~} passes the lit suite and the C++ unit tests on x86-64.}
+
+\p{\strong{macOS.} The CI did not run on macOS for \pr{1243} and for the main branch at \code{\verb~|53005ea6~}, because GitHub had no runner.}
