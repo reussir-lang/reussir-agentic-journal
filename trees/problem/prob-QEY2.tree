@@ -30,6 +30,12 @@ fn g(h: Holder, cur: Boxed, n: i64) -> List {
 }
 ~}
 
-\p{The self call borrows \code{\verb~|v~}, and the callee replaces the value in the cell. The caller must keep \code{\verb~|v~} until the call returns. The cause is not located yet. The first candidate is the change of the self call into a loop, which can move the release of \code{\verb~|v~} before the next round.}
+\p{The self call borrows \code{\verb~|v~}, and the callee replaces the value in the cell. The caller must keep \code{\verb~|v~} until the call returns.}
+
+\p{\strong{Cause.} \code{\verb~|reussir-trmc-recursion-analysis~} changes the self call into a loop. It moves the release of \code{\verb~|v~} before the next round. The pass has a rule against this move, but the rule does not apply to a value that the caller of the function keeps alive. \code{\verb~|isPinned~} decides that. It accepts each value that the function loads through a borrowed parameter. It does not examine if the load reads a cell. The callee can replace the value in a cell, thus the caller does not keep that value alive.}
+
+\p{\strong{Conditions.} The function builds a constructor around the result of the self call. The caller uses the record with the cell after the call, thus the function borrows that record. The function uses the value from the cell after the self call. The error does not occur when one of these conditions is absent, or when the cell itself is the parameter.}
+
+\p{\strong{Effect.} A program can give a wrong result without a message. With a second cell in \code{\verb~|Holder~} that gets a new box in each round, 1000 rounds give 2994016. The correct result is 1002014. The result is correct when the pass does not run on the same MLIR.}
 
 \p{\pr{1240} corrects a different defect with cells and does not change this one. See [log-69FN](log-69FN).}
