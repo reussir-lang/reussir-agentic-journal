@@ -8,7 +8,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{\pr{1243}, a draft on 2026-12-26, gives large integer literals to MLIR in hexadecimal. The changelog entry is [log-CPNP](log-CPNP). The patch is by [Yekai Pan](yekai-pan) and comes from the patch series of \code{\verb~|lean-to-reussir~}, where its name is 20-e.}
+\p{\pr{1243}, merged on 2026-12-26, gives large integer literals to MLIR in hexadecimal. The changelog entry is [log-CPNP](log-CPNP). The patch is by [Yekai Pan](yekai-pan) and comes from the patch series of \code{\verb~|lean-to-reussir~}, where its name is 20-e.}
 
 \p{\strong{Changes to the patch.} The unit test compared two \code{\verb~|Option~} values, thus it also passed when no text was correct. It now stops when a text does not parse. The test of the text is a function of its own.}
 

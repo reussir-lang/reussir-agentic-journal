@@ -10,6 +10,6 @@
 \meta{pr}{1243}
 \import{base-macros}
 
-\p{\pr{1243}, draft. The compile time of a \code{\verb~|Nat~} or \code{\verb~|Int~} literal was cubic in the number of its digits. A function with a literal of 20000 digits now compiles in 37 ms. Before the change, it needed 6.9 s.}
+\p{\pr{1243}, merged. The compile time of a \code{\verb~|Nat~} or \code{\verb~|Int~} literal was cubic in the number of its digits. A function with a literal of 20000 digits now compiles in 37 ms. Before the change, it needed 6.9 s.}
 
 \p{\strong{Cause.} Codegen gave constants and match keys to MLIR as decimal text. \code{\verb~|StringRef::consumeInteger~} multiplies the full \code{\verb~|APInt~} for each decimal digit. For hexadecimal text it uses shifts. Codegen now writes the same attributes in hexadecimal, and the generated code does not change.}

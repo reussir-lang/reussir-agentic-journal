@@ -5,11 +5,12 @@
 \contributor{schrodingerzy}
 \tag{compiler}
 \tag{linkage}
-\meta{status}{open}
+\meta{status}{closed}
 \meta{created}{2026-12-24}
+\meta{completed}{2026-12-26}
 \import{base-macros}
 
-\p{\strong{Status:} open. The draft \pr{1241} corrects it.}
+\p{\strong{Status:} closed. \pr{1241}, merged on 2026-12-26, corrects it.}
 
 \p{On the main branch at \code{\verb~|026eaf73~}, a program with these two packages can get a wrong result at each optimization level, without a message:}
 
