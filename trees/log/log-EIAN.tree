@@ -10,7 +10,7 @@
 \meta{pr}{1244}
 \import{base-macros}
 
-\p{\pr{1244}, a draft. A recursive function could read freed memory at \code{\verb~|-O default~} and higher. It read a value from a cell, gave it to its self call, and used it after the call. The callee replaced the value in the cell. The result could be wrong without a message.}
+\p{\pr{1244}, merged. A recursive function could read freed memory at \code{\verb~|-O default~} and higher. It read a value from a cell, gave it to its self call, and used it after the call. The callee replaced the value in the cell. The result could be wrong without a message.}
 
 \p{\strong{Cause.} \code{\verb~|reussir-trmc-recursion-analysis~} moved the release of the value before the self call. See [prob-QEY2](prob-QEY2).}
 

@@ -9,7 +9,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{\pr{1244}, a draft, corrects [prob-QEY2](prob-QEY2). The decision is [dec-N1HR](dec-N1HR) and the changelog entry is [log-EIAN](log-EIAN).}
+\p{\pr{1244}, merged on 2026-12-26 before its CI was complete, corrects [prob-QEY2](prob-QEY2). The decision is [dec-N1HR](dec-N1HR) and the changelog entry is [log-EIAN](log-EIAN).}
 
 \p{\strong{Borrow specialization.} The missing rule in \code{\verb~|reussir-borrow-specialization~} has no effect on a compiled program. The pass runs before \code{\verb~|reussir.cell.get~} becomes a load. A test on MLIR shows the defect.}
 

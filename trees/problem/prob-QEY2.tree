@@ -5,13 +5,14 @@
 \contributor{schrodingerzy}
 \tag{compiler}
 \tag{ownership}
-\meta{status}{open}
+\meta{status}{closed}
+\meta{completed}{2026-12-26}
 \meta{created}{2026-12-23}
 \import{base-macros}
 
-\p{\strong{Status:} open. \pr{1244}, a draft, corrects this. See [log-EIAN](log-EIAN) and [dec-N1HR](dec-N1HR).}
+\p{\strong{Status:} closed by \pr{1244}; changelog entry [log-EIAN](log-EIAN), decision [dec-N1HR](dec-N1HR).}
 
-\p{On the main branch at \code{\verb~|66a81a93~}, this program reads freed memory at \code{\verb~|-O default~} and \code{\verb~|-O aggressive~}. The address sanitizer reports it. The result is correct at \code{\verb~|-O none~} and with \code{\verb~|--disable-borrow-analysis~}.}
+\p{Before the correction, on the main branch at \code{\verb~|66a81a93~}, this program read freed memory at \code{\verb~|-O default~} and \code{\verb~|-O aggressive~}. The address sanitizer reports it. The result is correct at \code{\verb~|-O none~} and with \code{\verb~|--disable-borrow-analysis~}.}
 
 \pre{\verb~|
 import core::intrinsic::cell;

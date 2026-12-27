@@ -9,7 +9,7 @@
 \meta{created}{2026-12-26}
 \import{base-macros}
 
-\p{\strong{Status:} accepted. The implementation is \pr{1244}, a draft.}
+\p{\strong{Status:} accepted. Implemented by \pr{1244}.}
 
 \p{\strong{Context.} Three parts of the compiler had different rules for the storage that can change. \code{\verb~|EquivalenceAnalysis~} related two reads of a cell when it found no write between them (\pr{1240}, [log-69FN](log-69FN)). \code{\verb~|reussir-trmc-recursion-analysis~} had its own rule for one of its two checks and no rule for the other. \code{\verb~|reussir-borrow-specialization~} had no rule. The missing rules caused [prob-QEY2](prob-QEY2).}
 
