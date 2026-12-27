@@ -9,7 +9,7 @@
 \meta{created}{2026-12-26}
 \import{base-macros}
 
-\p{\strong{Status:} open. No change is written.}
+\p{\strong{Status:} open. \pr{1249}, a draft, corrects this.}
 
 \p{The job \code{\verb~|build-macos~} is a required check. In the last 60 runs of its workflow, from 2026-12-20 to 2026-12-26, 39 attempts ran and 23 did not start. GitHub stops such an attempt after some minutes with \strong{The job was not acquired by Runner of type hosted even after multiple attempts}. The check then fails, and no test ran.}
 
@@ -30,4 +30,6 @@
 \li{Its other part compiles for macOS on Linux. Its test examines the structure of the files, but does not run them. The test suite of Reussir runs the programs that it compiles.}
 }
 
-\p{\strong{A possible correction.} A workflow can start the job again when it has this message. iDroid has such a workflow, \code{\verb~|mac-retry.yml~}, for the same problem.}
+\p{\strong{The correction.} The workflow \code{\verb~|runner-retry.yml~} runs when a workflow with a macOS job fails. It starts the job again when the job has no steps and has this message. It uses only the current commit, because the runs of one branch share a concurrency group. The limit is 5 attempts. A job that ran and failed does not start again.}
+
+\p{A run that the token of a workflow starts again also starts the \code{\verb~|workflow_run~} event at its end. The runs of the workflow \code{\verb~|mac-retry.yml~} in iDroid show this. Thus a timer is not necessary.}

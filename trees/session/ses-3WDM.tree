@@ -17,4 +17,6 @@
 
 \p{\pr{1248}, a draft, corrects [prob-V2R8](prob-V2R8). The changelog entry is [log-VV1J](log-VV1J). The bundle gets only the defines of the allocators, because \code{\verb~|stacker~} compiles a C file on Windows and \code{\verb~|cl.exe~} rejects a \code{\verb~|-Wno-...~} option.}
 
+\p{\pr{1249}, a draft, corrects [prob-G1BW](prob-G1BW). A workflow starts the macOS job again when GitHub gave no runner. The script gave the correct result for real failed runs. The trigger operates only after the merge.}
+
 \p{\strong{Open.} [prob-RGWW](prob-RGWW): mimalloc does not get its define with an MSVC compiler.}
