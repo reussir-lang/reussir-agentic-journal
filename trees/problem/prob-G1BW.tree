@@ -13,7 +13,7 @@
 
 \p{The job \code{\verb~|build-macos~} is a required check. In the last 60 runs of its workflow, from 2026-12-20 to 2026-12-26, 39 attempts ran and 23 did not start. GitHub stops such an attempt after some minutes with \strong{The job was not acquired by Runner of type hosted even after multiple attempts}. The check then fails, and no test ran.}
 
-\p{\strong{iDroid is not a replacement.} \link{https://github.com/tiann/iDroid} runs the user space of macOS 27 on an ARM64 Linux kernel, without emulation. These facts are from its documentation and source on 2026-12-26. Nothing was run.}
+\p{\strong{iDroid is not a replacement.} [iDroid](https://github.com/tiann/iDroid) runs the user space of macOS 27 on an ARM64 Linux kernel, without emulation. These facts are from its documentation and source on 2026-12-26. Nothing was run.}
 
 \ul{
 \li{The license of macOS 27, section 2J, does not permit the use of macOS on a computer that is not from Apple.}
