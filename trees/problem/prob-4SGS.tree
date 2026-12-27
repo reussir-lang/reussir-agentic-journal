@@ -1,0 +1,20 @@
+\title{The ASan tests use old FFI bitcode after a rebuild of the runtime}
+\taxon{Problem}
+\date{2026-12-27}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{testing}
+\tag{ffi}
+\meta{status}{open}
+\meta{created}{2026-12-27}
+\import{base-macros}
+
+\p{\strong{Status:} open. It occurs only in a build tree that is used again. The CI builds from an empty tree.}
+
+\p{\strong{Failure.} After a rebuild of the sanitized runtime, \code{\verb~|sanitizer/bigint-ffi-std-asan.rr~} and \code{\verb~|sanitizer/text-search-asan.rr~} do not link. The linker does not find functions of \code{\verb~|reussir_rt~}, for example \code{\verb~|reussir_rt::print::write_stdout~}. The object file refers to the crate hash of the old runtime.}
+
+\p{\strong{Cause.} The key of the FFI cache contains the path of each library directory, but not its contents. For the usual runtime, \code{\verb~|lit.cfg.py~} uses a path that contains a digest of the library (\pr{967}). The substitution \code{\verb~|%polyffi_asan_libdirs~} uses the plain path.}
+
+\p{\strong{Evidence.} The two tests failed with the cache of a previous build. They passed with an empty cache and the same compiler.}
+
+\p{\strong{Possible fix.} Use \code{\verb~|_content_addressed_deps~} for the directories in \code{\verb~|%polyffi_asan_libdirs~} also.}

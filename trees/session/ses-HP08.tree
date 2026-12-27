@@ -1,0 +1,22 @@
+\title{Align the lexer and the parser with the language rules}
+\taxon{Session}
+\date{2026-12-27}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{language}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{\pr{1250}, a draft, changes the lexer and the parser. The changelog entry is [log-R8ID](log-R8ID).}
+
+\p{\strong{Source text.} \code{\verb~|SourceCache~} removes the byte order mark and the CR of each CRLF when it gets the contents of a file, as rustc does. Thus, all spans, string literals and foreign blocks refer to the same text. The language server does the same.}
+
+\p{\strong{Checks in the parser.} The parser now rejects the wrong attributes and the wrong \code{\verb~|pub~} for all items. The elaborator had these checks for some items only, so they are removed there.}
+
+\p{\strong{Names that the compiler makes.} Names such as \code{\verb~|__repl_expr_0~} were safe only because a user name could not start with \code{\verb~|_~}. The REPL names now contain a \code{\verb~|.~}, for example \code{\verb~|repl.expr_0~}. A new internal name that shares a scope with user names must contain a character that an identifier cannot contain.}
+
+\p{\strong{Tests} on x86-64: the lit suite, the C++ unit tests, and the crate tests of the syntax, the compiler, the language server, the REPL and the JIT pass. The check used 865 source files of the repository and the benchmark suite, and 518 of them compile. The old and the new compiler give the same MIR or the same messages, except for two test files that this change edits or adds. A copy of each file with a byte order mark and CRLF gives the same syntax tree. 107578 changed inputs caused no crash of the parser.}
+
+\p{\strong{Open.} [prob-4SGS](prob-4SGS): the ASan tests use old FFI bitcode after a rebuild of the runtime.}
