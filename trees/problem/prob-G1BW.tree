@@ -18,8 +18,16 @@
 \ul{
 \li{The license of macOS 27, section 2J, does not permit the use of macOS on a computer that is not from Apple.}
 \li{Its support for macOS is experimental. Its own CI starts iOS on an ARM64 Linux runner, but not macOS.}
-\li{The support for the command line tools and Homebrew is in an open pull request, 5164. No issue is about Nix, which supplies the toolchain of the job.}
+\li{The support for the command line tools and Homebrew in its app is in an open pull request, 5164. No issue is about Nix, which supplies the toolchain of the job.}
 \li{It replaces the kernel of Apple with its own. A test that passes there does not show that the program works on a Mac.}
+}
+
+\p{\strong{An action that uses iDroid.} [xcodebuild-linux-action-arm64](https://github.com/owngoal-dev/xcodebuild-linux-action-arm64) starts macOS 27.2.1 without a display on the runner \code{\verb~|ubuntu-24.04-arm~}. Its log shows a preparation of 5 minutes and a system of 22 GB. A Swift program compiles and runs there. Its four test runs passed. Thus the method operates, but these limits stay:}
+
+\ul{
+\li{Section 2.7 of the license of Xcode has the same limit as the license of macOS. It also does not permit a copy of Xcode on a server. The action downloads such a copy from its own releases.}
+\li{The action uses the newest commit of iDroid. It does not compare the Xcode archive with a checksum by default.}
+\li{Its other part compiles for macOS on Linux. Its test examines the structure of the files, but does not run them. The test suite of Reussir runs the programs that it compiles.}
 }
 
 \p{\strong{A possible correction.} A workflow can start the job again when it has this message. iDroid has such a workflow, \code{\verb~|mac-retry.yml~}, for the same problem.}
