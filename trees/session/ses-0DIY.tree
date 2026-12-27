@@ -21,4 +21,4 @@
 
 \p{\strong{Tests} on x86-64: the lit suite, the C++ unit tests, and the crate tests of the syntax, the compiler, the language server, the REPL and the JIT pass. The compiler before \pr{1250} and the new compiler give the same MIR for the source files of the repository and the benchmark suite, except for the names that \pr{1250} changed and the tests that the two changes edit or add.}
 
-\p{\strong{Open.} These tests found two older problems. [prob-O373](prob-O373): the JSON output of the parser stops at a number with a leading zero. [prob-JDD5](prob-JDD5): the order of two errors is not constant.}
+\p{\strong{Older problems.} These tests found two older problems, and the draft \pr{1252} corrects them, [log-S74A](log-S74A). [prob-O373](prob-O373): the JSON output of the parser stops at a number with a leading zero. [prob-JDD5](prob-JDD5): the order of two errors is not constant.}

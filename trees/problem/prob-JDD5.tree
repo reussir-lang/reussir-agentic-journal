@@ -8,10 +8,10 @@
 \meta{created}{2026-12-27}
 \import{base-macros}
 
-\p{\strong{Status:} open. Only the order of the messages changes. The messages and the exit code are the same.}
+\p{\strong{Status:} open. The draft \pr{1252} corrects it. The exit code does not change.}
 
 \p{\strong{Failure.} \code{\verb~|frontend/devarray_instantiation_errors.rr~} gives two errors at the same position. Their order changes with the compiler build and with the path of the source file.}
 
-\p{\strong{Cause.} \code{\verb~|close_records_over_fields~} in \code{\verb~|full/mono.rs~} makes its list of records from a hash set. The order of the set depends on addresses in memory.}
+\p{\strong{Cause.} \code{\verb~|close_records_over_fields~} in \code{\verb~|full/mono.rs~} makes its list of records from a hash set. The order of the set depends on addresses in memory. Two other checks also read this set in its order: the check of \code{\verb~|[field]~} links, and the check for a \code{\verb~|[value]~} record of infinite size. The error of the last check names the first record of the cycle, thus its text also changes.}
 
-\p{\strong{Possible fix.} Sort the list by \code{\verb~|instance_symbol~}, as the pass already does before it finds the FFI bridges.}
+\p{\strong{Correction.} The set of records is an \code{\verb~|IndexSet~}, which keeps the order of discovery. A sort by \code{\verb~|instance_symbol~} corrects only one of the three checks.}

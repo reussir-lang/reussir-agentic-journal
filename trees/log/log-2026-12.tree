@@ -3,6 +3,7 @@
 
 \p{Changelog entries dated December 2026, newest first.}
 
+\transclude{log-S74A}
 \transclude{log-EC2P}
 \transclude{log-R8ID}
 \transclude{log-VV1J}

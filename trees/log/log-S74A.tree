@@ -1,0 +1,17 @@
+\title{The order of errors for record instances is constant, and leading zeros are correct in the JSON output}
+\taxon{Change}
+\date{2026-12-27}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1252}
+\import{base-macros}
+
+\p{\pr{1252}, draft.}
+
+\p{\strong{Fixed.} Errors in the instantiation of generic records have a constant order, which is the order in which the compiler finds the records. Before, the order and some texts changed with the compiler build and the path of the source file, [prob-JDD5](prob-JDD5).}
+
+\p{\strong{Fixed.} \code{\verb~|reussir-syntax~} gives the JSON output for a number with leading zeros, for example \code{\verb~|007~}. Before, it stopped with a panic, [prob-O373](prob-O373).}
