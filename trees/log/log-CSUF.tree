@@ -1,0 +1,17 @@
+\title{\code{\verb~|rene build~} compiles again when \code{\verb~|rrc~} changes}
+\taxon{Change}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{tooling}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1247}
+\import{base-macros}
+
+\p{\pr{1247}, a draft. After a change of \code{\verb~|rrc~}, \code{\verb~|rene build~} kept the products and the dependency archives of the old compiler. See [prob-651X](prob-651X).}
+
+\p{\strong{Changed.} The fingerprint of a product and the record of a dependency contain the path, the size and the modification time of \code{\verb~|rrc~}. All files in a Nix store have the same modification time, thus the path is necessary. A dependency has the new state \code{\verb~|compiler-changed~}.}
+
+\p{\strong{Effect.} The first build with this change compiles each package one time.}

@@ -114,6 +114,7 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-CSUF}
 \transclude{log-OW5B}
 \transclude{log-S2QH}
 \transclude{log-7Z1U}
