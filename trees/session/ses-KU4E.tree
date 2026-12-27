@@ -1,0 +1,16 @@
+\title{A name for a whole nullable}
+\taxon{Session}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{fuzzing}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{\pr{1245}, a draft, corrects [prob-8KPC](prob-8KPC). The changelog entry is [log-4NJ3](log-4NJ3).}
+
+\p{\strong{Tests,} \code{\verb~|fe9e1af4~}: the lit suite, the sanitizer tests, the C++ unit tests and the crate tests pass on x86-64. The assembly of \code{\verb~|core~}, \code{\verb~|std~}, \code{\verb~|regex~} and 31 benchmark programs does not change.}
+
+\p{\strong{Generated programs.} Runs of the program generator on x86-64 on 2026-12-24 kept 37 programs that failed. The main branch at \code{\verb~|e33a33e6~} rejects 36 of them. With the correction, the 36 programs compile and give the expected results in 9 configurations. The last program overflows the stack at \code{\verb~|-O none~} before and after the change.}
