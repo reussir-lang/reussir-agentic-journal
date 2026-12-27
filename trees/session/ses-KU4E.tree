@@ -9,7 +9,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{\pr{1245}, a draft, corrects [prob-8KPC](prob-8KPC). The changelog entry is [log-4NJ3](log-4NJ3).}
+\p{\pr{1245}, merged, corrects [prob-8KPC](prob-8KPC). The changelog entry is [log-4NJ3](log-4NJ3).}
 
 \p{\strong{Tests,} \code{\verb~|fe9e1af4~}: the lit suite, the sanitizer tests, the C++ unit tests and the crate tests pass on x86-64. The assembly of \code{\verb~|core~}, \code{\verb~|std~}, \code{\verb~|regex~} and 31 benchmark programs does not change.}
 
