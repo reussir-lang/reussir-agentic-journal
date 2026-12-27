@@ -1,0 +1,25 @@
+\title{GitHub often gives no runner to the macOS job}
+\taxon{Problem}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{ci}
+\tag{platforms}
+\meta{status}{open}
+\meta{created}{2026-12-26}
+\import{base-macros}
+
+\p{\strong{Status:} open. No change is written.}
+
+\p{The job \code{\verb~|build-macos~} is a required check. In the last 60 runs of its workflow, from 2026-12-20 to 2026-12-26, 39 attempts ran and 23 did not start. GitHub stops such an attempt after some minutes with \strong{The job was not acquired by Runner of type hosted even after multiple attempts}. The check then fails, and no test ran.}
+
+\p{\strong{iDroid is not a replacement.} \link{https://github.com/tiann/iDroid} runs the user space of macOS 27 on an ARM64 Linux kernel, without emulation. These facts are from its documentation and source on 2026-12-26. Nothing was run.}
+
+\ul{
+\li{The license of macOS 27, section 2J, does not permit the use of macOS on a computer that is not from Apple.}
+\li{Its support for macOS is experimental. Its own CI starts iOS on an ARM64 Linux runner, but not macOS.}
+\li{The support for the command line tools and Homebrew is in an open pull request, 5164. No issue is about Nix, which supplies the toolchain of the job.}
+\li{It replaces the kernel of Apple with its own. A test that passes there does not show that the program works on a Mac.}
+}
+
+\p{\strong{A possible correction.} A workflow can start the job again when it has this message. iDroid has such a workflow, \code{\verb~|mac-retry.yml~}, for the same problem.}
