@@ -1,0 +1,51 @@
+\title{Cold functions}
+\taxon{Design}
+\date{2026-12-27}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{design}
+\tag{language}
+\tag{codegen}
+\meta{status}{in progress}
+\meta{created}{2026-12-27}
+\import{base-macros}
+
+\p{\pr{1253}, draft. \code{\verb~|#[cold]~} on a function tells the compiler that calls of the function are rare. The function gets two properties in LLVM: the attribute \code{\verb~|cold~} and the calling convention \code{\verb~|preserve_most~}.}
+
+\subtree[design-X0SA-convention]{
+\title{The calling convention}
+
+\p{With \code{\verb~|preserve_most~}, the arguments and the result are in the same registers as in C. The callee saves almost all general registers. A caller can thus keep its values in registers across a call that is rare, and the cost of the saves is in the cold function.}
+
+\p{In LLVM, a call with a different convention than its callee has undefined behavior, and the verifier does not find it. Thus the convention comes only from the attribute. It does not change with the optimization level, the package or the codegen unit. The HIR, the MIR and the package interface keep the attribute, also on a prototype.}
+
+\p{C code cannot call the function directly, and must use a trampoline. The export trampoline has the C convention and calls the function with \code{\verb~|preserve_most~}. The wrapper of an \code{\verb~|#[ffi(import)]~} function is a Reussir function, so it can be cold. The Rust function behind it has the C convention.}
+}
+
+\subtree[design-X0SA-lowering]{
+\title{The two marks in MLIR}
+
+\p{Codegen puts \code{\verb~|llvm.cold~} and \code{\verb~|llvm.CConv~} on the \code{\verb~|func.func~}, for a definition and for a declaration. The calls have no mark.}
+
+\p{FuncToLLVM moves \code{\verb~|llvm.cold~} to the \code{\verb~|llvm.func~}. It drops \code{\verb~|llvm.CConv~} and gives the C convention to each function and each call. \code{\verb~|reussir-convert-to-llvm~} reads the marks before the conversion. After it, the pass sets the convention on the functions and on their direct calls. Many passes make calls, for example the trampolines, the borrowing copies and the helpers of tail recursion through a constructor. One step at the end is correct for all of them.}
+
+\p{A pipeline with the upstream \code{\verb~|convert-to-llvm~} gives the C convention to the function and to its calls. This is also correct, if all modules use that pipeline.}
+}
+
+\subtree[design-X0SA-inliners]{
+\title{Inliners}
+
+\p{The default MLIR inliner does not inline a cold callee, because the body would make the hot function larger before the passes for reference counts. LLVM has its own limit for cold callees and can still inline a small one. \code{\verb~|#[inline(substitution)]~} replaces the call before all passes, so \code{\verb~|#[cold]~} has no effect on such a call.}
+}
+
+\subtree[design-X0SA-tpde]{
+\title{TPDE}
+
+\p{TPDE has only the C convention. It rejects a call with \code{\verb~|preserve_most~}. It compiles a definition as a C function and gives no error, so a caller from LLVM would lose its registers. The JIT looks at the functions of a module, and gives the module to LLVM if one of them has a different convention. LLVM compiles it without the optimization passes.}
+}
+
+\subtree[design-X0SA-errors]{
+\title{Incorrect use}
+
+\p{These are errors: an argument, a second \code{\verb~|#[cold]~}, a function without a body, and an item that is not a function. A function without a body can be code from a different compiler, which has the C convention. On a kernel, the attribute has no effect, because a kernel has no LLVM function.}
+}

@@ -10,6 +10,7 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-4MPV}
 \transclude{log-S74A}
 \transclude{log-EC2P}
 \transclude{log-R8ID}
