@@ -1,0 +1,24 @@
+\title{Align type arguments and extents with the language rules}
+\taxon{Session}
+\date{2026-12-27}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{language}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{\pr{1251}, draft, continues [ses-HP08](ses-HP08). The changelog entry is [log-EC2P](log-EC2P).}
+
+\p{\strong{One parser function for type arguments.} Types, expressions with patterns, and trampolines each had their own loop, and each loop had different rules. They now use \code{\verb~|type_arg_list~}. The surface tree has a new kind of type, \code{\verb~|TypeInfer~}, for \code{\verb~|_~}.}
+
+\p{\strong{Declarations.} \code{\verb~|eval_decl_type~} finds each \code{\verb~|_~} in a type, for a type argument and for an extent, and reports one error for each.}
+
+\p{\strong{Scalable extents.} \code{\verb~|[n]~} was a sequence literal in the extent list. It is now the syntax node \code{\verb~|ScalableExtent~}. An array, a \code{\verb~|Tensor~} or a \code{\verb~|DevArray~} with a scalable extent gets the error that only a vector can have one.}
+
+\p{\strong{Limit.} \code{\verb~|Simd<_>~} is an error, because inference has no variable for the extents of a vector.}
+
+\p{\strong{Tests} on x86-64: the lit suite, the C++ unit tests, and the crate tests of the syntax, the compiler, the language server, the REPL and the JIT pass. The compiler before \pr{1250} and the new compiler give the same MIR for the source files of the repository and the benchmark suite, except for the names that \pr{1250} changed and the tests that the two changes edit or add.}
+
+\p{\strong{Open.} These tests found two older problems. [prob-O373](prob-O373): the JSON output of the parser stops at a number with a leading zero. [prob-JDD5](prob-JDD5): the order of two errors is not constant.}

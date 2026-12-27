@@ -1,0 +1,19 @@
+\title{A type argument can be inferred in each type, and lists can have a last comma}
+\taxon{Change}
+\date{2026-12-27}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1251}
+\import{base-macros}
+
+\p{\pr{1251}, draft.}
+
+\p{\strong{Added.} In a function body, \code{\verb~|_~} can be a type argument in each type, also in a nested type: \code{\verb~|let xs: List<List<_>> = f();~}. The compiler finds the type. \code{\verb~|Tensor<_>~} and \code{\verb~|DevArray<_>~} leave the element type and the shape to the compiler. In a declaration, \code{\verb~|_~} is an error. Before, \code{\verb~|_~} was permitted only as a direct type argument of an expression or a pattern.}
+
+\p{\strong{Added.} Type arguments and extents can have a last comma: \code{\verb~|List<i32,>~}, \code{\verb~|[i32; 4,]~}. A type path can start with the name of a primitive type: \code{\verb~|char::C~} is the type \code{\verb~|C~} in the module \code{\verb~|char~}.}
+
+\p{\strong{New errors.} The type arguments of a trampoline cannot be empty: \code{\verb~|f<>~}. A scalable extent must contain one expression, thus \code{\verb~|[u8; []]~} and \code{\verb~|[u8; [4, 4]]~} are syntax errors in each type. Before, the compiler found this only in \code{\verb~|Simd~}.}

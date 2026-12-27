@@ -1,0 +1,18 @@
+\title{The JSON output of the parser stops at a number with a leading zero}
+\taxon{Problem}
+\date{2026-12-27}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{language}
+\meta{status}{open}
+\meta{created}{2026-12-27}
+\import{base-macros}
+
+\p{\strong{Status:} open. Only the tool \code{\verb~|reussir-syntax~} is affected. \code{\verb~|rrc~} compiles the same file correctly.}
+
+\p{\strong{Failure.} \code{\verb~|reussir-syntax~} stops with a panic for \code{\verb~|fn f() -> i64 { 007 }~}. The literals \code{\verb~|00~} and \code{\verb~|007.5~} have the same effect.}
+
+\p{\strong{Cause.} \code{\verb~|ast.rs~} puts the digits of a literal into a JSON number with \code{\verb~|Number::from_string_unchecked~}. A JSON number cannot have a leading zero. Thus \code{\verb~|serde_json~} rejects the value when a \code{\verb~|json!~} macro converts it.}
+
+\p{\strong{Possible fix.} Remove the leading zeros in \code{\verb~|int_value~} and for a floating-point literal.}

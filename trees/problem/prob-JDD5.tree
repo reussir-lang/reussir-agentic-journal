@@ -1,0 +1,17 @@
+\title{The order of errors for the members of generic records is not constant}
+\taxon{Problem}
+\date{2026-12-27}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-27}
+\import{base-macros}
+
+\p{\strong{Status:} open. Only the order of the messages changes. The messages and the exit code are the same.}
+
+\p{\strong{Failure.} \code{\verb~|frontend/devarray_instantiation_errors.rr~} gives two errors at the same position. Their order changes with the compiler build and with the path of the source file.}
+
+\p{\strong{Cause.} \code{\verb~|close_records_over_fields~} in \code{\verb~|full/mono.rs~} makes its list of records from a hash set. The order of the set depends on addresses in memory.}
+
+\p{\strong{Possible fix.} Sort the list by \code{\verb~|instance_symbol~}, as the pass already does before it finds the FFI bridges.}
