@@ -8,7 +8,7 @@
 \meta{created}{2026-12-23}
 \import{base-macros}
 
-\p{\strong{Status:} open.}
+\p{\strong{Status:} open. \pr{1245}, a draft, corrects this. See [log-4NJ3](log-4NJ3).}
 
 \p{On the main branch at \code{\verb~|66a81a93~}, the type checker accepts this program, but the MLIR verifier rejects its code at each optimization level.}
 

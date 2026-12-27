@@ -1,0 +1,17 @@
+\title{A name for a whole \code{\verb~|Nullable~} value compiles next to a \code{\verb~|NonNull~} or \code{\verb~|Null~} arm}
+\taxon{Change}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1245}
+\import{base-macros}
+
+\p{\pr{1245}, a draft. The compiler stopped with an MLIR verifier error for \code{\verb~|match n { Nullable::Null => d, x => x }~}. The name \code{\verb~|x~} got the payload and not the nullable. See [prob-8KPC](prob-8KPC).}
+
+\p{\strong{Changed.} \code{\verb~|nullable_switch~} keeps the nullable next to its payload. The two have the same path in the decision tree, and the type of the name tells which of them it is. A payload is never a \code{\verb~|Nullable~}. The text of HIR and MIR does not change.}
+
+\p{\strong{Alternative.} A path of its own for the payload, as for the field of a variant, needs no type. It changes the text of each \code{\verb~|NonNull~} binding in the package interfaces.}
