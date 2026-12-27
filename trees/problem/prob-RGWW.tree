@@ -1,0 +1,18 @@
+\title{With an MSVC compiler, mimalloc does not get \code{\verb~|MI_MAX_ALIGN_SIZE~}}
+\taxon{Problem}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler-runtime}
+\tag{platforms}
+\meta{status}{open}
+\meta{created}{2026-12-26}
+\import{base-macros}
+
+\p{\strong{Status:} open. The cause comes from the source. No block size was measured on Windows.}
+
+\p{\code{\verb~|.cargo/config.toml~} sets \code{\verb~|-DMI_MAX_ALIGN_SIZE=8~} in \code{\verb~|CFLAGS~}. With \code{\verb~|cl.exe~} or \code{\verb~|clang-cl~}, the build script of \code{\verb~|libmimalloc-sys~} 0.1.44 compiles mimalloc as C++. The \code{\verb~|cc~} crate then reads \code{\verb~|CXXFLAGS~}, which does not have the define. Thus mimalloc has 16-byte size classes. The workspace and the runtime that \code{\verb~|rene~} builds have the same problem.}
+
+\p{\strong{Effect.} A block of 24 bytes uses 32 bytes. \code{\verb~|AllocatorBinModel.h~} assumes 24 bytes. The alignment stays correct, because mimalloc then guarantees more than the runtime assumes.}
+
+\p{\strong{A possible correction.} Add the define to \code{\verb~|CXXFLAGS~} also. For a build on Windows, \code{\verb~|cmake/FindLLVM.cmake~} sets \code{\verb~|CXXFLAGS_x86_64_pc_windows_msvc~}, which replaces \code{\verb~|CXXFLAGS~}. It needs the define too.}

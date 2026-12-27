@@ -1,0 +1,19 @@
+\title{The runtime that \code{\verb~|rene~} builds has 8-byte size classes}
+\taxon{Change}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{tooling}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1248}
+\import{base-macros}
+
+\p{\pr{1248}, a draft. The runtime that \code{\verb~|rene~} builds used 32 bytes for a request of 24 bytes, and 48 bytes for 40 bytes. It now uses 24 and 40 bytes, as in the workspace. See [prob-V2R8](prob-V2R8).}
+
+\p{\strong{Changed.} The runtime bundle contains the defines that the workspace sets for mimalloc and snmalloc. It does not contain the options for the compiler cache of the workspace.}
+
+\p{\strong{Effect.} \code{\verb~|rene~} builds a new runtime one time. A list of 20 million nodes of 24 bytes uses 462 MiB and not 616 MiB on x86-64.}
+
+\p{\strong{Limit.} With a compiler of the MSVC family, mimalloc does not get the define. See [prob-RGWW](prob-RGWW).}
