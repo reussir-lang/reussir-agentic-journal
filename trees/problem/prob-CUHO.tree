@@ -1,0 +1,25 @@
+\title{The compiler ignores an unknown attribute without a message}
+\taxon{Problem}
+\date{2026-12-27}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{language}
+\meta{status}{open}
+\meta{created}{2026-12-27}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{\strong{Failure.} The compiler accepts these two items and gives no message:}
+
+\pre{\verb~|
+#[inlin] fn f() { }
+#[inline] struct Point { x: i32 }
+~}
+
+\p{A spelling error in \code{\verb~|#[inline]~} or \code{\verb~|#[cold]~} thus removes the effect, and the source does not show it.}
+
+\p{\strong{Cause.} The scan in \code{\verb~|semi/ctxt.rs~} looks for each attribute by its name. No step compares the names on an item with the list of known attributes. Some attributes have their own check for the kind of item: \code{\verb~|kernel~}, \code{\verb~|placement~}, \code{\verb~|launch~}, \code{\verb~|transform_anchor~}, \code{\verb~|ffi~}, \code{\verb~|sealed~}, and \code{\verb~|cold~} with \pr{1253}. \code{\verb~|inline~} has none.}
+
+\p{\strong{Possible correction.} One table gives the permitted kinds of item for each attribute. One step reads it for each item, and it replaces the separate checks for the kind of item.}

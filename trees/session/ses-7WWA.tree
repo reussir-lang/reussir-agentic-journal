@@ -18,3 +18,9 @@
 \p{\strong{The import wrapper.} The lowering of an import trampoline replaces the \code{\verb~|func.func~} with a new \code{\verb~|llvm.func~}. It must copy the two marks. Without them, a caller in a different package and the wrapper would have different conventions.}
 
 \p{\strong{TPDE.} Its source has the C and \code{\verb~|fastcc~} conventions only, and it does not look at the convention of a definition. The JIT gives such a module to LLVM.}
+
+\p{\strong{Tests} on x86-64: a cold function in one package, called from a different one, gives correct results at \code{\verb~|-O none~} and \code{\verb~|-O aggressive~}, also as an FFI import. For 235 of 237 frontend tests without the attribute, the LLVM IR is equal to the IR of the compiler before \pr{1250}. The other two contain a serialized kernel, and its bytes change in each run of the two compilers.}
+
+\p{\strong{Measurement.} The slow path of one loop is in a different package, and the loop has nine live values. With the attribute, the caller has 634 bytes and not 799, and no stack access around the call. The table with the times is in \pr{1253}.}
+
+\p{\strong{Open.} The compiler ignores an unknown attribute, [prob-CUHO](prob-CUHO).}
