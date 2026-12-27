@@ -10,7 +10,7 @@
 \meta{pr}{1250}
 \import{base-macros}
 
-\p{\pr{1250}, a draft. The parser accepted text that the language does not permit, and it rejected some permitted programs.}
+\p{\pr{1250}, merged. The parser accepted text that the language does not permit, and it rejected some permitted programs.}
 
 \p{\strong{Added.} A name can start with \code{\verb~|_~} if a different character follows it: \code{\verb~|_x~}, \code{\verb~|__~}, \code{\verb~|_1~}. A source file can start with a byte order mark and can have CRLF line endings. These characters are not part of the source text. A generic bound can have type arguments in the syntax, but the compiler does not support them yet.}
 
@@ -22,5 +22,7 @@
   \li{Attributes on an item that is not a function, a record or a trait, and \code{\verb~|pub~} on an \code{\verb~|import~} or an \code{\verb~|impl~}.}
   \li{Attribute arguments without commas between them.}
   \li{A record, a trait or a generic parameter with the name of a primitive type, or with the name \code{\verb~|fp8~}.}
-  \li{A parameter of an \code{\verb~|#[ffi(import)]~} function with a name that starts with \code{\verb~|__reussir_~}.}
+  \li{A name that starts with \code{\verb~|__~} and an ASCII uppercase letter, for example \code{\verb~|__Args~}. These names are reserved for the compiler.}
 }
+
+\p{\strong{Changed.} The private symbols of the compiler contain a \code{\verb~|.~}, for example \code{\verb~|reussir.ord_cmp.i64~}. Thus, an exported C name cannot be equal to one of them. The textual MIR quotes such a symbol.}

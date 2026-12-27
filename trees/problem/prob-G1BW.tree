@@ -5,11 +5,12 @@
 \contributor{schrodingerzy}
 \tag{ci}
 \tag{platforms}
-\meta{status}{open}
+\meta{status}{closed}
+\meta{completed}{2026-12-27}
 \meta{created}{2026-12-26}
 \import{base-macros}
 
-\p{\strong{Status:} open. \pr{1249}, a draft, corrects this.}
+\p{\strong{Status:} closed by \pr{1249}.}
 
 \p{The job \code{\verb~|build-macos~} is a required check. In the last 60 runs of its workflow, from 2026-12-20 to 2026-12-26, 39 attempts ran and 23 did not start. GitHub stops such an attempt after some minutes with \strong{The job was not acquired by Runner of type hosted even after multiple attempts}. The check then fails, and no test ran.}
 

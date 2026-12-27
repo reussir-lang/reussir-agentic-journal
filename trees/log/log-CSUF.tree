@@ -10,7 +10,7 @@
 \meta{pr}{1247}
 \import{base-macros}
 
-\p{\pr{1247}, a draft. After a change of \code{\verb~|rrc~}, \code{\verb~|rene build~} kept the products and the dependency archives of the old compiler. See [prob-651X](prob-651X).}
+\p{\pr{1247}, merged. After a change of \code{\verb~|rrc~}, \code{\verb~|rene build~} kept the products and the dependency archives of the old compiler. See [prob-651X](prob-651X).}
 
 \p{\strong{Changed.} The fingerprint of a product and the record of a dependency contain the path, the size and the modification time of \code{\verb~|rrc~}. All files in a Nix store have the same modification time, thus the path is necessary. A dependency has the new state \code{\verb~|compiler-changed~}.}
 

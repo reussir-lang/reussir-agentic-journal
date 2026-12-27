@@ -5,11 +5,12 @@
 \contributor{schrodingerzy}
 \tag{rene}
 \tag{build}
-\meta{status}{open}
+\meta{status}{closed}
+\meta{completed}{2026-12-27}
 \meta{created}{2026-11-26}
 \import{base-macros}
 
-\p{\strong{Status:} open. \pr{1247}, a draft, corrects this. See [log-CSUF](log-CSUF).}
+\p{\strong{Status:} closed by \pr{1247}. See [log-CSUF](log-CSUF).}
 
 \p{The product fingerprint (\code{\verb~|compile::fingerprint~} in \code{\verb~|crates/rene~}) has no identity of the \code{\verb~|rrc~} that made the product. After \code{\verb~|rrc~} is built again with a change in code generation, rene finds the old products current and does not compile them again.}
 

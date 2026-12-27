@@ -11,12 +11,12 @@
 
 \p{\pr{1246}, merged, contains the corrections from the review of \pr{1241}. \code{\verb~|Lowerer::is_local~} is now true for the AOT policy only, thus a JIT definition is always public in MLIR. The output of \code{\verb~|rrc~} does not change. The REPL already made its functions public.}
 
-\p{\pr{1247}, a draft, corrects [prob-651X](prob-651X). The changelog entry is [log-CSUF](log-CSUF). \code{\verb~|rene~} starts \code{\verb~|rrc~} as a different program, so the identity is that of \code{\verb~|rrc~} and not that of \code{\verb~|rene~}.}
+\p{\pr{1247}, merged, corrects [prob-651X](prob-651X). The changelog entry is [log-CSUF](log-CSUF). \code{\verb~|rene~} starts \code{\verb~|rrc~} as a different program, so the identity is that of \code{\verb~|rrc~} and not that of \code{\verb~|rene~}.}
 
 \p{\strong{Tests} on x86-64: the lit suite passes for the two changes. The sanitizer tests, the C++ unit tests, and the crate tests of the compiler, the REPL and the JIT pass for \pr{1246}. The crate tests of \code{\verb~|rene~} pass for \pr{1247}. With two compilers, the old \code{\verb~|rene~} keeps the products and the new one compiles them again one time.}
 
-\p{\pr{1248}, a draft, corrects [prob-V2R8](prob-V2R8). The changelog entry is [log-VV1J](log-VV1J). The bundle gets only the defines of the allocators, because \code{\verb~|stacker~} compiles a C file on Windows and \code{\verb~|cl.exe~} rejects a \code{\verb~|-Wno-...~} option.}
+\p{\pr{1248}, merged, corrects [prob-V2R8](prob-V2R8). The changelog entry is [log-VV1J](log-VV1J). The bundle gets only the defines of the allocators, because \code{\verb~|stacker~} compiles a C file on Windows and \code{\verb~|cl.exe~} rejects a \code{\verb~|-Wno-...~} option.}
 
-\p{\pr{1249}, a draft, corrects [prob-G1BW](prob-G1BW). A workflow starts the macOS job again when GitHub gave no runner. The script gave the correct result for real failed runs. The trigger operates only after the merge.}
+\p{\pr{1249}, merged, corrects [prob-G1BW](prob-G1BW). A workflow starts the macOS job again when GitHub gave no runner. The script gave the correct result for real failed runs. The trigger operates only after the merge.}
 
 \p{\strong{Open.} [prob-RGWW](prob-RGWW): mimalloc does not get its define with an MSVC compiler.}
