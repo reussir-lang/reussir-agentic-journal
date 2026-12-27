@@ -1,0 +1,28 @@
+\title{A value from a cell is never assumed to stay the same}
+\taxon{Decision}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{ownership}
+\meta{status}{accepted}
+\meta{created}{2026-12-26}
+\import{base-macros}
+
+\p{\strong{Status:} accepted. The implementation is \pr{1244}, a draft.}
+
+\p{\strong{Context.} Three parts of the compiler had different rules for the storage that can change. \code{\verb~|EquivalenceAnalysis~} related two reads of a cell when it found no write between them (\pr{1240}, [log-69FN](log-69FN)). \code{\verb~|reussir-trmc-recursion-analysis~} had its own rule for one of its two checks and no rule for the other. \code{\verb~|reussir-borrow-specialization~} had no rule. The missing rules caused [prob-QEY2](prob-QEY2).}
+
+\p{\strong{Decision.} The compiler assumes nothing about a value that it reads from a cell or from a regional field. Two reads are never the same value, and the owner of the cell does not keep the value alive. One pair of functions decides which storage is immutable: \code{\verb~|isImmutableRecordStorage~} and \code{\verb~|getImmutableStorageBox~}. A new pass that needs this knowledge uses these functions.}
+
+\p{The storage in a box is immutable, except in the box of a cell or of an array. A by-value record in memory is immutable too.}
+
+\p{\strong{Alternatives.}}
+\ul{
+\li{Add the missing check to \code{\verb~|isPinned~} only. This is the smallest patch, but the different rules stay.}
+\li{Search for writes between two reads in each pass. A pass must then know the effects of each operation and of each callee.}
+}
+
+\p{\strong{Consequences.} Two reads of one cell in sequence do not share their loads and their changes of the reference count. A self call that borrows a value from a cell stays a call when the function releases that value after it. Such a function uses stack space for each round.}
+
+\p{\strong{Not included.} \code{\verb~|reussir-invariant-group-analysis~} has a third implementation of the rule. It treats cells correctly. Its rule for the payload of an enum is stricter, thus a change there also changes the metadata for LLVM.}

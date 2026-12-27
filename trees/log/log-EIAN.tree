@@ -1,0 +1,19 @@
+\title{A self call keeps a value from a cell alive}
+\taxon{Change}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler-runtime}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1244}
+\import{base-macros}
+
+\p{\pr{1244}, a draft. A recursive function could read freed memory at \code{\verb~|-O default~} and higher. It read a value from a cell, gave it to its self call, and used it after the call. The callee replaced the value in the cell. The result could be wrong without a message.}
+
+\p{\strong{Cause.} \code{\verb~|reussir-trmc-recursion-analysis~} moved the release of the value before the self call. See [prob-QEY2](prob-QEY2).}
+
+\p{\strong{Rule.} The compiler never assumes that a cell or a regional field keeps its value. See [dec-N1HR](dec-N1HR). This replaces the search for writes of \pr{1240}, [log-69FN](log-69FN).}
+
+\p{\strong{Generated code.} Such a self call is no longer a loop, thus a deep recursion of this form needs more stack. Two reads of one cell in sequence now load the value two times.}

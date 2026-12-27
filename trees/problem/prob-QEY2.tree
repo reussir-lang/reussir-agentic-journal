@@ -9,7 +9,7 @@
 \meta{created}{2026-12-23}
 \import{base-macros}
 
-\p{\strong{Status:} open.}
+\p{\strong{Status:} open. \pr{1244}, a draft, corrects this. See [log-EIAN](log-EIAN) and [dec-N1HR](dec-N1HR).}
 
 \p{On the main branch at \code{\verb~|66a81a93~}, this program reads freed memory at \code{\verb~|-O default~} and \code{\verb~|-O aggressive~}. The address sanitizer reports it. The result is correct at \code{\verb~|-O none~} and with \code{\verb~|--disable-borrow-analysis~}.}
 
