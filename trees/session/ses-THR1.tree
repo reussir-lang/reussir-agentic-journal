@@ -1,0 +1,20 @@
+\title{One rule for the storage that can change}
+\taxon{Session}
+\date{2026-12-26}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{ownership}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{\pr{1244}, a draft, corrects [prob-QEY2](prob-QEY2). The decision is [dec-N1HR](dec-N1HR) and the changelog entry is [log-EIAN](log-EIAN).}
+
+\p{\strong{Borrow specialization.} The missing rule in \code{\verb~|reussir-borrow-specialization~} has no effect on a compiled program. The pass runs before \code{\verb~|reussir.cell.get~} becomes a load. A test on MLIR shows the defect.}
+
+\p{\strong{Tests,} \code{\verb~|7dfb3aad~}: the lit suite, the sanitizer run of the cell tests and the C++ unit tests pass on x86-64. 1024 generated functions with cells give the expected values. The crate tests did not run locally.}
+
+\p{\strong{Generated code.} The assembly of \code{\verb~|core~}, \code{\verb~|std~}, \code{\verb~|regex~} and 31 benchmark programs does not change. Two reads of one cell in sequence change from 45 to 57 instructions at \code{\verb~|-O default~}, and to 63 at \code{\verb~|-O aggressive~}.}
+
+\p{\strong{Stack.} With a stack of 8 MiB, a function that had the defect completes 100000 rounds and overflows at 200000.}
