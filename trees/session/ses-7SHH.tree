@@ -17,7 +17,7 @@
 
 \p{\strong{A rejected import can cause more errors.} An early form of \pr{1261} used an import with the name \code{\verb~|core~} or \code{\verb~|root~} to resolve the other imports, before the check rejected it. The imports of the file then named nothing. These names now always refer to their modules at the start of a path.}
 
-\p{\strong{Tests,} \code{\verb~|4621d99a~}, the top of the two chains:}
+\p{\strong{Tests,} \code{\verb~|b948360c~}, the top of the two chains:}
 
 \ul{
   \li{x86-64 with OpenXLA: the lit suite passes (1135 pass, 11 unsupported). The 122 C++ tests and the 958 crate tests pass.}
