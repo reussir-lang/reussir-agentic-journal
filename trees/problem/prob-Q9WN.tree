@@ -1,0 +1,22 @@
+\title{\code{\verb~|reussir-syntax~} stops at a variable with the name \code{\verb~|let~}}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{tooling}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. Only the tool \code{\verb~|reussir-syntax~} has this defect. \code{\verb~|rrc~} reads the name correctly after \pr{1219}.}
+
+\p{\strong{Example.} The tool stops with a panic for this program:}
+
+\pre{\verb~|
+fn f() -> i64 { let let: i64 = 4; 1 }
+~}
+
+\p{\strong{Cause.} In \code{\verb~|crates/reussir-syntax/src/ast.rs~}, \code{\verb~|let_name~} ignores each token \code{\verb~|let~} and looks for the first name after it. The name of this variable is also a token \code{\verb~|let~}, so the function finds no name. \pr{1219} corrected the equivalent function in \code{\verb~|surface.rs~} ([log-XEAB](log-XEAB)).}
+
+\p{\strong{Correction.} Only the first token \code{\verb~|let~} introduces the name.}

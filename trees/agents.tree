@@ -12,6 +12,7 @@
 \transclude{claude-fable-5}
 \transclude{claude-opus-5}
 \transclude{claude-opus-5-5}
+\transclude{claude-opus-5-6}
 \transclude{claude-opus-4-8}
 \transclude{claude}
 \transclude{codex}

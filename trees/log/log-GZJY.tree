@@ -1,0 +1,15 @@
+\title{The error for a \code{\verb~|let~} pattern names the part that selects}
+\taxon{Change}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1257}
+\import{base-macros}
+
+\p{\pr{1257}.}
+
+\p{\strong{Changed.} For a \code{\verb~|let~} pattern that can fail, the error names the first variant or literal that does not agree with each value, and tells the user to use \code{\verb~|match~}. For \code{\verb~|let (Color::Red, n) = v~}, the message is: a \code{\verb~|let~} pattern must agree with each value, but \code{\verb~|Color::Red~} does not; use \code{\verb~|match~} to select a value. The decision is [dec-OZYJ](dec-OZYJ).}

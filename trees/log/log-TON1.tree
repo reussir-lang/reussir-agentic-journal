@@ -1,0 +1,17 @@
+\title{\code{\verb~|let~} takes the only variant of an enumeration apart}
+\taxon{Change}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1256}
+\import{base-macros}
+
+\p{\pr{1256}.}
+
+\p{\strong{Added.} \code{\verb~|let Length::Measured(count, _) = length~} is valid if \code{\verb~|Length~} has only one variant. The variant can be in a tuple, in a structure, or in another only variant. HIR and MIR have no new form.}
+
+\p{If the code makes a new value of the same size after the \code{\verb~|let~}, it does not reuse the memory of the old value ([prob-Q1W6](prob-Q1W6)). The decision is [dec-OZYJ](dec-OZYJ).}

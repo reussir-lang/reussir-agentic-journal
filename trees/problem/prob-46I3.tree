@@ -1,0 +1,33 @@
+\title{A \code{\verb~|match~} cannot bind a regional part of a regional enumeration}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{regions}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. The main branch at \code{\verb~|f66ed343~} has this defect.}
+
+\p{\strong{Example.} \code{\verb~|rrc~} accepts the program and then stops during the lowering to MLIR:}
+
+\pre{\verb~|
+struct [regional] Leaf { value: i64 }
+enum [regional] Node { Both(Leaf, Leaf) }
+
+regional fn sum(node: [flex] Node) -> i64 {
+    match node { Node::Both(left, right) => left.value + right.value }
+}
+~}
+
+\pre{\verb~|
+error: lowering error: regional record reached codegen with an unrefined flexivity coloring (Some(Regional)); elaboration must resolve it to flex or rigid
+~}
+
+\p{A function with the parameter \code{\verb~|node: Node~} has the same error. A structure \code{\verb~|Node~} with the parts \code{\verb~|left: Leaf, right: Leaf~} compiles, and so does a generic \code{\verb~|Node<T>~} with \code{\verb~|T = Leaf~}.}
+
+\p{\strong{Cause.} A regional part without \code{\verb~|[field]~} is always frozen. The projection of a structure gives such a part the type \code{\verb~|[rigid] Leaf~}. The pattern of a variant keeps the declared type of the part, which is neither \code{\verb~|flex~} nor \code{\verb~|rigid~}.}
+
+\p{\strong{Effect on \code{\verb~|let~}.} After \pr{1256}, \code{\verb~|let Node::Both(left, right) = node~} reports that a tuple cannot store an unfrozen regional value. The correct type of the parts removes this error also.}

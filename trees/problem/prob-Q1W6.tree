@@ -1,0 +1,38 @@
+\title{A \code{\verb~|let~} with the only variant of an enumeration does not reuse the memory of the value}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{performance}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. The results are correct. The cost is one release and one allocation.}
+
+\p{\strong{Example.} \code{\verb~|Node~} has one variant, and \code{\verb~|node~} has no other owner:}
+
+\pre{\verb~|
+enum Node { Both(List, List, i64) }
+
+fn with_let(node: Node) -> Node {
+    let Node::Both(l, r, n) = node;
+    Node::Both(r, l, n + 1)
+}
+
+fn with_match(node: Node) -> Node {
+    match node { Node::Both(l, r, n) => Node::Both(r, l, n + 1) }
+}
+~}
+
+\p{With \code{\verb~|-Oaggressive~}, \code{\verb~|with_match~} writes the new value into the memory of \code{\verb~|node~}. \code{\verb~|with_let~} calls \code{\verb~|__reussir_deallocate~} and then \code{\verb~|__reussir_allocate_small~} for the same 32 bytes. A \code{\verb~|let~} that takes a structure apart reuses the memory.}
+
+\p{\strong{Cause.} \pr{1256} lowers such a \code{\verb~|let~} to a \code{\verb~|match~} that gives the variables as a tuple. The \code{\verb~|match~} consumes \code{\verb~|node~}, and its memory is free at the end of the arm. The new value is made after the \code{\verb~|match~}, where the token of that memory is not available.}
+
+\p{\strong{Possible corrections.}}
+
+\ul{
+\li{A projection in HIR and MIR can go through the only variant of an enumeration, as it goes through a structure. The \code{\verb~|let~} then needs no \code{\verb~|match~} and no tuple. This gives an existing form a new meaning.}
+\li{The remaining statements of the block can go into the arm of the \code{\verb~|match~}. This uses only existing forms, but it changes the nesting of each block that has such a \code{\verb~|let~}.}
+}

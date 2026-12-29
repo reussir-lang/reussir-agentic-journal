@@ -1,0 +1,56 @@
+\title{A floating-point literal is not a pattern}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. The meaning is settled. The form in HIR and MIR is a proposal.}
+
+\p{\strong{Example.} \code{\verb~|rrc~} rejects \code{\verb~|1.5~} as a pattern, and \code{\verb~|-1.0~} is a syntax error in a pattern:}
+
+\pre{\verb~|
+fn name(x: f64) -> i64 {
+    match x { 0.0 => 1, 1.5 => 2, -1.0 => 3, _ => 4 }
+}
+~}
+
+\p{\strong{Meaning.} A pattern agrees with the values for which \code{\verb~|==~} is true. \code{\verb~|-0.0~} and \code{\verb~|0.0~} agree with the two zeros. NaN agrees only with \code{\verb~|_~} or a variable. A \code{\verb~|match~} on a floating-point value thus always needs one of these.}
+
+\p{\strong{Proposal: a new switch.} \code{\verb~|SwitchCases~} gets the form \code{\verb~|Float { cases, default }~}. The text of HIR and MIR has the exact decimal literal, as an expression has:}
+
+\pre{\verb~|
+match v0 : f64 {
+    switch scrut {
+        0.0 => { => 1 : i64 }
+        1.5 => { => 2 : i64 }
+        -1.0 => { => 3 : i64 }
+        _ => { => 4 : i64 }
+    }
+} : i64
+~}
+
+\p{The code compares in the order of the cases, with \code{\verb~|arith.cmpf oeq~}.}
+
+\p{\strong{Alternative: guards.} \code{\verb~|DecisionTree::Guard~} with the test \code{\verb~|v1 == 1.5~} needs no new form. But specialization cannot then find two literals that are the same value, as the next paragraph shows.}
+
+\p{\strong{Two literals can be the same value.} \code{\verb~|0.1~} and \code{\verb~|0.10000000149011612~} are different in \code{\verb~|f64~} and equal in \code{\verb~|f32~}. Two different cases for one value can select an incorrect arm:}
+
+\pre{\verb~|
+match pair {                              // pair: (f32, bool) = (0.1, false)
+    (0.1, true) => 1,
+    (0.10000000149011612, false) => 2,    // must be selected
+    _ => 3,                               // selected, if the two literals are different cases
+}
+~}
+
+\p{The type can be a type parameter, so only specialization knows the rounded values. The proposed rule has two parts:}
+
+\ul{
+\li{Literals with the same exact value are one case. \code{\verb~|1.0~} and \code{\verb~|1.00~} are the same, and \code{\verb~|0.0~} and \code{\verb~|-0.0~} are the same. A second arm that such a literal makes useless gets the warning \code{\verb~|unreachable match arm~}, as for integers.}
+\li{Different literals that have the same value in the type are an error at specialization, as an integer literal out of range is.}
+}

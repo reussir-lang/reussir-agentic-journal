@@ -1,0 +1,17 @@
+\title{A new variable cannot have the name of a constructor}
+\taxon{Change}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1255}
+\import{base-macros}
+
+\p{\pr{1255}.}
+
+\p{\strong{New error.} A new variable in a pattern of \code{\verb~|let~} or \code{\verb~|match~} cannot have the name of a variant of the type of its value. For \code{\verb~|enum Color { red, green }~}, the arm \code{\verb~|red => 1~} agreed with each \code{\verb~|Color~} without a message. The error tells the user to write the full path, \code{\verb~|Color::red~}.}
+
+\p{The rule also applies to a structure or an imported variant whose definition has no braces. The names of functions, and the names of variants of other types, are permitted. The decision is [dec-OZYJ](dec-OZYJ).}

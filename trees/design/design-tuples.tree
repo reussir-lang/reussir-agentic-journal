@@ -2,9 +2,10 @@
 \taxon{Design}
 \date{2026-10-14}
 \author{schrodingerzy}
+\contributor{claude-opus-5-6}
 \tag{design}
 \meta{created}{2026-10-14}
-\meta{updated}{2026-10-14}
+\meta{updated}{2026-12-29}
 \meta{origin}{docs/design/tuples.md}
 \import{base-macros}
 
@@ -32,7 +33,7 @@ pub fn total(n: u64) -> u64 {
 let (first, (second, _)): (u64, (bool, u64)) = (7, (true, 9));
 ~}
 
-\p{Bindings in one destructuring pattern must have distinct names. A \code{\verb~|let~} pattern must be irrefutable; use \code{\verb~|match~} for literal and variant patterns.}
+\p{Bindings in one destructuring pattern must have distinct names. A \code{\verb~|let~} pattern must agree with each value of its type. The only variant of an enumeration is permitted. Use \code{\verb~|match~} for literals and for other variants ([dec-OZYJ](dec-OZYJ)).}
 }
 
 \subtree[design-tuples-closures-and-function-parameters]{

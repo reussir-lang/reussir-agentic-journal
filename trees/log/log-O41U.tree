@@ -1,0 +1,17 @@
+\title{\code{\verb~|let~} reads patterns as \code{\verb~|match~} does}
+\taxon{Change}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1254}
+\import{base-macros}
+
+\p{\pr{1254}.}
+
+\p{\strong{Changed.} A name alone has the same meaning in \code{\verb~|let~} and in \code{\verb~|match~}. \code{\verb~|true~} and \code{\verb~|false~} are literals, and a name that starts with an uppercase letter is a constructor. Each other name is a new variable. Before, each name alone in a \code{\verb~|let~} was a new variable, thus \code{\verb~|let (Red, n) = v~} ignored the first value.}
+
+\p{\strong{New error.} The name of a variable in a pattern cannot start with an uppercase letter: \code{\verb~|let Count = 4~} gives \code{\verb~|unknown constructor~}. The rules for \code{\verb~|let~} are in [dec-OZYJ](dec-OZYJ).}
