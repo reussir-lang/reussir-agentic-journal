@@ -99,7 +99,7 @@ import root::shapes::square as Tile;
 \ul{
 \li{An earlier import of the file gives the same name to a different item in the same namespace.}
 \li{The module defines a different item with the same name in the same namespace.}
-\li{The import gives a module, a record or a trait the name \code{\verb~|root~}, \code{\verb~|super~} or the name of a dependency. A function can have such a name.}
+\li{The import gives a module, a record or a trait the name \code{\verb~|root~}, \code{\verb~|super~} or the name of a dependency. A function can have such a name. An import that gives the module its own name, for example \code{\verb~|import core;~}, is correct.}
 \li{The import gives a type the name of a primitive type or \code{\verb~|fp8~}. A function or a module can have such a name, for example \code{\verb~|import core::intrinsic::str;~}.}
 }
 
