@@ -5,11 +5,12 @@
 \contributor{schrodingerzy}
 \tag{compiler}
 \tag{language}
-\meta{status}{open}
+\meta{status}{closed}
+\meta{completed}{2026-12-28}
 \meta{created}{2026-12-27}
 \import{base-macros}
 
-\p{\strong{Status:} open. The draft \pr{1252} corrects it. Only the tool \code{\verb~|reussir-syntax~} is affected. \code{\verb~|rrc~} compiles the same file correctly.}
+\p{\strong{Status:} closed by \pr{1252}. See [log-S74A](log-S74A). Only the tool \code{\verb~|reussir-syntax~} is affected. \code{\verb~|rrc~} compiles the same file correctly.}
 
 \p{\strong{Failure.} \code{\verb~|reussir-syntax~} stops with a panic for \code{\verb~|fn f() -> i64 { 007 }~}. The literals \code{\verb~|00~} and \code{\verb~|007.5~} have the same effect.}
 

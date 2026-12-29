@@ -13,6 +13,6 @@
 
 \p{\pr{1253}, draft.}
 
-\p{\strong{Added.} \code{\verb~|#[cold]~} on a function tells the compiler that calls of the function are rare. LLVM puts such calls out of the hot path, and the function gets the calling convention \code{\verb~|preserve_most~}, so a call changes few registers of the caller. The attribute does not change the behavior of the program.}
+\p{\strong{Added.} \code{\verb~|#[cold]~} on a function tells the compiler that calls of the function are rare. LLVM puts such calls out of the hot path, and on x86-64, but not on Windows, the function gets the calling convention \code{\verb~|preserve_most~}. A call then changes few registers of the caller. The attribute does not change the behavior of the program.}
 
-\p{The convention is not the C convention. C code must use a trampoline to call the function. The attribute has no arguments. It is an error on an item that is not a function, and on a function without a body. The rules are in [the design note](design-X0SA).}
+\p{The convention can be different from the C convention. C code must use a trampoline to call the function. The attribute has no arguments. It is an error on an item that is not a function, and on a function without a body. The rules are in [the design note](design-X0SA).}

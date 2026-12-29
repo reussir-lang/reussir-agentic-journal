@@ -1,0 +1,24 @@
+\title{Cold functions have the C convention on most targets}
+\taxon{Problem}
+\date{2026-12-28}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{codegen}
+\tag{platforms}
+\meta{status}{open}
+\meta{created}{2026-12-28}
+\import{base-macros}
+
+\p{\strong{Status:} open. It needs corrections in LLVM. The generated code is correct, but a call of a \code{\verb~|#[cold]~} function changes more registers.}
+
+\p{Reussir uses \code{\verb~|preserve_most~} only on x86-64, but not on Windows, [design-X0SA](design-X0SA). LLVM 23.1.8 has the errors that prevent the other targets. These are the states on 2026-12-28:}
+
+\table{
+\tr{\th{Target} \th{Error} \th{Correction in LLVM}}
+\tr{\td{RISC-V 64} \td{The function does not return its result.} \td{[llvm-project pull request 248816](https://github.com/llvm/llvm-project/pull/248816), merged after 23.1}}
+\tr{\td{LoongArch 64} \td{The function does not return its result.} \td{[llvm-project pull request 250496](https://github.com/llvm/llvm-project/pull/250496), merged after 23.1}}
+\tr{\td{AArch64} \td{The function changes \code{\verb~|x9~} when it aligns its stack.} \td{[llvm-project pull request 240302](https://github.com/llvm/llvm-project/pull/240302), open}}
+\tr{\td{x86-64 Windows} \td{The function changes \code{\verb~|rax~} when its frame is large.} \td{[llvm-project pull request 241621](https://github.com/llvm/llvm-project/pull/241621), open}}
+}
+
+\p{\strong{To add a target,} use an LLVM version with the correction. Run functions with many kinds of results and frames, and compare all registers before and after the call. Then add the target to \code{\verb~|supportsPreserveMost~} in \code{\verb~|BasicOpsLowering.cpp~}.}

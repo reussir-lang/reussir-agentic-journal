@@ -23,4 +23,6 @@
 
 \p{\strong{Measurement.} The slow path of one loop is in a different package, and the loop has nine live values. With the attribute, the caller has 634 bytes and not 799, and no stack access around the call. The table with the times is in \pr{1253}.}
 
+\p{\strong{Continued} in [ses-ACLT](ses-ACLT), which limits the convention to some targets.}
+
 \p{\strong{Open.} The compiler ignores an unknown attribute, [prob-CUHO](prob-CUHO).}

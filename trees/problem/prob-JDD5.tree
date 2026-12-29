@@ -4,11 +4,12 @@
 \author{claude-opus-5-6}
 \contributor{schrodingerzy}
 \tag{compiler}
-\meta{status}{open}
+\meta{status}{closed}
+\meta{completed}{2026-12-28}
 \meta{created}{2026-12-27}
 \import{base-macros}
 
-\p{\strong{Status:} open. The draft \pr{1252} corrects it. The exit code does not change.}
+\p{\strong{Status:} closed by \pr{1252}. See [log-S74A](log-S74A). The exit code does not change.}
 
 \p{\strong{Failure.} \code{\verb~|frontend/devarray_instantiation_errors.rr~} gives two errors at the same position. Their order changes with the compiler build and with the path of the source file.}
 

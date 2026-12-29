@@ -10,7 +10,7 @@
 \meta{pr}{1252}
 \import{base-macros}
 
-\p{\pr{1252}, draft.}
+\p{\pr{1252}, merged 2026-12-28.}
 
 \p{\strong{Fixed.} Errors in the instantiation of generic records have a constant order, which is the order in which the compiler finds the records. Before, the order and some texts changed with the compiler build and the path of the source file, [prob-JDD5](prob-JDD5).}
 

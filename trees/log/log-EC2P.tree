@@ -10,7 +10,7 @@
 \meta{pr}{1251}
 \import{base-macros}
 
-\p{\pr{1251}, draft.}
+\p{\pr{1251}, merged 2026-12-28.}
 
 \p{\strong{Added.} In a function body, \code{\verb~|_~} can be a type argument in each type, also in a nested type: \code{\verb~|let xs: List<List<_>> = f();~}. The compiler finds the type. \code{\verb~|Tensor<_>~} and \code{\verb~|DevArray<_>~} leave the element type and the shape to the compiler. In a declaration, \code{\verb~|_~} is an error. Before, \code{\verb~|_~} was permitted only as a direct type argument of an expression or a pattern.}
 
