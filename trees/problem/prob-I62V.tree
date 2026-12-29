@@ -1,0 +1,24 @@
+\title{An import in the REPL has no effect on later inputs}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{tooling}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{\strong{Example.} The third input reports an unknown function \code{\verb~|second~}:}
+
+\pre{\verb~|
+fn first() -> i64 { 1 }
+import root::first as second;
+second()
+~}
+
+\p{\strong{Cause.} An import applies to one file, and the session gives each input its own file. An import and its use must thus be in one input, between \code{\verb~|:{~} and \code{\verb~|}:~}.}
+
+\p{\strong{Effect of a correction.} If imports stay in effect, a later definition with the name of an import must be an error. \code{\verb~|check_imports~} in \code{\verb~|semi/imports.rs~} now compares only the imports of the current input.}

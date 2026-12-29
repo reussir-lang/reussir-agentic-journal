@@ -1,0 +1,29 @@
+\title{A public record that no public function uses is not in the package interface}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{language}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. The defect is older than \pr{1258}: a compiler of 2026-12-10 has it too.}
+
+\p{\strong{Example.} The package \code{\verb~|dep~} has these items:}
+
+\pre{\verb~|
+pub struct P { pub x: i64 }
+pub fn f(x: i64) -> i64 { x }
+~}
+
+\p{A different package uses the struct:}
+
+\pre{\verb~|
+pub fn go() -> i64 { (dep::P { x: 1 }).x }
+~}
+
+\p{The compiler reports an unknown constructor \code{\verb~|dep::P~}. If \code{\verb~|dep~} also has a public function with \code{\verb~|P~} in its signature, the program is correct.}
+
+\p{\strong{Cause.} \code{\verb~|export_closure~} in \code{\verb~|full/interface.rs~} starts from the public functions, the public traits and the lang items. It adds a record only if one of these mentions it. A public record does not start the closure.}

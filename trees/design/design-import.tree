@@ -141,6 +141,6 @@ import root::shapes::square as Tile;
 \li{\code{\verb~|resolve_imports~} finds the item of each import path one time. It uses the names of the files and the tables of the dependencies, and the lookup order of ordinary references (\code{\verb~|candidates~} in \code{\verb~|semi/resolve.rs~}). The clash checks and the expansion read the same result.}
 \li{The result is a list of target paths, and each path has its namespaces. An item of the package is written from \code{\verb~|root~}. An item of a dependency is written from the name of the dependency. No import can give these names to a module, so a second expansion changes nothing.}
 \li{\code{\verb~|expand_path~} looks up types, traits and constructors. \code{\verb~|expand_function_path~} looks up functions.}
-\li{Bindings live in an append-only vector so the REPL checkpoint/rollback machinery restores them by truncation like every other elaborator table. Each input resolves the earlier bindings again, because they can refer to a new item.}
+\li{Bindings live in an append-only vector so the REPL checkpoint/rollback machinery restores them by truncation like every other elaborator table. Each input resolves the earlier bindings again, because they can refer to a new item. The clash checks read only the imports of the current input, because an import applies only to its input ([prob-I62V](prob-I62V)).}
 }
 }

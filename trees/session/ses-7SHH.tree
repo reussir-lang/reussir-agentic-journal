@@ -17,6 +17,8 @@
 
 \p{\strong{A rejected import can cause more errors.} An early form of \pr{1261} used an import with the name \code{\verb~|core~} or \code{\verb~|root~} to resolve the other imports, before the check rejected it. The imports of the file then named nothing. These names now always refer to their modules at the start of a path.}
 
-\p{\strong{Tests,} \code{\verb~|9088afca~}, the top of the chain, on x86-64: the lit suite passes with OpenXLA (1127 pass, 11 unsupported). The 122 C++ tests and the 957 crate tests pass. No file in \code{\verb~|library/~} or \code{\verb~|tests/~} has a clash, except the tests of the errors.}
+\p{\strong{Tests,} \code{\verb~|1927edda~}, the top of the chain, on x86-64: the lit suite passes with OpenXLA (1128 pass, 11 unsupported). The 122 C++ tests and the 957 crate tests pass. No file in \code{\verb~|library/~} or \code{\verb~|tests/~} has a clash, except the tests of the errors.}
 
-\p{\strong{Open.} An import with a path that names nothing gives an error only where the program uses the name. Rust reports the import itself (E0432).}
+\p{\strong{A definition after an import in the REPL.} An early form of \pr{1262} compared a new definition with the imports of earlier inputs. An import has no effect on later inputs, so the error only made its name unusable. The check now reads the imports of the current input.}
+
+\p{\strong{Open problems.} [prob-TNLO](prob-TNLO), [prob-I62V](prob-I62V) and [prob-4DN4](prob-4DN4) are older defects that the tests found.}

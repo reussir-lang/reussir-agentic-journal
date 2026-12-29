@@ -1,0 +1,23 @@
+\title{An import with a path that names nothing is an error only where it is used}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{language}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{\strong{Example.} The compiler accepts this program:}
+
+\pre{\verb~|
+import nosuch::item as f;
+pub fn go() -> i64 { 1 }
+~}
+
+\p{Rust reports the import (E0432). \code{\verb~|resolve_imports~} in \code{\verb~|semi/imports.rs~} already finds that the path names nothing. It then gives the name in all namespaces, and a reference to the name gives the error.}
+
+\p{\strong{Before a correction.} Some items of the compiler have no entry in the tables, for example a type former of the prelude such as \code{\verb~|Arc~}. An error for each unknown path must first know these names.}
