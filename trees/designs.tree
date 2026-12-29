@@ -15,6 +15,7 @@
 \transclude{design-kernel-functions}
 \transclude{design-kernel-launch}
 \transclude{design-linear-recurrence}
+\transclude{design-namespaces}
 \transclude{design-nonlinear-ffi-instrumentation}
 \transclude{design-ownership-analysis}
 \transclude{design-opaque-pointers}

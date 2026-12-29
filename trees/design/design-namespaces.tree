@@ -1,0 +1,62 @@
+\title{Namespaces}
+\taxon{Design}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{design}
+\tag{language}
+\meta{status}{accepted}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} accepted. The pull requests \pr{1258} and those above it in the same stack implement it.}
+
+\p{A name can refer to different items in different positions. In \code{\verb~|m::one()~}, the name \code{\verb~|m~} is a module. In \code{\verb~|m()~}, it is a function. This program is thus correct:}
+
+\pre{\verb~|
+mod m;
+fn m() -> i64 { m::one() }
+~}
+
+\p{But \code{\verb~|trait Shape~} and \code{\verb~|enum Shape~} in one module are an error. The two names are used in the same positions, and a reference cannot show which item it means.}
+
+\subtree[design-namespaces-three]{
+\title{The three namespaces}
+
+\table{
+\tr{\th{Namespace}\th{Position}\th{Names}}
+\tr{\td{module}\td{before \code{\verb~|::~}}\td{modules, dependencies, \code{\verb~|root~}, \code{\verb~|super~}, records, traits}}
+\tr{\td{type}\td{a type, a bound, a constructor}\td{records, traits, variants, primitive types}}
+\tr{\td{value}\td{a call or a variable}\td{functions, constructors without braces}}
+}
+
+\p{A record is a struct or an enum. The definition decides if a constructor is a value. \code{\verb~|struct Meters(i64);~}, \code{\verb~|struct Marker;~} and the variants \code{\verb~|Red(i64)~} and \code{\verb~|Red~} have no braces, so their names are values. \code{\verb~|struct Point { x: i64 }~} has braces, so a function can also have the name \code{\verb~|Point~}. This is the rule of Rust.}
+
+\p{An opaque \code{\verb~|#[ffi]~} struct has no constructor. Its definition has no braces, and it follows the same rule.}
+}
+
+\subtree[design-namespaces-clash]{
+\title{The clash rule}
+
+\p{Two items of one module are in conflict if they have the same name in the same namespace. The error shows the two places and gives the namespace:}
+
+\pre{\verb~|
+the name `Shape` is defined more than once
+note: the trait and the enum are both in the type namespace
+~}
+
+\p{The names \code{\verb~|root~} and \code{\verb~|super~}, and the names of the dependencies, refer to modules in each file. An item of the module namespace cannot have such a name. A function can.}
+
+\p{The names of the prelude are not in the list. A module can define a record with the name of a prelude type, and the record has precedence there.}
+}
+
+\subtree[design-namespaces-implementation]{
+\title{Implementation}
+
+\ul{
+\li{\code{\verb~|semi/names.rs~} contains the set \code{\verb~|Namespaces~} and the kinds of items.}
+\li{\code{\verb~|run_files~} collects the definitions of all files before it declares an item. \code{\verb~|check_definitions~} then reports the conflicts, so the error comes before the errors that the conflict causes in signatures and bodies.}
+\li{Two items of the same table, for example two functions, are reported when the table rejects the second one.}
+\li{In a REPL session, the tables also contain the items of the earlier inputs. A new definition is compared with them.}
+}
+}
