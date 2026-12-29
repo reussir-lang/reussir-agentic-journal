@@ -1,0 +1,19 @@
+\title{An import cannot replace a definition of its module or a primitive type}
+\taxon{Change}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1262}
+\import{base-macros}
+
+\p{\pr{1262} and \pr{1263}.}
+
+\p{\strong{Changed.} An import with the name of a different item of the module, in the same namespace, is an error. Before, the import replaced the definition in the file without a message. An import of the item itself is correct.}
+
+\p{\strong{Changed.} An import cannot give a record, a trait or a variant the name of a primitive type or the name \code{\verb~|fp8~}. Before, the compiler accepted \code{\verb~|import root::Point as i32;~}, but \code{\verb~|i32~} was still the integer type. A function or a module can have such a name.}
+
+\p{The design is [design-import](design-import-clashes).}

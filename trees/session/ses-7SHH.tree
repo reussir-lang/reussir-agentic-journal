@@ -1,0 +1,22 @@
+\title{Names in one namespace}
+\taxon{Session}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{language}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{\pr{1258}, \pr{1259}, \pr{1260}, \pr{1261}, \pr{1262} and \pr{1263} are draft pull requests in one chain above \code{\verb~|stack/names-and-patterns~}. They implement [design-namespaces](design-namespaces) and change [design-import](design-import). The changelog entries are [log-ORZW](log-ORZW), [log-7O9W](log-7O9W) and [log-8Y5N](log-8Y5N).}
+
+\p{\strong{Order.} The pull requests for definitions are below those for imports. The check of an import reads the list of definitions, which \pr{1259} adds.}
+
+\p{\strong{One resolution of each import.} Before, an import only replaced text in a path, and the compiler did not know what the path named. A clash rule for each namespace needs the item. The alternative was to look up the item in the check and to keep the replacement of text. Then the check and the references could give different results for one path, so \pr{1261} resolves each import one time.}
+
+\p{\strong{A rejected import can cause more errors.} An early form of \pr{1261} used an import with the name \code{\verb~|core~} or \code{\verb~|root~} to resolve the other imports, before the check rejected it. The imports of the file then named nothing. These names now always refer to their modules at the start of a path.}
+
+\p{\strong{Tests,} \code{\verb~|9088afca~}, the top of the chain, on x86-64: the lit suite passes with OpenXLA (1127 pass, 11 unsupported). The 122 C++ tests and the 957 crate tests pass. No file in \code{\verb~|library/~} or \code{\verb~|tests/~} has a clash, except the tests of the errors.}
+
+\p{\strong{Open.} An import with a path that names nothing gives an error only where the program uses the name. Rust reports the import itself (E0432).}

@@ -1,0 +1,19 @@
+\title{Two items with the same name in one namespace are an error}
+\taxon{Change}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1259}
+\import{base-macros}
+
+\p{\pr{1258}, \pr{1259} and \pr{1260}.}
+
+\p{\strong{Changed.} The compiler reports a trait and a record with the same name in one module. It also reports a module with the name of a record or a trait of the same parent module. A record, a trait or a module cannot have the name \code{\verb~|root~}, \code{\verb~|super~}, or the name of a dependency.}
+
+\p{\strong{Changed.} A struct without braces, for example \code{\verb~|struct Meters(i64);~}, and a function cannot have the same name. A struct with braces and a function can.}
+
+\p{\strong{Changed.} The error for a name that is defined two times shows the two places. The rule is in [the design of the namespaces](design-namespaces-clash).}

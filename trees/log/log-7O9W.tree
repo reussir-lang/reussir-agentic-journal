@@ -1,0 +1,17 @@
+\title{An import gives a name only in the namespaces of its item}
+\taxon{Change}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1261}
+\import{base-macros}
+
+\p{\pr{1261}.}
+
+\p{\strong{Changed.} Two imports can give one name to a type and to a function. The same import two times is not an error. A function can get the name \code{\verb~|root~}, \code{\verb~|super~}, or the name of a dependency from an import. An imported function no longer hides a struct with braces of the same name.}
+
+\p{Two imports that give one name to different items in the same namespace remain an error, which now shows the two imports. The design is [design-import](design-import-clashes).}
