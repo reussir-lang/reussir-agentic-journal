@@ -47,6 +47,8 @@ note: the trait and the enum are both in the type namespace
 
 \p{The names \code{\verb~|root~} and \code{\verb~|super~}, and the names of the dependencies, refer to modules in each file. An item of the module namespace cannot have such a name. A function can.}
 
+\p{The names that the imports of a file give follow the same rule; see [the section on clashes of imports](design-import-clashes).}
+
 \p{The names of the prelude are not in the list. A module can define a record with the name of a prelude type, and the record has precedence there.}
 }
 
