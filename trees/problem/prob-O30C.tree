@@ -1,4 +1,4 @@
-\title{Cold functions have the C convention on most targets}
+\title{Cold functions do not have the convention preserve_most on most targets}
 \taxon{Problem}
 \date{2026-12-28}
 \author{claude-opus-5-6}
