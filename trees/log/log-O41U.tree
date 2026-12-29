@@ -20,6 +20,7 @@
 \li{\code{\verb~|match pair { (X, n) => n }~} is valid if there is no constructor \code{\verb~|X~}. Before, it was an error.}
 \li{\code{\verb~|let (Red, n) = pair~} is an error if \code{\verb~|Red~} is a variant of the type of the value and the type has a second variant. Before, \code{\verb~|Red~} was a new variable.}
 \li{\code{\verb~|match color { green => 1, _ => 2 }~} selects the variant \code{\verb~|green~}. Before, \code{\verb~|green~} was a new variable that agreed with each value.}
+\li{With \code{\verb~|import root::Color::Green as Red~}, the pattern \code{\verb~|Red~} for a \code{\verb~|Color~} selects \code{\verb~|Color::Red~}. Before, it selected \code{\verb~|Color::Green~} without a message.}
 }
 
 \p{The rules for \code{\verb~|let~} are in [dec-OZYJ](dec-OZYJ).}

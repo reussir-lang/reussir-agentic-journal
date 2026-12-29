@@ -1,0 +1,37 @@
+\title{One name can refer to two variants in the same function}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{language}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. A solution needs a decision.}
+
+\p{\strong{Example.} An import gives the variant \code{\verb~|Green~} the name of a different variant of the same enumeration:}
+
+\pre{\verb~|
+import root::Color::Green as Red;
+enum [value] Color { Red, Green }
+
+fn same() -> i64 {
+    let c: Color = Red;               // `Color::Green`, through the import
+    match c { Red => 1, _ => 2 }      // `Color::Red`, the variant of the type of `c`
+}
+~}
+
+\p{After \pr{1254}, the result is 2, and there is no message. The main branch at \code{\verb~|f66ed343~} and \code{\verb~|rustc~} give the result 1, because the import has priority in the two places.}
+
+\p{\strong{Cause.} In a pattern, a variant of the type of the value has priority over an import ([dec-2HQB](dec-2HQB)). An expression has no value whose type can select the variant, so it uses the import.}
+
+\p{\strong{Scope.} The import must give a variant the name of a different variant of the same enumeration. If the two variants have different enumerations, the types are different, and the compiler reports an error.}
+
+\p{\strong{Possible solutions.}}
+
+\ul{
+\li{Report an error for a pattern in which the import and the variant of the type are different variants of one enumeration.}
+\li{Give the import priority in a pattern if it refers to a variant of the type of the value.}
+\li{Keep the present rule.}
+}

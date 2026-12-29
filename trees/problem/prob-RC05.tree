@@ -1,0 +1,41 @@
+\title{The priority of an import for a constructor pattern with fields is not decided}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{language}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. A solution needs a decision.}
+
+\p{[dec-2HQB](dec-2HQB) gives the meaning of a name alone in a pattern, such as \code{\verb~|Red~}. It does not speak of a name with fields, such as \code{\verb~|Red(x)~} or \code{\verb~|Red { x }~}. The compiler has two different orders:}
+
+\ul{
+\li{A name alone: the variant of the type of the value, then an import, then a structure of the module.}
+\li{A name with fields: an import, then the variant of the type of the value, then a structure of the module.}
+}
+
+\p{\strong{A program for the order with the variant first.} Now, this program is an error, because \code{\verb~|Square~} refers to \code{\verb~|Tile::Square~}. With the variant first, it is valid and selects \code{\verb~|Shape::Square~}:}
+
+\pre{\verb~|
+import root::Tile::Square;
+enum [value] Shape { Square(i64), Empty }
+enum [value] Tile { Square(i64), Gap }
+
+fn side(shape: Shape) -> i64 { match shape { Square(n) => n, _ => 0 } }
+~}
+
+\p{\strong{A program for the order with the import first.} Now, the result is 5, because \code{\verb~|Square~} is \code{\verb~|Shape::Round~} in the two places. With the variant first, the pattern selects \code{\verb~|Shape::Square~}, and the result is 0:}
+
+\pre{\verb~|
+import root::Shape::Round as Square;
+enum [value] Shape { Square(i64), Round(i64) }
+
+fn same() -> i64 { let s = Square(5); match s { Square(n) => n, _ => 0 } }
+~}
+
+\p{\strong{Rust.} The import has priority, because a variant alone needs an import. Thus, the first program is an error, and the second program gives 5.}
+
+\p{[prob-LOPQ](prob-LOPQ) is the second program for a name alone.}
