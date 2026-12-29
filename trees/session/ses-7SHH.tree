@@ -9,7 +9,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{\pr{1258}, \pr{1259}, \pr{1260}, \pr{1261}, \pr{1262} and \pr{1263} are draft pull requests in one chain above \code{\verb~|stack/names-and-patterns~}. They implement [design-namespaces](design-namespaces) and change [design-import](design-import). The changelog entries are [log-ORZW](log-ORZW), [log-7O9W](log-7O9W) and [log-8Y5N](log-8Y5N).}
+\p{\pr{1258}, \pr{1259}, \pr{1260}, \pr{1261}, \pr{1262} and \pr{1263} are draft pull requests in one chain. The chain stands on \pr{1257}, the top of the chain of [ses-4DX2](ses-4DX2). They implement [design-namespaces](design-namespaces) and change [design-import](design-import). The changelog entries are [log-ORZW](log-ORZW), [log-7O9W](log-7O9W) and [log-8Y5N](log-8Y5N).}
 
 \p{\strong{Order.} The pull requests for definitions are below those for imports. The check of an import reads the list of definitions, which \pr{1259} adds.}
 
@@ -17,7 +17,16 @@
 
 \p{\strong{A rejected import can cause more errors.} An early form of \pr{1261} used an import with the name \code{\verb~|core~} or \code{\verb~|root~} to resolve the other imports, before the check rejected it. The imports of the file then named nothing. These names now always refer to their modules at the start of a path.}
 
-\p{\strong{Tests,} \code{\verb~|1927edda~}, the top of the chain, on x86-64: the lit suite passes with OpenXLA (1128 pass, 11 unsupported). The 122 C++ tests and the 957 crate tests pass. No file in \code{\verb~|library/~} or \code{\verb~|tests/~} has a clash, except the tests of the errors.}
+\p{\strong{Tests,} \code{\verb~|4621d99a~}, the top of the two chains:}
+
+\ul{
+  \li{x86-64 with OpenXLA: the lit suite passes (1135 pass, 11 unsupported). The 122 C++ tests and the 958 crate tests pass.}
+  \li{ARM64 without OpenXLA: the lit suite passes (1028 pass, 118 unsupported). The 99 C++ tests and the 958 crate tests pass. Of the unsupported tests, 112 need OpenXLA or PJRT. The other 23 C++ tests are also for OpenXLA.}
+}
+
+\p{No file in \code{\verb~|library/~} or \code{\verb~|tests/~} has a clash, except the tests of the errors.}
+
+\p{\strong{Imported names in patterns.} The rule of [dec-2HQB](dec-2HQB) finds the meaning of a name alone in a pattern with the same lookup as a type. \pr{1261} thus also changes patterns. An import that gives only a function does not hide a variant of the type of the value. The test is \code{\verb~|namespaces/import_patterns.rr~}.}
 
 \p{\strong{A definition after an import in the REPL.} An early form of \pr{1262} compared a new definition with the imports of earlier inputs. An import has no effect on later inputs, so the error only made its name unusable. The check now reads the imports of the current input.}
 
