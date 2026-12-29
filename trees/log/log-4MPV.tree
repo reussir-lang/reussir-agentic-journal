@@ -11,7 +11,7 @@
 \meta{pr}{1253}
 \import{base-macros}
 
-\p{\pr{1253}, draft.}
+\p{\pr{1253}, merged 2026-12-28.}
 
 \p{\strong{Added.} \code{\verb~|#[cold]~} on a function tells the compiler that calls of the function are rare. LLVM puts such calls out of the hot path, and on x86-64, but not on Windows, the function gets the calling convention \code{\verb~|preserve_most~}. A call then changes few registers of the caller. The attribute does not change the behavior of the program.}
 

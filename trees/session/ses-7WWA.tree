@@ -9,7 +9,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{\pr{1253}, draft, continues [ses-0DIY](ses-0DIY). The changelog entry is [log-4MPV](log-4MPV), and the design is [design-X0SA](design-X0SA).}
+\p{\pr{1253}, merged 2026-12-28, continues [ses-0DIY](ses-0DIY). The changelog entry is [log-4MPV](log-4MPV), and the design is [design-X0SA](design-X0SA).}
 
 \p{\strong{The attribute.} It follows the path of \code{\verb~|#[inline]~}: the prototype, the HIR, the interface, the MIR, and the \code{\verb~|func.func~}. A prototype in the interface keeps it, but its body stays in its package.}
 

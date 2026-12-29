@@ -6,12 +6,13 @@
 \tag{design}
 \tag{language}
 \tag{codegen}
-\meta{status}{in progress}
+\meta{status}{implemented}
+\meta{completed}{2026-12-28}
 \meta{created}{2026-12-27}
 \meta{updated}{2026-12-28}
 \import{base-macros}
 
-\p{\pr{1253}, draft. \code{\verb~|#[cold]~} on a function tells the compiler that calls of the function are rare. The function gets the attribute \code{\verb~|cold~} in LLVM. On targets where LLVM compiles it correctly, the function also gets the calling convention \code{\verb~|preserve_most~}.}
+\p{\strong{Status:} implemented in \pr{1253}. \code{\verb~|#[cold]~} on a function tells the compiler that calls of the function are rare. The function gets the attribute \code{\verb~|cold~} in LLVM. On targets where LLVM compiles it correctly, the function also gets the calling convention \code{\verb~|preserve_most~}.}
 
 \subtree[design-X0SA-convention]{
 \title{The calling convention}
