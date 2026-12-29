@@ -9,7 +9,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{\pr{1254}, \pr{1255}, \pr{1256} and \pr{1257} are draft pull requests in one chain on the branch \code{\verb~|stack/names-and-patterns~}. They implement [dec-OZYJ](dec-OZYJ) and [dec-2HQB](dec-2HQB). The changelog entries are [log-O41U](log-O41U), [log-KL2X](log-KL2X), [log-TON1](log-TON1) and [log-GZJY](log-GZJY).}
+\p{\pr{1254}, \pr{1255}, \pr{1256}, \pr{1257} and \pr{1264} are draft pull requests in one chain on the branch \code{\verb~|stack/names-and-patterns~}. They implement [dec-OZYJ](dec-OZYJ) and [dec-2HQB](dec-2HQB). The changelog entries are [log-O41U](log-O41U), [log-KL2X](log-KL2X), [log-TON1](log-TON1), [log-GZJY](log-GZJY) and [log-UZCU](log-UZCU).}
 
 \p{\strong{Open problems.} [prob-Q1W6](prob-Q1W6) is a limit of \pr{1256}. [prob-46I3](prob-46I3) and [prob-Q9WN](prob-Q9WN) are older defects that the tests found. [prob-9F0P](prob-9F0P) has the proposal for floating-point literals.}
 

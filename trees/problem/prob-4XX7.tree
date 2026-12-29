@@ -8,7 +8,7 @@
 \meta{created}{2026-12-29}
 \import{base-macros}
 
-\p{\strong{Status:} open. A solution needs a decision.}
+\p{\strong{Status:} open. The draft \pr{1264} gives a warning.}
 
 \p{\strong{Example.} \code{\verb~|other~} is a new variable, because \code{\verb~|Color~} has no variant with this name:}
 
@@ -26,4 +26,13 @@ fn number(value: (Color, bool)) -> i64 {
 
 \p{\strong{Rust.} The same program is the error E0170, because a variant without an import is not a constructor in a pattern. Reussir cannot use this rule without an import of each variant.}
 
-\p{\strong{Possible solution.} Give a warning at the definition of a variant or a structure whose name starts with a lowercase letter. Rust has such a warning (\code{\verb~|non_camel_case_types~}). The compiler already gives a warning for a new variable with an uppercase name ([dec-2HQB](dec-2HQB)). A constructor and a variable with the same name then always get one of the two warnings.}
+\p{\strong{Solution.} \pr{1264} gives a warning at the definition of a variant or a structure whose name starts with a lowercase letter. Rust has such a warning (\code{\verb~|non_camel_case_types~}). A new variable with an uppercase name already gets a warning ([dec-2HQB](dec-2HQB)). If a constructor and a variable have the same name, one of the two thus gets a warning.}
+
+\p{\strong{Limits.} These cases get no warning:}
+
+\ul{
+\li{A name in a script that has no uppercase and lowercase letters.}
+\li{An import that gives a constructor a lowercase name, for example \code{\verb~|import root::Color::Red as red~}. Rust gives no warning for this either.}
+}
+
+\p{The warning is at the definition of the constructor. No message shows the patterns that change.}

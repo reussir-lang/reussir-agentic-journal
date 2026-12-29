@@ -1,0 +1,17 @@
+\title{A constructor with a lowercase name gets a warning}
+\taxon{Change}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{language}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1264}
+\import{base-macros}
+
+\p{\pr{1264}.}
+
+\p{\strong{New warning.} The definition of a variant or a structure gets a warning if its name starts with a lowercase letter. Each \code{\verb~|_~} at the start of the name is ignored. For \code{\verb~|enum Color { Red, Green, other }~}, the message is: the name of the variant \code{\verb~|other~} starts with a lowercase letter, as the name of a variable does; start the name of a variant with an uppercase letter.}
+
+\p{The name of an enumeration and an opaque \code{\verb~|#[ffi]~} type get no warning. [prob-4XX7](prob-4XX7) shows the reason for the warning.}
