@@ -12,6 +12,11 @@
 
 \p{\pr{1255}.}
 
-\p{\strong{New error.} A new variable in a pattern of \code{\verb~|let~} or \code{\verb~|match~} cannot have the name of a variant of the type of its value. For \code{\verb~|enum Color { red, green }~}, the arm \code{\verb~|red => 1~} agreed with each \code{\verb~|Color~} without a message. The error tells the user to write the full path, \code{\verb~|Color::red~}.}
+\p{\strong{New error.} A new variable in a pattern cannot have the name of a constructor for its value. The lookup of the name does not prevent this in two cases:}
 
-\p{The rule also applies to a structure or an imported variant whose definition has no braces. The names of functions, and the names of variants of other types, are permitted. The decision is [dec-OZYJ](dec-OZYJ).}
+\ul{
+\li{The type of the value is known only after the pattern, as in \code{\verb~|let f = |c| match c { Red => 1, _ => 2 }; f(color)~}. The error asks for a type.}
+\li{The name is the short form of a field, as in \code{\verb~|let Painted { red, .. } = value~}. The error tells the user to write \code{\verb~|red: name~}.}
+}
+
+\p{\strong{New warning.} A new variable whose name starts with an uppercase letter gets a warning, because it is possibly a misspelled constructor. The decision is [dec-2HQB](dec-2HQB).}

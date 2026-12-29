@@ -29,6 +29,6 @@ let (_, color) = pair;                     // valid for each type
 let Color::Red = color;                    // error: use `match`
 ~}
 
-\p{\strong{Names.} A name alone is a constructor if its first character is uppercase, and \code{\verb~|true~} and \code{\verb~|false~} are literals. Each other name is a new variable. A new variable cannot have the name of a variant of the type of its value, or of a constructor in the value names of the module. The name of a function is permitted.}
+\p{\strong{Names.} [dec-2HQB](dec-2HQB) gives the meaning of a name alone. The rule is the same in \code{\verb~|let~} and in \code{\verb~|match~}.}
 
 \p{\strong{Consequences.} There is no \code{\verb~|let ... else~}. A program that must select uses \code{\verb~|match~}. A second variant in an enumeration makes each \code{\verb~|let~} with the old only variant an error, so the compiler finds these positions.}

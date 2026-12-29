@@ -1,0 +1,41 @@
+\title{The names that exist select between a constructor and a new variable}
+\taxon{Decision}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{language}
+\meta{status}{accepted}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} accepted. \pr{1254} and \pr{1255} implement it.}
+
+\p{\strong{Context.} The parser used the first character of a name alone in a pattern. An uppercase name was a constructor, and each other name was a new variable. The first parser, in Haskell, had this rule (\pr{163}), and the Rust parser kept it (\pr{252}). No reason was written down. A parser does not know which names exist, thus \code{\verb~|match pair { (X, n) => n }~} was an error, although there is no constructor \code{\verb~|X~}.}
+
+\p{\strong{Decision.} The checker looks up a name alone in a pattern. The first of these that exists gives the meaning:}
+
+\ul{
+\li{\code{\verb~|true~} and \code{\verb~|false~} are literals.}
+\li{The variant with this name of the type of the value.}
+\li{The constructor with this name in the value names of the module. This is a structure or an imported variant whose definition has no braces.}
+}
+
+\p{If none exists, the name is a new variable. The spelling has no effect. The rule is the same in \code{\verb~|let~} and in \code{\verb~|match~}.}
+
+\pre{\verb~|
+enum [value] Color { Red, green }
+struct [value] marker;
+
+let (X, marker, size) = value;         // `X` and `size` are new variables
+match X { Red => 0, green => size }    // two constructors
+~}
+
+\p{\strong{Comparison with Rust.} Rust also looks up the name, but it finds a variant only after an import. Reussir finds a variant by the type of the value, and its library uses this in many places.}
+
+\p{\strong{Two cases are errors.} The lookup uses the type that is known at the pattern. If the type is known only later and has a variant with this name, the compiler reports an error and asks for a type. The short form \code{\verb~|{ red }~} of a field always makes a variable. If \code{\verb~|red~} is a constructor for the value of the field, the compiler reports an error.}
+
+\p{\strong{Warning.} A misspelled constructor is a new variable that agrees with each value. The compiler gives a warning for a new variable whose name starts with an uppercase letter. The short form of a field does not get this warning.}
+
+\p{\strong{Rejected alternative.} The rule of the first character finds a misspelled uppercase constructor as an error. But it makes the meaning of a program depend on the spelling, and it rejects valid names of variables.}
+
+\p{\strong{Open.} [A new variant can silently change the meaning of a variable](prob-4XX7).}

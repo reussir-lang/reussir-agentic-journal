@@ -9,10 +9,12 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{\pr{1254}, \pr{1255}, \pr{1256} and \pr{1257} are draft pull requests in one chain on the branch \code{\verb~|stack/names-and-patterns~}. They implement [dec-OZYJ](dec-OZYJ). The changelog entries are [log-O41U](log-O41U), [log-KL2X](log-KL2X), [log-TON1](log-TON1) and [log-GZJY](log-GZJY).}
+\p{\pr{1254}, \pr{1255}, \pr{1256} and \pr{1257} are draft pull requests in one chain on the branch \code{\verb~|stack/names-and-patterns~}. They implement [dec-OZYJ](dec-OZYJ) and [dec-2HQB](dec-2HQB). The changelog entries are [log-O41U](log-O41U), [log-KL2X](log-KL2X), [log-TON1](log-TON1) and [log-GZJY](log-GZJY).}
 
 \p{\strong{Open problems.} [prob-Q1W6](prob-Q1W6) is a limit of \pr{1256}. [prob-46I3](prob-46I3) and [prob-Q9WN](prob-Q9WN) are older defects that the tests found. [prob-9F0P](prob-9F0P) has the proposal for floating-point literals.}
 
-\p{\strong{Tests,} \code{\verb~|01a8668d~}, the top of the chain, on x86-64: the lit suite passes with OpenXLA (1131 pass, 11 unsupported). The 122 C++ tests and the 958 crate tests pass. The program of \code{\verb~|let_only_variant.rr~} also passes with AddressSanitizer at \code{\verb~|-O none~} and \code{\verb~|-Oaggressive~}.}
+\p{\strong{Tests,} \code{\verb~|fb997e99~}, the top of the chain, on x86-64: the lit suite passes with OpenXLA (1132 pass, 11 unsupported). The 122 C++ tests and the 958 crate tests pass. \code{\verb~|let_only_variant.rr~} also passed with AddressSanitizer at \code{\verb~|-O none~} and \code{\verb~|-Oaggressive~}, before the change of the names.}
+
+\p{\strong{The rule for names changed in review.} The first form of \pr{1254} gave \code{\verb~|let~} the rule of \code{\verb~|match~}, in which the first character selects a constructor. It rejected \code{\verb~|let (X, n) = value~} without a constructor \code{\verb~|X~}, which \code{\verb~|main~} accepts. The rule had no reason on record, so \pr{1254} now looks up the name. [prob-4XX7](prob-4XX7) is a new problem of the lookup.}
 
 \p{\strong{A tuple cannot store each part.} The first form of \pr{1256} put all variables of the pattern into one tuple. A link of a generic regional structure can become an unfrozen value at specialization, which a tuple cannot store. Now only the variables in a variant go through the tuple.}

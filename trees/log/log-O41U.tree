@@ -1,4 +1,4 @@
-\title{\code{\verb~|let~} reads patterns as \code{\verb~|match~} does}
+\title{The names that exist give the meaning of a name alone in a pattern}
 \taxon{Change}
 \date{2026-12-29}
 \author{claude-opus-5-6}
@@ -12,6 +12,14 @@
 
 \p{\pr{1254}.}
 
-\p{\strong{Changed.} A name alone has the same meaning in \code{\verb~|let~} and in \code{\verb~|match~}. \code{\verb~|true~} and \code{\verb~|false~} are literals, and a name that starts with an uppercase letter is a constructor. Each other name is a new variable. Before, each name alone in a \code{\verb~|let~} was a new variable, thus \code{\verb~|let (Red, n) = v~} ignored the first value.}
+\p{\strong{Changed.} The checker looks up a name alone in a pattern. If there is a constructor with this name, the pattern refers to it. If there is none, the name is a new variable. The first character has no effect. \code{\verb~|true~} and \code{\verb~|false~} are literals. The rule is the same in \code{\verb~|let~} and in \code{\verb~|match~}, and [dec-2HQB](dec-2HQB) describes it.}
 
-\p{\strong{New error.} The name of a variable in a pattern cannot start with an uppercase letter: \code{\verb~|let Count = 4~} gives \code{\verb~|unknown constructor~}. The rules for \code{\verb~|let~} are in [dec-OZYJ](dec-OZYJ).}
+\p{\strong{Effect on programs.} These patterns change:}
+
+\ul{
+\li{\code{\verb~|match pair { (X, n) => n }~} is valid if there is no constructor \code{\verb~|X~}. Before, it was an error.}
+\li{\code{\verb~|let (Red, n) = pair~} is an error if \code{\verb~|Red~} is a variant of the type of the value and the type has a second variant. Before, \code{\verb~|Red~} was a new variable.}
+\li{\code{\verb~|match color { green => 1, _ => 2 }~} selects the variant \code{\verb~|green~}. Before, \code{\verb~|green~} was a new variable that agreed with each value.}
+}
+
+\p{The rules for \code{\verb~|let~} are in [dec-OZYJ](dec-OZYJ).}

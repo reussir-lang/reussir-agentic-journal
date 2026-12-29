@@ -1,0 +1,29 @@
+\title{A new variant can silently change the meaning of a variable in a pattern}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{language}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. A solution needs a decision.}
+
+\p{\strong{Example.} \code{\verb~|other~} is a new variable, because \code{\verb~|Color~} has no variant with this name:}
+
+\pre{\verb~|
+enum [value] Color { Red, Green }
+
+fn number(value: (Color, bool)) -> i64 {
+    match value { (other, true) => 1, _ => 2 }
+}
+~}
+
+\p{If \code{\verb~|Color~} gets a third variant \code{\verb~|other~}, the pattern selects this variant. For \code{\verb~|(Color::Red, true)~}, the result changes from 1 to 2. The compiler gives no error and no warning.}
+
+\p{If the arm with the variable has no arm after it, the new variant makes the \code{\verb~|match~} incomplete, and the compiler reports an error. Thus, only a pattern with a later arm that also agrees with the value has this problem.}
+
+\p{\strong{Rust.} The same program is the error E0170, because a variant without an import is not a constructor in a pattern. Reussir cannot use this rule without an import of each variant.}
+
+\p{\strong{Possible solution.} Give a warning at the definition of a variant or a structure whose name starts with a lowercase letter. Rust has such a warning (\code{\verb~|non_camel_case_types~}). The compiler already gives a warning for a new variable with an uppercase name ([dec-2HQB](dec-2HQB)). A constructor and a variable with the same name then always get one of the two warnings.}
