@@ -1,0 +1,55 @@
+\title{A variant accepts an unfrozen value for a regional part}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{regions}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. The main branch at \code{\verb~|f66ed343~} has this defect, and so does the top of the open pull requests at \code{\verb~|5de2f176~}.}
+
+\p{\strong{Example.} A regional part without \code{\verb~|[field]~} must be frozen. The checker accepts an unfrozen \code{\verb~|Leaf~} here, and the program then stops in the lowering:}
+
+\pre{\verb~|
+struct [regional] Leaf { value: i64 }
+enum [regional] Box { Full(Leaf, i64) }
+
+pub fn go(n: i64) -> i64 {
+    regional { let b = Box::Full(Leaf { value: n }, 2); 1 }
+}
+~}
+
+\pre{\verb~|
+error: 'reussir.record.compound' op field type must match projected member type,
+field type: '... flex>', projected member type: '... rigid>'
+~}
+
+\p{The equal program with \code{\verb~|struct [regional] Box { leaf: Leaf, n: i64 }~} gives the correct error:}
+
+\pre{\verb~|
+Error: flexivity mismatch: a `Flex` regional value cannot be used where `Rigid` is required
+~}
+
+\p{\strong{Which types have the defect.}}
+
+\ul{
+\li{Each variant with such a part: with fields in parentheses or in braces, alone or with other variants, and also in an enumeration without \code{\verb~|[regional]~}.}
+\li{A generic enumeration \code{\verb~|Box<T>~} and also a generic structure \code{\verb~|Box<T>~}, with \code{\verb~|T = Leaf~}.}
+}
+
+\p{\strong{Cause for a variant.} \code{\verb~|ctor_field_types~} in \code{\verb~|semi/check.rs~} gives the types of the parts to constructors and to patterns. For a structure, it uses \code{\verb~|field_member_ty~}, which gives a regional part without \code{\verb~|[field]~} the type \code{\verb~|[rigid] Leaf~}. For a variant, it only replaces the type parameters. The part keeps the type \code{\verb~|Leaf~}, which agrees with an unfrozen value and with a frozen value.}
+
+\p{[prob-46I3](prob-46I3) has the same cause: a pattern gets the type \code{\verb~|Leaf~} for the part and not \code{\verb~|[rigid] Leaf~}.}
+
+\p{\strong{Experiment.} A variant used \code{\verb~|field_member_ty(t, false, ..)~} for each part, on \code{\verb~|5de2f176~}. This is one changed line. The results are:}
+
+\ul{
+\li{Each example with a variant that is not generic gives the correct error.}
+\li{The programs of [prob-46I3](prob-46I3) compile, and so does a \code{\verb~|let~} that takes a regional part from the only variant.}
+\li{The lit suite without OpenXLA (977 pass, 170 unsupported) and the crate tests of \code{\verb~|reussir-syntax~}, \code{\verb~|reussir-core~}, \code{\verb~|reussir-lsp~} and \code{\verb~|rrepl~} (809 pass) have no failure.}
+}
+
+\p{\strong{Cause for a generic type.} The type of the part is a type variable when the checker looks at it, so \code{\verb~|field_member_ty~} does not change it. The type variable then becomes \code{\verb~|[flex] Leaf~}, and the value has the type \code{\verb~|Box<[flex] Leaf>~}. No later step reports that a part without \code{\verb~|[field]~} has an unfrozen type. The experiment does not change this case.}

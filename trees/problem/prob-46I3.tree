@@ -30,4 +30,6 @@ error: lowering error: regional record reached codegen with an unrefined flexivi
 
 \p{\strong{Cause.} A regional part without \code{\verb~|[field]~} is always frozen. The projection of a structure gives such a part the type \code{\verb~|[rigid] Leaf~}. The pattern of a variant keeps the declared type of the part, which is neither \code{\verb~|flex~} nor \code{\verb~|rigid~}.}
 
+\p{[prob-4789](prob-4789) is the same defect for a constructor. It has the position of the cause and an experiment with one changed line that removes the two defects.}
+
 \p{\strong{Effect on \code{\verb~|let~}.} After \pr{1256}, \code{\verb~|let Node::Both(left, right) = node~} reports that a tuple cannot store an unfrozen regional value. The correct type of the parts removes this error also.}
