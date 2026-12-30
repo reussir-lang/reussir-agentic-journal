@@ -17,11 +17,11 @@
 
 \p{\strong{A rejected import can cause more errors.} An early form of \pr{1261} used an import with the name \code{\verb~|core~} or \code{\verb~|root~} to resolve the other imports, before the check rejected it. The imports of the file then named nothing. These names now always refer to their modules at the start of a path.}
 
-\p{\strong{Tests} of the top of the two chains:}
+\p{\strong{Tests,} \code{\verb~|5de2f176~}, the top of the two chains:}
 
 \ul{
-  \li{\code{\verb~|b948360c~}, before \pr{1264} was below this chain, on x86-64 with OpenXLA: the lit suite passes (1135 pass, 11 unsupported). The 122 C++ tests and the 958 crate tests pass.}
-  \li{\code{\verb~|5de2f176~}, the final top, on ARM64 without OpenXLA: the lit suite passes (1029 pass, 118 unsupported). The 99 C++ tests and the 958 crate tests pass. Of the unsupported tests, 112 need OpenXLA or PJRT. The other 23 C++ tests are also for OpenXLA.}
+  \li{x86-64 with OpenXLA: the lit suite passes (1136 pass, 11 unsupported). The 122 C++ tests and the 958 crate tests pass.}
+  \li{ARM64 without OpenXLA: the lit suite passes (1029 pass, 118 unsupported). The 99 C++ tests and the 958 crate tests pass. Of the unsupported tests, 112 need OpenXLA or PJRT. The other 23 C++ tests are also for OpenXLA.}
 }
 
 \p{No file in \code{\verb~|library/~} or \code{\verb~|tests/~} has a clash, except the tests of the errors.}
