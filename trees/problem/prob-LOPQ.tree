@@ -6,9 +6,10 @@
 \tag{language}
 \meta{status}{open}
 \meta{created}{2026-12-29}
+\meta{updated}{2026-12-30}
 \import{base-macros}
 
-\p{\strong{Status:} open. A solution needs a decision.}
+\p{\strong{Status:} open. The maintainer decided on 2026-12-30 that the pattern is an error ([dec-2HQB](dec-2HQB)). \pr{1266} implements this and is not merged.}
 
 \p{\strong{Example.} An import gives the variant \code{\verb~|Green~} the name of a different variant of the same enumeration:}
 
@@ -22,13 +23,13 @@ fn same() -> i64 {
 }
 ~}
 
-\p{After \pr{1254}, the result is 2, and there is no message. The main branch at \code{\verb~|f66ed343~} and \code{\verb~|rustc~} give the result 1, because the import has priority in the two places.}
+\p{After \pr{1254} and before \pr{1266}, the result is 2, and there is no message. The main branch at \code{\verb~|f66ed343~} and \code{\verb~|rustc~} give the result 1, because the import has priority in the two places.}
 
 \p{\strong{Cause.} In a pattern, a variant of the type of the value has priority over an import ([dec-2HQB](dec-2HQB)). An expression has no value whose type can select the variant, so it uses the import.}
 
 \p{\strong{Scope.} The import must give a variant the name of a different variant of the same enumeration. If the two variants have different enumerations, the types are different, and the compiler reports an error.}
 
-\p{\strong{Possible solutions.}}
+\p{\strong{Possible solutions.} The first one is the decision:}
 
 \ul{
 \li{Report an error for a pattern in which the import and the variant of the type are different variants of one enumeration.}

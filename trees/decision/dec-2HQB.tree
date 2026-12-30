@@ -6,9 +6,10 @@
 \tag{language}
 \meta{status}{accepted}
 \meta{created}{2026-12-29}
+\meta{updated}{2026-12-30}
 \import{base-macros}
 
-\p{\strong{Status:} accepted. \pr{1254}, \pr{1255} and \pr{1264} implement it.}
+\p{\strong{Status:} accepted. \pr{1254}, \pr{1255}, \pr{1264} and \pr{1266} implement it.}
 
 \p{\strong{Context.} The parser used the first character of a name alone in a pattern. An uppercase name was a constructor, and each other name was a new variable. The first parser, in Haskell, had this rule (\pr{163}), and the Rust parser kept it (\pr{252}). No reason was written down. A parser does not know which names exist, thus \code{\verb~|match pair { (X, n) => n }~} was an error, although there is no constructor \code{\verb~|X~}.}
 
@@ -34,7 +35,9 @@ match X { Red => 0, green => size }    // two constructors
 
 \p{\strong{Two cases are errors.} The lookup uses the type that is known at the pattern. If the type is known only later and has a variant with this name, the compiler reports an error and asks for a type. The short form \code{\verb~|{ red }~} of a field always makes a variable. If \code{\verb~|red~} is a constructor for the value of the field, the compiler reports an error.}
 
-\p{\strong{An import has no priority over a variant of the type.} With \code{\verb~|import root::Color::Green as Red~}, the pattern \code{\verb~|Red~} for a \code{\verb~|Color~} selects \code{\verb~|Color::Red~}. Before \pr{1254}, it selected \code{\verb~|Color::Green~}.}
+\p{\strong{An import has no priority over a variant of the type.} With \code{\verb~|import root::Signal::Stop as Red~}, the pattern \code{\verb~|Red~} for a \code{\verb~|Color~} selects \code{\verb~|Color::Red~}.}
+
+\p{\strong{A name must not refer to two variants of one enumeration.} With \code{\verb~|import root::Color::Green as Red~}, the pattern \code{\verb~|Red~} for a \code{\verb~|Color~} is an error. In an expression, \code{\verb~|Red~} is \code{\verb~|Color::Green~}, because an expression has no value whose type can select the variant. Without the error, one name has two meanings in one function. A path, such as \code{\verb~|Color::Red~}, refers to one variant. \pr{1266} adds this error.}
 
 \p{\strong{Warnings.} A misspelled constructor is a new variable that agrees with each value. The compiler gives a warning for a new variable whose name starts with an uppercase letter. The short form of a field does not get this warning.}
 
@@ -42,4 +45,4 @@ match X { Red => 0, green => size }    // two constructors
 
 \p{\strong{Rejected alternative.} The rule of the first character finds a misspelled uppercase constructor as an error. But it makes the meaning of a program depend on the spelling, and it rejects valid names of variables.}
 
-\p{\strong{Open.} [prob-4XX7](prob-4XX7) describes the limits of the second warning. [prob-LOPQ](prob-LOPQ) shows a name that has two meanings in one function. [prob-RC05](prob-RC05) asks for the order for a name with fields.}
+\p{\strong{Open.} [prob-4XX7](prob-4XX7) describes the limits of the second warning. [prob-RC05](prob-RC05) asks for the order for a name with fields.}
