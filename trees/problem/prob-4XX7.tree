@@ -8,7 +8,7 @@
 \meta{created}{2026-12-29}
 \import{base-macros}
 
-\p{\strong{Status:} open. The draft \pr{1264} gives a warning.}
+\p{\strong{Status:} open. \pr{1264} gives a warning.}
 
 \p{\strong{Example.} \code{\verb~|other~} is a new variable, because \code{\verb~|Color~} has no variant with this name:}
 

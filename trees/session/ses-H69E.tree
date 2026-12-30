@@ -9,7 +9,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{This session reviewed the chain of \pr{1254} to \pr{1264} ([ses-4DX2](ses-4DX2), [ses-7SHH](ses-7SHH)) and made a list of the items that stay open. The chain gets no new pull request for these items. The work on them starts from the main branch, after the chain is merged.}
+\p{This session reviewed the chain of \pr{1254} to \pr{1264} ([ses-4DX2](ses-4DX2), [ses-7SHH](ses-7SHH)) and made a list of the items that stay open. The chain gets no new pull request for these items. The work on them starts from the main branch.}
 
 \p{\strong{A decision comes first.}}
 
@@ -36,4 +36,4 @@
 
 \p{\strong{A limit that stays.} [prob-4XX7](prob-4XX7): \pr{1264} gives a warning for a constructor with a lowercase name. The cases without a warning are in that tree.}
 
-\p{\strong{Not tested before the merge.} CI does not run for the pull requests of the chain, because their base is not the main branch. The chain was tested on x86-64 and ARM64 with Linux. macOS and Windows get their first test in the pull request into the main branch.}
+\p{\strong{Result of the merge.} \pr{1265} brought the chain into the main branch on 2026-12-29, one commit for each pull request. The CI passed on Linux (x86-64 and ARM64) and macOS, and the Windows tests passed with Wine. The benchmark suite did not run.}

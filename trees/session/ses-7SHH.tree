@@ -9,7 +9,7 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{\pr{1258}, \pr{1259}, \pr{1260}, \pr{1261}, \pr{1262} and \pr{1263} are draft pull requests in one chain. The chain stands on \pr{1264}, the top of the chain of [ses-4DX2](ses-4DX2). They implement [design-namespaces](design-namespaces) and change [design-import](design-import). The changelog entries are [log-ORZW](log-ORZW), [log-7O9W](log-7O9W) and [log-8Y5N](log-8Y5N).}
+\p{\pr{1258}, \pr{1259}, \pr{1260}, \pr{1261}, \pr{1262} and \pr{1263} are pull requests in one chain. \pr{1265} brought it into the main branch. The chain stands on \pr{1264}, the top of the chain of [ses-4DX2](ses-4DX2). They implement [design-namespaces](design-namespaces) and change [design-import](design-import). The changelog entries are [log-ORZW](log-ORZW), [log-7O9W](log-7O9W) and [log-8Y5N](log-8Y5N).}
 
 \p{\strong{Order.} The pull requests for definitions are below those for imports. The check of an import reads the list of definitions, which \pr{1259} adds.}
 
