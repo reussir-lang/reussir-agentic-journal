@@ -1,0 +1,37 @@
+\title{\code{\verb~|Null~} and \code{\verb~|NonNull~} alone are not constructors in a pattern}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. A solution needs a decision. The main branch at \code{\verb~|f66ed343~} and the top of the open pull requests at \code{\verb~|5de2f176~} have the same behavior.}
+
+\p{\strong{Example.} The compiler rejects this program:}
+
+\pre{\verb~|
+struct Leaf { n: i64 }
+
+fn empty(x: Nullable<Leaf>) -> i64 {
+    match x { Null => 1, _ => 2 }
+}
+~}
+
+\pre{\verb~|
+Error: cannot match constructor against `Nullable<Leaf>`
+~}
+
+\p{\code{\verb~|Nullable::Null~} is valid here. \code{\verb~|Null~} alone is valid after \code{\verb~|import core::intrinsic::nullable::Nullable::Null;~}.}
+
+\p{\strong{Why this is not consistent.} For an enumeration, a variant of the type of the value needs no path and no import ([dec-2HQB](dec-2HQB)). \code{\verb~|Nullable~} is a built-in type, and the lookup of its two constructors does not use the type of the value.}
+
+\p{\strong{Possible solutions.}}
+
+\ul{
+\li{Use the rule of an enumeration for \code{\verb~|Null~} and \code{\verb~|NonNull~} also.}
+\li{Keep the present rule, and let the error say that the pattern needs \code{\verb~|Nullable::~} or an import.}
+}

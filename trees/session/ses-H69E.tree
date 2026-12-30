@@ -1,0 +1,39 @@
+\title{Open items after the work on names and patterns}
+\taxon{Session}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{language}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{This session reviewed the chain of \pr{1254} to \pr{1264} ([ses-4DX2](ses-4DX2), [ses-7SHH](ses-7SHH)) and made a list of the items that stay open. The chain gets no new pull request for these items. The work on them starts from the main branch, after the chain is merged.}
+
+\p{\strong{A decision comes first.}}
+
+\ul{
+\li{[prob-LOPQ](prob-LOPQ): an import gives a variant the name of a different variant of the same enumeration. After \pr{1254}, a program can change its result without a message.}
+\li{[prob-RC05](prob-RC05): the order of an import and a variant for a name with fields, such as \code{\verb~|Red(x)~}.}
+\li{[prob-9F0P](prob-9F0P): the form of a floating-point pattern in HIR and MIR.}
+\li{[prob-4789](prob-4789): the rule for a generic type with a regional type argument.}
+\li{[prob-MSM9](prob-MSM9): \code{\verb~|Null~} alone in a pattern.}
+}
+
+\p{\strong{The solution is known or needs no decision about the language.}}
+
+\ul{
+\li{[prob-4789](prob-4789) and [prob-46I3](prob-46I3): regional parts of a variant. One change repairs the two for types that are not generic.}
+\li{[prob-GCF1](prob-GCF1): two variants, parameters or type parameters with the same name.}
+\li{[prob-TNLO](prob-TNLO): a public record that is missing from the package interface.}
+\li{[prob-I62V](prob-I62V): an import in the REPL.}
+\li{[prob-4DN4](prob-4DN4): an import that names nothing.}
+\li{[prob-Q9WN](prob-Q9WN): \code{\verb~|reussir-syntax~} stops at \code{\verb~|let let = 4~}.}
+\li{[prob-Q1W6](prob-Q1W6): memory reuse after a \code{\verb~|let~} with the only variant.}
+\li{[prob-Q470](prob-Q470): an incorrect warning after an error in a pattern.}
+}
+
+\p{\strong{A limit that stays.} [prob-4XX7](prob-4XX7): \pr{1264} gives a warning for a constructor with a lowercase name. The cases without a warning are in that tree.}
+
+\p{\strong{Not tested before the merge.} CI does not run for the pull requests of the chain, because their base is not the main branch. The chain was tested on x86-64 and ARM64 with Linux. macOS and Windows get their first test in the pull request into the main branch.}

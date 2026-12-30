@@ -1,0 +1,33 @@
+\title{An error in a pattern also gives the warning "unreachable match arm"}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. The main branch at \code{\verb~|f66ed343~} and the top of the open pull requests at \code{\verb~|5de2f176~} have the same behavior.}
+
+\p{\strong{Example.}}
+
+\pre{\verb~|
+enum [value] A { X, Y }
+enum [value] B { Z, W }
+
+fn number(a: A) -> i64 {
+    match a { B::Z => 1, _ => 2 }
+}
+~}
+
+\pre{\verb~|
+Error: constructor `B::Z` does not match `A`
+Warning: unreachable match arm
+~}
+
+\p{The error is correct. The warning is at the arm \code{\verb~|_ => 2~}, and it is not correct: this arm is necessary after the correction of the first arm.}
+
+\p{\strong{Cause.} After the error, \code{\verb~|check_ctor_pat~} in \code{\verb~|semi/pattern.rs~} uses \code{\verb~|_~} in place of the incorrect pattern. The first arm then agrees with each value, so the compiler does not reach the second arm.}
+
+\p{\strong{Possible solution.} Do not report unreachable arms after an arm with an error.}

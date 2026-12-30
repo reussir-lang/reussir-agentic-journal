@@ -1,0 +1,36 @@
+\title{Two variants, parameters or type parameters can have the same name}
+\taxon{Problem}
+\date{2026-12-29}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{language}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-29}
+\import{base-macros}
+
+\p{\strong{Status:} open. The main branch at \code{\verb~|f66ed343~} and the top of the open pull requests at \code{\verb~|5de2f176~} have the same behavior.}
+
+\p{\strong{Example.} The compiler accepts this program without a message:}
+
+\pre{\verb~|
+enum [value] Letter { A, A }
+
+fn last(x: i64, x: i64) -> i64 { x }      // `last(1, 2)` uses the second parameter
+
+fn first<T, T>(x: T) -> T { x }
+~}
+
+\p{\strong{Where a check is missing.}}
+
+\ul{
+\li{The variants of an enumeration. The second variant \code{\verb~|A~} has no pattern and no expression that refers to it.}
+\li{The parameters of a function and of a closure. The last parameter with the name hides the others.}
+\li{The type parameters of a function and of a record.}
+}
+
+\p{The compiler already reports two fields, two variables of a pattern, two variables of a \code{\verb~|while~} loop, and two methods or associated items with the same name. \pr{1259} reports two items of a module.}
+
+\p{\strong{Rust} rejects each of these programs, with the errors E0428, E0415 and E0403.}
+
+\p{\strong{Possible solution.} Report an error at the second name and show the first one, as \pr{1258} does for items. The checks for variants and type parameters can be where the names of an item are declared.}
