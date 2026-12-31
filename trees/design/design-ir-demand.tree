@@ -75,7 +75,7 @@
 
 \ul{
 \li{\strong{One builder.} It takes the names and the items from a \code{\verb~|Space~}. For the declarations of a file, the space is the file, and the first use of an item declares it. For a body, the space is the session, in which all items are declared. A body thus has the numbers of the session at once. The earlier second pass over each body, which changed the numbers, is removed.}
-\li{\strong{Text interfaces use the same code.} They make all bodies at the load, because the parser has them already. An error in a body is an error of the load.}
+\li{\strong{Text interfaces use the same code.} They make all bodies at the load, because the parser has them already. An error in a body is an error of the load. The load releases the text of the file after the parse, and each parsed body after its use. Thus a second session cannot use the same loaded interface.}
 \li{\strong{A body that names a missing item} gives an error at the first use of the function. The declarations have this check at the load.}
 \li{\strong{Features.} An interface has the \code{\verb~|#[requires]~} list of each function in the two forms. Before, the text form had it only for a function without a body, and the reader calculated the others from the bodies.}
 }
@@ -84,12 +84,14 @@
 
 \table{
 \tr{\th{Packages}\th{Binary, all bodies}\th{Binary, on demand}\th{Text, before}\th{Text, after}}
-\tr{\td{10}\td{23.4}\td{15.1}\td{56.4}\td{63.2}}
-\tr{\td{100}\td{108.5}\td{64.3}\td{256}\td{291}}
-\tr{\td{1000}\td{1060}\td{565}\td{2344}\td{2580}}
+\tr{\td{10}\td{24.0}\td{15.7}\td{56.7}\td{55.5}}
+\tr{\td{100}\td{109.1}\td{64.6}\td{254.5}\td{256.2}}
+\tr{\td{1000}\td{1065}\td{547}\td{2389}\td{2419}}
 }
 
-\p{\strong{The text load.} The new code is not the cause of the larger time. In the 2580 ms, the main loop of the generated parser takes 573 ms in place of 241 ms, and all other work takes 1983 ms in place of 2022 ms. The source of this loop did not change. The parser moves each token and each rule result as one enum, which has the size of the largest result. Its fields are written one by one and then read with wide loads, and the processor cannot forward such stores. The number of these failures is different in each build. \pr{1282} makes the enum smaller on the main branch, 112 bytes in place of 328. The parser then takes 19 to 24 percent less time in all eight build settings of a test.}
+\p{The peak memory for 1000 packages is 439 MiB in place of 726 MiB with binary interfaces, and 630 MiB in place of 730 MiB with text. A build that kept the texts (101 MiB) and the parsed bodies until the end of the compile needed 904 MiB.}
+
+\p{\strong{The time of the text load} changes from build to build. In three builds of this work, the main loop of the generated parser takes 1.2, 2.9 and 1.9 billion cycles, and its source did not change. The parser moves each token and each rule result as one enum, which has the size of the largest result. Its fields are written one by one and then read with wide loads, and the processor cannot forward such stores. The number of these failures is different in each build. \pr{1282} makes the enum smaller on the main branch, 112 bytes in place of 328. The parser then takes 19 to 24 percent less time in all eight build settings of a test.}
 }
 
 \subtree[design-ir-demand-items]{
@@ -116,12 +118,12 @@
 
 \table{
 \tr{\th{Packages}\th{Binary, bodies on demand}\th{Binary, items on demand}\th{Text, before}\th{Text, after}}
-\tr{\td{10}\td{15.3}\td{10.1}\td{62.7}\td{57.4}}
-\tr{\td{100}\td{64.3}\td{39.3}\td{290}\td{263}}
-\tr{\td{1000}\td{577}\td{317}\td{2620}\td{2412}}
+\tr{\td{10}\td{15.7}\td{10.0}\td{55.5}\td{55.1}}
+\tr{\td{100}\td{64.6}\td{39.5}\td{256}\td{252}}
+\tr{\td{1000}\td{547}\td{300}\td{2419}\td{2352}}
 }
 
-\p{The peak memory for 1000 packages is 204 MB in place of 435 MB. In the 317 ms, 48 percent of the instructions print the MIR. The load of the files, the checksums, the items and all lookups are together at most 15 percent. The lookups that find nothing are in this number.}
+\p{The peak memory for 1000 packages is 208 MiB in place of 439 MiB with binary interfaces, and 569 MiB in place of 630 MiB with text. With binary interfaces, 48 percent of the instructions print the MIR. The load of the files, the checksums, the items and all lookups are together at most 15 percent. The lookups that find nothing are in this number.}
 }
 
 \subtree[design-ir-demand-conditions]{

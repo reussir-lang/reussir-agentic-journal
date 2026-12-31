@@ -1,0 +1,20 @@
+\title{\code{\verb~|rrc~} reads and writes compressed interfaces, HIR and MIR}
+\taxon{Change}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1285}
+\import{base-macros}
+
+\p{Each place that reads a \code{\verb~|.hir~}, \code{\verb~|.rri~} or \code{\verb~|.mir~} file also reads a Zstandard file with this content. An output name that ends in \code{\verb~|.zst~} gives a compressed file, with the text or with the [binary form](design-ir-binary).}
+
+\pre{\verb~|
+rrc prog.rr --emit mir -o prog.mir.zst
+rrc prog.mir.zst -o prog.mlir
+~}
+
+\p{Files from the \code{\verb~|zstd~} tool work. The compiler finds the compression from the content and not from the name. The binary interface of \code{\verb~|std~} has 80,756 bytes in place of 175,014. See [the design](design-ir-binary-compressed). \pr{1285}.}

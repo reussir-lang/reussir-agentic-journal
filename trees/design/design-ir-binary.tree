@@ -9,7 +9,7 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} draft. The loader decodes the full file. The pull requests are \pr{1267} to \pr{1274}.}
+\p{\strong{Status:} draft. The pull requests are \pr{1267} to \pr{1274}, and \pr{1285} for compressed files.}
 
 \p{\code{\verb~|rrc~} writes three forms of a program that it can read again: the interface \code{\verb~|.rri~} ([design-rri](design-rri)), \code{\verb~|.hir~} and \code{\verb~|.mir~}. Each one is text. The parse of this text is most of the time to load an interface ([prob-UZ39](prob-UZ39)). A binary form of the same content is added beside the text. The text stays, and it stays the default.}
 
@@ -77,7 +77,41 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 
 \p{\code{\verb~|postcard~} writes an integer of the program as hexadecimal text, the form that the integer library gives. A special form would make the files 0.4 percent smaller.}
 
-\p{\strong{No compression.} A package archive or a cache can compress the file. \code{\verb~|zstd -3~} reduces \code{\verb~|std~} from 236 KB to 94 KB.}
+\p{The binary form itself has no compression. A file in each form can be [compressed as a whole](design-ir-binary-compressed).}
+}
+
+\subtree[design-ir-binary-compressed]{
+\title{Compressed files}
+
+\p{A \code{\verb~|.rri~}, \code{\verb~|.hir~} or \code{\verb~|.mir~} file can be one Zstandard file, with the text or the binary form as its content (\pr{1285}).}
+
+\pre{\verb~|
+rrc prog.rr --emit mir -o prog.mir.zst    # writes a compressed file
+rrc prog.mir.zst -o prog.mlir             # reads it
+zstd -dc prog.mir.zst                     # prints the MIR text
+~}
+
+\ul{
+\li{\strong{Input.} The first four bytes of a Zstandard frame are \code{\verb~|28 B5 2F FD~}. No text and no binary form starts with them. The compiler decompresses the file to memory, and then finds the form from the content. The name of the file has no effect. This applies to the input file, to the standard input and to \code{\verb~|--extern~}. For a different stage, a compressed file is an error.}
+\li{\strong{Output.} An output name that ends in \code{\verb~|.zst~} gives a compressed file. There is no option. The level is 3. The frame has the size of the content and no checksum, because the binary form has its own. Equal programs give equal bytes.}
+\li{\strong{The \code{\verb~|zstd~} tool.} The compiler reads its output at each level, also with a checksum and without the size of the content. A stream has no size.}
+\li{\strong{One level.} A compressed file in a compressed file is an error.}
+\li{\strong{\code{\verb~|rene~}} writes files that are not compressed, because they load faster.}
+}
+
+\p{\strong{The library} is the \code{\verb~|zstd~} crate. The functions of LLVM are not sufficient. The LLVM of the development shell has no zstd, and \code{\verb~|llvm::compression::zstd::decompress~} needs the size of the content. The LLVM for Windows has zstd and imported \code{\verb~|zstd.dll~}. Now the linker gives LLVM the copy of the crate, so \code{\verb~|rrc.exe~} has one copy and does not import the DLL. The Linux program has 0.88 MB more.}
+
+\p{One decompression context reads all interfaces of a compile. The table shows the compile of a small package to MIR on a Ryzen 9 9950X. The first row loads \code{\verb~|core~} and \code{\verb~|std~}, and the other rows load a set of generated packages.}
+
+\table{
+\tr{\th{Interfaces}\th{Bytes}\th{Time, ms}\th{Compressed, bytes}\th{Time, ms}}
+\tr{\td{\code{\verb~|core~} and \code{\verb~|std~}, binary}\td{207507}\td{4.74}\td{96650}\td{4.93}}
+\tr{\td{\code{\verb~|core~} and \code{\verb~|std~}, text}\td{1351490}\td{28.4}\td{225408}\td{28.9}}
+\tr{\td{1000 packages, binary}\td{16063545}\td{302}\td{7942735}\td{316}}
+\tr{\td{1000 packages, text}\td{103886176}\td{2296}\td{18540843}\td{2338}}
+}
+
+\p{The peak memory is equal for compressed files and other files: 208 MiB for 1000 binary interfaces, and 570 MiB for text. A file that is not compressed costs nothing more: the first row has 27.22 million instructions before and after the change, and 30.32 million with compressed files.}
 }
 
 \subtree[design-ir-binary-choice]{
