@@ -104,13 +104,14 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 \title{A file of a different compiler}
 
 \p{In six months, 57 commits changed the shape of the trees. \code{\verb~|postcard~} writes no names of fields, so a reader with a different shape can read wrong values. In a test with 52 of these changes, 42 gave an error and 5 gave a wrong program without a message. A binary file is thus for the compiler that wrote it, as \code{\verb~|.rmeta~} is in Rust. The text is the form to keep or to exchange.}
+
+\p{The reader refuses a file with a different format number or a different compiler version. This check is sufficient. \code{\verb~|rene~} builds the files again when the compiler changes (\pr{1247}).}
 }
 
 \subtree[design-ir-binary-open]{
 \title{Open}
 
 \ul{
-\li{\strong{How to know a different compiler.} The version \code{\verb~|0.1.0~} is equal for all builds between two releases. A hash of the sources of \code{\verb~|reussir-core~} in the header would refuse a file of each other build. It is not accepted.}
 \li{\strong{Load on demand.} A load that decodes only the items that the program uses needs changes in name resolution: [prob-UZ39](prob-UZ39).}
 \li{\strong{Type parameters by position.} The numbers of type parameters are different in each item, so \code{\verb~|Option<$0>~} and \code{\verb~|Option<$1>~} are two types. With a number that starts again in each item, \code{\verb~|std~} has 314 types and not 2056, and the file is 11 percent smaller.}
 }
