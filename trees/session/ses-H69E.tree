@@ -14,7 +14,7 @@
 \p{\strong{A decision comes first.}}
 
 \ul{
-\li{[prob-LOPQ](prob-LOPQ): an import gives a variant the name of a different variant of the same enumeration. After \pr{1254}, a program can change its result without a message. Decided on 2026-12-30: an error, in \pr{1266}.}
+\li{[prob-LOPQ](prob-LOPQ): an import gives a variant the name of a different variant of the same enumeration. After \pr{1254}, a program can change its result without a message. Decided on 2026-12-30: the import is an error, in \pr{1266}.}
 \li{[prob-RC05](prob-RC05): the order of an import and a variant for a name with fields, such as \code{\verb~|Red(x)~}.}
 \li{[prob-9F0P](prob-9F0P): the form of a floating-point pattern in HIR and MIR.}
 \li{[prob-4789](prob-4789): the rule for a generic type with a regional type argument.}

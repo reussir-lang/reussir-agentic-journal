@@ -9,7 +9,7 @@
 \meta{updated}{2026-12-30}
 \import{base-macros}
 
-\p{\strong{Status:} open. The maintainer decided on 2026-12-30 that the pattern is an error ([dec-2HQB](dec-2HQB)). \pr{1266} implements this and is not merged.}
+\p{\strong{Status:} open. The maintainer decided on 2026-12-30 that the import is an error ([design-namespaces-variants](design-namespaces-variants)). \pr{1266} implements this and is not merged.}
 
 \p{\strong{Example.} An import gives the variant \code{\verb~|Green~} the name of a different variant of the same enumeration:}
 
@@ -29,9 +29,10 @@ fn same() -> i64 {
 
 \p{\strong{Scope.} The import must give a variant the name of a different variant of the same enumeration. If the two variants have different enumerations, the types are different, and the compiler reports an error.}
 
-\p{\strong{Possible solutions.} The first one is the decision:}
+\p{\strong{Possible solutions.} The first one is the decision. It is the only one that does not need a rule for the uses of the name:}
 
 \ul{
+\li{Report an error for the import, because the enumeration already gives the name to a variant.}
 \li{Report an error for a pattern in which the import and the variant of the type are different variants of one enumeration.}
 \li{Give the import priority in a pattern if it refers to a variant of the type of the value.}
 \li{Keep the present rule.}

@@ -6,6 +6,7 @@
 \tag{language}
 \meta{status}{open}
 \meta{created}{2026-12-29}
+\meta{updated}{2026-12-30}
 \import{base-macros}
 
 \p{\strong{Status:} open. A solution needs a decision.}
@@ -38,4 +39,4 @@ fn same() -> i64 { let s = Square(5); match s { Square(n) => n, _ => 0 } }
 
 \p{\strong{Rust.} The import has priority, because a variant alone needs an import. Thus, the first program is an error, and the second program gives 5.}
 
-\p{[prob-LOPQ](prob-LOPQ) is the second program for a name alone.}
+\p{\strong{The second program is not relevant after \pr{1266}.} The import gives a variant the name of a different variant of the same enumeration, and the import is an error ([design-namespaces-variants](design-namespaces-variants)). Only the first program stays. There, the import refers to a different enumeration, so the two orders never select two variants of one type.}

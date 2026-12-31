@@ -1,4 +1,4 @@
-\title{A name in a pattern that refers to two variants of one enumeration is an error}
+\title{An import that gives a variant the name of a different variant is an error}
 \taxon{Change}
 \date{2026-12-30}
 \author{claude-opus-5-6}
@@ -12,14 +12,11 @@
 
 \p{\pr{1266}.}
 
-\p{\strong{Changed.} An import can give a variant the name of a different variant of the same enumeration. This name alone in a pattern for this enumeration is now an error. The error shows the import. [dec-2HQB](dec-2HQB) describes the rule.}
+\p{\strong{Changed.} An import must not give a variant the name of a different variant of the same enum. The import is now an error, and [design-namespaces-variants](design-namespaces-variants) describes the rule.}
 
 \pre{\verb~|
-import root::Color::Green as Red;
+import root::Color::Green as Red;    // error
 enum [value] Color { Red, Green }
-
-match color { Red => 1, _ => 2 }           // error
-match color { Color::Red => 1, _ => 2 }    // valid
 ~}
 
-\p{\strong{Effect on programs.} After \pr{1254}, the first \code{\verb~|match~} selected \code{\verb~|Color::Red~} without a message. Before \pr{1254}, it selected \code{\verb~|Color::Green~}.}
+\p{\strong{Effect on programs.} Before, the import was valid. After \pr{1254}, \code{\verb~|Red~} was \code{\verb~|Color::Green~} in an expression and \code{\verb~|Color::Red~} in a pattern, without a message.}

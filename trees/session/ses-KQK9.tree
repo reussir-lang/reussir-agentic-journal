@@ -1,4 +1,4 @@
-\title{An error for a name that refers to two variants}
+\title{An error for an import with the name of a different variant}
 \taxon{Session}
 \date{2026-12-30}
 \author{claude-opus-5-6}
@@ -9,8 +9,8 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{\pr{1266} on the branch \code{\verb~|names/variant-import-clash~} implements the decision about [prob-LOPQ](prob-LOPQ), the first item of [ses-H69E](ses-H69E). It changes [dec-2HQB](dec-2HQB). The changelog entry is [log-DPVY](log-DPVY).}
+\p{\pr{1266} on the branch \code{\verb~|names/variant-import-clash~} implements the decision about [prob-LOPQ](prob-LOPQ), the first item of [ses-H69E](ses-H69E). It adds [design-namespaces-variants](design-namespaces-variants). The changelog entry is [log-DPVY](log-DPVY).}
 
-\p{\strong{The maintainer selected the error.} The alternative was the rule of Rust: the import has priority in the pattern if it refers to a variant of the type of the value.}
+\p{\strong{The error is at the import.} The first form of \pr{1266} reported the error at each pattern that used the name. The maintainer decided on a simpler rule: the import and the definition of the enum already have a conflict. The pattern then needs no check, and the rule includes names with fields, such as \code{\verb~|Red(x)~}.}
 
-\p{\strong{Not in this change.} [prob-RC05](prob-RC05): a name with fields. There, the import has priority in the expression and in the pattern, so the name has one meaning.}
+\p{\strong{The rule of Rust was the alternative.} There, the import has priority in the pattern.}

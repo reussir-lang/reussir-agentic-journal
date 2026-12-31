@@ -9,7 +9,7 @@
 \meta{updated}{2026-12-30}
 \import{base-macros}
 
-\p{\strong{Status:} accepted. \pr{1254}, \pr{1255}, \pr{1264} and \pr{1266} implement it.}
+\p{\strong{Status:} accepted. \pr{1254}, \pr{1255} and \pr{1264} implement it.}
 
 \p{\strong{Context.} The parser used the first character of a name alone in a pattern. An uppercase name was a constructor, and each other name was a new variable. The first parser, in Haskell, had this rule (\pr{163}), and the Rust parser kept it (\pr{252}). No reason was written down. A parser does not know which names exist, thus \code{\verb~|match pair { (X, n) => n }~} was an error, although there is no constructor \code{\verb~|X~}.}
 
@@ -37,7 +37,7 @@ match X { Red => 0, green => size }    // two constructors
 
 \p{\strong{An import has no priority over a variant of the type.} With \code{\verb~|import root::Signal::Stop as Red~}, the pattern \code{\verb~|Red~} for a \code{\verb~|Color~} selects \code{\verb~|Color::Red~}.}
 
-\p{\strong{A name must not refer to two variants of one enumeration.} With \code{\verb~|import root::Color::Green as Red~}, the pattern \code{\verb~|Red~} for a \code{\verb~|Color~} is an error. In an expression, \code{\verb~|Red~} is \code{\verb~|Color::Green~}, because an expression has no value whose type can select the variant. Without the error, one name has two meanings in one function. A path, such as \code{\verb~|Color::Red~}, refers to one variant. \pr{1266} adds this error.}
+\p{\strong{An import cannot make two variants of one enumeration have the same name.} With \code{\verb~|import root::Color::Green as Red~}, the name \code{\verb~|Red~} would be \code{\verb~|Color::Green~} in an expression and \code{\verb~|Color::Red~} in a pattern. The import is an error ([design-namespaces-variants](design-namespaces-variants)), so a pattern does not need a rule for this case.}
 
 \p{\strong{Warnings.} A misspelled constructor is a new variable that agrees with each value. The compiler gives a warning for a new variable whose name starts with an uppercase letter. The short form of a field does not get this warning.}
 

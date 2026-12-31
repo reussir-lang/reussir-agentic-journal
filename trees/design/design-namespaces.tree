@@ -7,6 +7,7 @@
 \tag{language}
 \meta{status}{accepted}
 \meta{created}{2026-12-29}
+\meta{updated}{2026-12-30}
 \import{base-macros}
 
 \p{\strong{Status:} accepted. The pull requests \pr{1258} and those above it in the same stack implement it.}
@@ -50,6 +51,26 @@ note: the trait and the enum are both in the type namespace
 \p{The names that the imports of a file give follow the same rule; see [the section on clashes of imports](design-import-clashes).}
 
 \p{The names of the prelude are not in the list. A module can define a record with the name of a prelude type, and the record has precedence there.}
+}
+
+\subtree[design-namespaces-variants]{
+\title{An import and the variants of an enum}
+
+\p{An enum gives names to its variants. An import must not give one of these names to a different variant of the same enum:}
+
+\pre{\verb~|
+import root::Color::Green as Red;    // error
+enum [value] Color { Red, Green }
+~}
+
+\pre{\verb~|
+the name `Red` is defined more than once
+note: the import gives this name to `Color::Green`, but the enum `Color` has a variant `Red`
+~}
+
+\p{A pattern finds a variant by the type of the value, and an expression finds it through the import ([dec-2HQB](dec-2HQB)). Without this rule, one name can refer to two variants of one enum. The error is at the import, thus it does not depend on the uses of the name. \pr{1266} implements the rule.}
+
+\p{An import of a variant of a different enum is valid. The types are different, so an incorrect use is a type error.}
 }
 
 \subtree[design-namespaces-implementation]{
