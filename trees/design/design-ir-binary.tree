@@ -37,14 +37,14 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 
 \ol{
 \li{Eight fixed bytes that show the kind of the file. The first byte is not valid UTF-8 text, so the reader finds the form from the content.}
-\li{The number of the binary format, the length of the header, the length of the body, and a checksum (xxh3, 64 bits) of all other bytes.}
+\li{The number of the binary format, the length of the header, the length of the body, and a checksum (BLAKE3) of all other bytes.}
 \li{The header: interface, HIR or MIR; the name of the package; the compiler that wrote the file. It has the same form in all formats, so that the message about an old file can name its compiler. A reader can read the header without the body.}
 \li{The body.}
 }
 
 \p{A source position is the length and the difference from the start of the position before it. Most positions need two bytes.}
 
-\p{\strong{Damaged files.} \code{\verb~|postcard~} finds only some errors: without a checksum, 15 to 28 percent of the changes of one byte in \code{\verb~|core~} gave a different program without a message. The reader thus compares the checksum first. The cost for 1000 files is 5.6 ms, with the read of the files. A wrong length or position is an error, not a panic, and it cannot make a large allocation.}
+\p{\strong{Damaged files.} \code{\verb~|postcard~} finds only some errors: without a checksum, 15 to 28 percent of the changes of one byte in \code{\verb~|core~} gave a different program without a message. The reader thus compares the checksum first. For 1002 interfaces with 36 MB, the checksum takes 5.3 ms. A wrong length or position is an error, not a panic, and it cannot make a large allocation.}
 
 \p{\code{\verb~|postcard~} writes an integer of the program as hexadecimal text, the form that the integer library gives. A special form would make the files 0.4 percent smaller.}
 
@@ -78,21 +78,21 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 \subtree[design-ir-binary-result]{
 \title{Result}
 
-\p{These are the numbers of the implementation, on a Ryzen 9 9950X with one core. A time is the median of at least 200 loads, from the bytes in memory to the HIR. "Before" is the compiler without the tables in the tree. The hash in the header came after these measurements. It adds 19 bytes to a text interface and 38 bytes to a binary one.}
+\p{These are the numbers of the implementation, on a Ryzen 9 9950X with one core. A time is the median of at least 200 loads, from the bytes in memory to the HIR. "Before" is the compiler without the tables in the tree.}
 
 \table{
 \tr{\th{Interface}\th{Text, bytes}\th{Binary, bytes}\th{Text before, ms}\th{Text, ms}\th{Binary, ms}}
-\tr{\td{\code{\verb~|core~}}\td{66985}\td{31711}\td{1.33}\td{1.22}\td{0.22}}
-\tr{\td{\code{\verb~|std~}}\td{1316648}\td{227584}\td{24.8}\td{20.0}\td{2.09}}
+\tr{\td{\code{\verb~|core~}}\td{67004}\td{31773}\td{1.33}\td{1.22}\td{0.22}}
+\tr{\td{\code{\verb~|std~}}\td{1316667}\td{227646}\td{24.8}\td{20.0}\td{2.06}}
 }
 
 \p{This is the time of the full command that writes the interface of a package. The dependencies are generated packages, and the program uses few items of each one. A time is the median of three runs.}
 
 \table{
 \tr{\th{Dependencies}\th{Text, bytes}\th{Binary, bytes}\th{Text before, ms}\th{Text, ms}\th{Binary, ms}}
-\tr{\td{10}\td{2967524}\td{654863}\td{80}\td{71}\td{29}}
-\tr{\td{100}\td{15478506}\td{3778243}\td{399}\td{345}\td{129}}
-\tr{\td{1000}\td{141546213}\td{35656584}\td{3700}\td{3225}\td{1254}}
+\tr{\td{10}\td{2967524}\td{655379}\td{81}\td{69}\td{28}}
+\tr{\td{100}\td{15478506}\td{3782629}\td{412}\td{361}\td{134}}
+\tr{\td{1000}\td{141546213}\td{35699670}\td{3639}\td{3176}\td{1270}}
 }
 
 \p{The memory of the command does not change: 852 MiB before and 842 MiB with the binary form, for 1000 dependencies. The HIR of all items stays in memory, and only a [load on demand](prob-UZ39-demand) can reduce it.}
@@ -108,10 +108,10 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 \p{The header names the compiler with its version and a hash:}
 
 \pre{\verb~|
-rrc 0.1.0 (88b107eb5aad3b6a)
+rrc 0.1.0 (fe3c547a60491147)
 ~}
 
-\p{The version is equal for all builds between two releases, so the hash shows a different build. It is the xxh3 hash (64 bits) of the source files of \code{\verb~|reussir-core~}, which has the trees, the printers and the readers. The build script calculates it from the relative path and the content of each file, in a fixed order. The hash does not include the \code{\verb~|rrc~} program, the Git revision, the time or an absolute path. Thus a build does not depend on its own output, and equal sources give an equal hash on each machine.}
+\p{The version is equal for all builds between two releases, so the hash shows a different build. It is the first 16 digits of the BLAKE3 hash of the source files of \code{\verb~|reussir-core~}, which has the trees, the printers and the readers. The build script calculates it from the relative path and the content of each file, in a fixed order. The hash does not include the \code{\verb~|rrc~} program, the Git revision, the time or an absolute path. Thus a build does not depend on its own output, and equal sources give an equal hash on each machine.}
 
 \p{The reader of the binary form refuses a file with a different format number or a different compiler name. A change of \code{\verb~|reussir-core~} thus makes the old binary files unusable, also when it does not change the trees. A change of a different crate does not. The text has the same compiler name in the header of an interface, but its reader compares only the format number.}
 }
