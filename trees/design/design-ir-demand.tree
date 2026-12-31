@@ -10,7 +10,7 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} accepted by the maintainer on 2026-12-31, as a stack of draft pull requests. The compiler has none of it yet. A prototype has all parts of the file, but not the list of features of each function.}
+\p{\strong{Status:} accepted by the maintainer on 2026-12-31, as a stack of draft pull requests. The form of the file is in \pr{1274}. The loader still decodes all items. A prototype has all parts.}
 
 \p{A program uses few items of each package, but \code{\verb~|rrc~} loads all of them ([prob-UZ39](prob-UZ39-many)). In this design, the loader decodes an item when the compiler asks for it. It extends the [binary form](design-ir-binary).}
 

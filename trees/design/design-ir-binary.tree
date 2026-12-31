@@ -9,11 +9,11 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} draft. The first version decodes the full file. The pull requests are \pr{1267} to \pr{1273}.}
+\p{\strong{Status:} draft. The loader decodes the full file. The pull requests are \pr{1267} to \pr{1274}.}
 
 \p{\code{\verb~|rrc~} writes three forms of a program that it can read again: the interface \code{\verb~|.rri~} ([design-rri](design-rri)), \code{\verb~|.hir~} and \code{\verb~|.mir~}. Each one is text. The parse of this text is most of the time to load an interface ([prob-UZ39](prob-UZ39)). A binary form of the same content is added beside the text. The text stays, and it stays the default.}
 
-\p{The binary form uses \code{\verb~|postcard~}, a \code{\verb~|serde~} format with a written specification. It is one value: the tables, and then the items.}
+\p{The binary form uses \code{\verb~|postcard~}, a \code{\verb~|serde~} format with a written specification. The body of HIR and MIR is one value: the tables, and then the items. The body of an interface has [an index](design-ir-binary-interface).}
 
 \subtree[design-ir-binary-tables]{
 \title{Tables}
@@ -25,11 +25,39 @@ pub fn #std::option::is_some<$0 (T)>(v0 (x): [shared] #std::option::Option<$0>) 
 pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) -> bool { .. }
 ~}
 
-\p{The path \code{\verb~|std::option::Option~} occurs in each signature, and in the type of each expression that has this type. The parsed tree thus has three tables: names, types and tokens of string literals. It refers to an entry by its position. A type refers to its parts in the same way, and only to types before it in the table.}
+\p{The path \code{\verb~|std::option::Option~} occurs in each signature, and in the type of each expression that has this type. The parsed tree thus has four tables: names, paths, types and tokens of string literals. It refers to an entry by its position. A type refers to its parts in the same way, and only to types before it in the table.}
 
-\p{The text and the binary form have one tree and one builder. The text parser fills the tables, and the decoder reads them. The builder makes each type one time. In the text the tables do not exist: the printers and the grammar are the same as before.}
+\p{\strong{A path is its parent and its last segment.} The two functions above add only one name and one path each.}
+
+\p{\strong{A type parameter is its position in the list of its item.} The parameters of a trait method come after those of the trait. Thus \code{\verb~|Option<$0>~} and \code{\verb~|Option<$1>~} are one type, and \code{\verb~|std~} has 314 types and not 2056. The item keeps the numbers of its parameters, so the text does not change.}
+
+\p{The text and the binary form have one tree and one builder. The text parser fills the tables, and the decoder reads them. The builder makes a type without a type parameter one time for the file, and a type with one again for each item. In the text the tables do not exist: the printers and the grammar are the same as before.}
 
 \p{\strong{Why the tree has the positions.} In a test, the decoder read the tables and made the tree without positions, with a copy of each name and type. The file was equal, but the load of \code{\verb~|std~} took 5.8 ms. With the positions it takes 2.3 ms.}
+}
+
+\subtree[design-ir-binary-interface]{
+\title{The body of an interface}
+
+\p{A reader can get one item from an interface and does not decode the others. The body has these parts, in this order:}
+
+\ol{
+\li{The names, the paths and the types.}
+\li{The records, the traits, the signatures of the functions and the impls. Each kind has a table in the order of the text, and an index.}
+\li{The names of the methods and constants of all traits, each with the number of its trait.}
+\li{The bodies of the functions. A signature has the position of its body.}
+\li{All other parts, as one value.}
+}
+
+\p{A table has the end of each entry and then the entries. Numbers have the smallest width, 1 to 4 bytes, that holds the largest one. The reader uses the numbers in place.}
+
+\p{\strong{The index} has the hashes of the paths in increasing order, and the item number of each hash. The hash is the upper half of xxh3 with 64 bits. The key of an impl is the path of the trait and the path of the record. The second path is empty for a type that is not a record. The reader compares the path of each item that it finds. [The search](design-ir-demand-index) starts at the position that is proportional to the hash.}
+
+\p{\strong{One index for each kind.} The compiler always asks for a path and a kind. One index for all kinds needs the kind and the visibility in each row.}
+
+\p{\strong{HIR and MIR have no index.} A command always reads them in full.}
+
+\p{The loader of the compiler does not use the index yet. It reads the tables in their order.}
 }
 
 \subtree[design-ir-binary-file]{
@@ -97,6 +125,15 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 
 \p{The memory of the command does not change: 852 MiB before and 842 MiB with the binary form, for 1000 dependencies. The HIR of all items stays in memory, and only a [load on demand](prob-UZ39-demand) can reduce it.}
 
+\p{These tables are for \pr{1273}. The parts of \pr{1274} change them as follows. A load is the read of the file and the HIR builder. The binary form of all items loads 5 to 11 percent slower, because the builder makes the text of each path from its segments, and makes a type with a type parameter again for each item. In return, a reader can get a single item.}
+
+\table{
+\tr{\th{Interface}\th{Binary before, bytes}\th{Binary, bytes}\th{Text before, ms}\th{Text, ms}\th{Binary before, ms}\th{Binary, ms}}
+\tr{\td{\code{\verb~|core~}}\td{31773}\td{31284}\td{1.21}\td{1.19}\td{0.24}\td{0.26}}
+\tr{\td{\code{\verb~|std~}}\td{227646}\td{186365}\td{19.7}\td{19.0}\td{1.67}\td{1.76}}
+\tr{\td{1002 interfaces}\td{35690029}\td{31501275}\td{2295}\td{2235}\td{287}\td{320}}
+}
+
 \p{Each of 192 files of a test corpus gives the same text again after a change to the binary form and back. The binary files are equal on x86-64 and ARM64.}
 }
 
@@ -120,7 +157,7 @@ rrc 0.1.0 (fe3c547a60491147)
 \title{Open}
 
 \ul{
-\li{\strong{Load on demand.} A load that decodes only the items that the program uses needs changes in name resolution: [prob-UZ39](prob-UZ39).}
-\li{\strong{Type parameters by position.} The numbers of type parameters are different in each item, so \code{\verb~|Option<$0>~} and \code{\verb~|Option<$1>~} are two types. With a number that starts again in each item, \code{\verb~|std~} has 314 types and not 2056, and the file is 11 percent smaller.}
+\li{\strong{Load on demand.} The file has the index, but the loader decodes all items: [design-ir-demand](design-ir-demand).}
+\li{\strong{Features of a function.} An interface shows the features that a function without a body needs. For a function with a body, the compiler examines the body.}
 }
 }
