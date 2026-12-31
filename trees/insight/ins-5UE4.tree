@@ -1,0 +1,13 @@
+\title{A LALRPOP parser moves its largest rule result with each token}
+\taxon{Insight}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{performance}
+\import{base-macros}
+
+\p{Source: \pr{1282}, found in [the session](ses-XE8F). Measured with LALRPOP and rustc nightly 2026-08-31 on a Ryzen 9 9950X on 2026-12-31.}
+\p{LALRPOP makes one enum for all tokens and all rule results of a grammar. Its size is that of the largest result. For the HIR grammar it had 328 bytes, so each shift moved 344 bytes with \code{\verb~|memmove~}, also for a comma. The parser writes the fields one by one immediately before the move. The move reads them with wide loads, and the processor cannot forward small stores to a wide load.}
+\p{The number of these failures is different in each build of the same source. Thus one measured build does not show if a change of the parser is good. Compare builds with different numbers of codegen units and with different LTO settings.}
+\p{Return a large result in a \code{\verb~|Box~}. This command shows the size of the enum: \code{\verb~|cargo rustc -p reussir-core --lib -- -Zprint-type-sizes~}, in the line with \code{\verb~|__Symbol~}. With 112 bytes, the parser takes 19 to 24 percent less time in all eight settings. The MIR grammar has the same condition, with 256 bytes, and is not changed.}

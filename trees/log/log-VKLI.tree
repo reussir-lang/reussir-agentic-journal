@@ -1,0 +1,26 @@
+\title{\code{\verb~|rene~} writes binary interfaces, and \code{\verb~|rrc~} loads only the items that a program uses}
+\taxon{Change}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler}
+\tag{rene}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1284}
+\import{base-macros}
+
+\p{\code{\verb~|rene~} writes the interface of each dependency in the [binary form](design-ir-binary). From a binary interface, \code{\verb~|rrc~} makes a type, a trait, an impl or a function at its [first use](design-ir-demand-items). Before, it made all items of all packages for each compile.}
+
+\pre{\verb~|
+rrc build/dev/deps/util.rri --emit rri -o -        # prints the text of an interface
+~}
+
+\p{A small program with 1000 packages compiles to MIR in 317 ms, and in 2412 ms with text interfaces. A build with \code{\verb~|std~} and \code{\verb~|regex~} after an edit in one file takes 468 ms in place of 499 ms. The interfaces of the two packages have 194 kB in place of 1355 kB.}
+
+\p{\strong{An interface has only the items of its own package} (\pr{1276}). Before, it also had items of its dependencies. Give \code{\verb~|rrc~} all dependencies with \code{\verb~|--extern~}, also those that only a different package uses. \code{\verb~|rene~} does this.}
+
+\p{\strong{The numbers of type parameters} in a HIR dump and in a text interface start at \code{\verb~|$0~}, also if the package has dependencies.}
+
+\p{The pull requests are \pr{1274}, \pr{1276}, \pr{1281}, \pr{1283} and \pr{1284}.}

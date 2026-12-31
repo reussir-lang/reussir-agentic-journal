@@ -108,6 +108,8 @@
 
 \p{\strong{The order.} The id of an item depends on the order of the requests. Thus no output uses it: a sort of traits uses the order of the packages and the order in the file, and a HIR dump has its own numbers for the type parameters of other packages.}
 
+\p{\strong{A damaged interface} gives an error at the load, or at the first use of an item. The fuzz target gives each damaged interface to the checker.}
+
 \p{\strong{Text interfaces} use the same code, but the load makes all items. Thus the text load is the full load to compare with. The corpus and the generated sets give the same MIR with the two forms, and the same HIR.}
 
 \p{The table shows the compile of the same small package as above. The numbers are milliseconds.}
