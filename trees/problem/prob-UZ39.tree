@@ -10,7 +10,7 @@
 \meta{updated}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} open. The binary form of [design-ir-binary](design-ir-binary) removes most of this time, as an option: \code{\verb~|std~} loads in 2.1 ms and not in 24.8 ms. The text stays the default of \code{\verb~|rrc~}. The load on demand is accepted, and not implemented yet.}
+\p{\strong{Status:} open until the draft pull requests are merged. The [binary form](design-ir-binary) removes most of this time: \code{\verb~|std~} loads in 2.1 ms and not in 24.8 ms. It is [the default](dec-YOHH) with \pr{1284}. The [load on demand](design-ir-demand) is in \pr{1281} and \pr{1283}.}
 
 \p{An \code{\verb~|.rri~} file is textual HIR: [the design of the interface](design-rri). Each run of \code{\verb~|rrc~} parses the full text of each dependency, also when it uses few items.}
 

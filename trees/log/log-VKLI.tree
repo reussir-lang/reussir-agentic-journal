@@ -14,7 +14,7 @@
 \p{\code{\verb~|rene~} writes the interface of each dependency in the [binary form](design-ir-binary). From a binary interface, \code{\verb~|rrc~} makes a type, a trait, an impl or a function at its [first use](design-ir-demand-items). Before, it made all items of all packages for each compile.}
 
 \pre{\verb~|
-rrc build/dev/deps/util.rri --emit rri -o -        # prints the text of an interface
+rrc build/dev/deps/util.rri --emit rri --ir-format text -o -      # prints the text of an interface
 ~}
 
 \p{A small program with 1000 packages compiles to MIR in 317 ms, and in 2412 ms with text interfaces. A build with \code{\verb~|std~} and \code{\verb~|regex~} after an edit in one file takes 468 ms in place of 499 ms. The interfaces of the two packages have 194 kB in place of 1355 kB.}

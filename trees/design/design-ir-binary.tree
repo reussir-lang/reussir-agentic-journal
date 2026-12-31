@@ -9,9 +9,9 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} draft. The pull requests are \pr{1267} to \pr{1274}, and \pr{1285} for compressed files.}
+\p{\strong{Status:} draft. The pull requests are \pr{1267} to \pr{1274}, \pr{1284} for the default, and \pr{1285} for compressed files.}
 
-\p{\code{\verb~|rrc~} writes three forms of a program that it can read again: the interface \code{\verb~|.rri~} ([design-rri](design-rri)), \code{\verb~|.hir~} and \code{\verb~|.mir~}. Each one is text. The parse of this text is most of the time to load an interface ([prob-UZ39](prob-UZ39)). A binary form of the same content is added beside the text. The text stays, and it stays the default.}
+\p{\code{\verb~|rrc~} writes three forms of a program that it can read again: the interface \code{\verb~|.rri~} ([design-rri](design-rri)), \code{\verb~|.hir~} and \code{\verb~|.mir~}. Each one has a text form and a binary form with the same content. The binary form is [the default](dec-YOHH), because the parse of the text is most of the time to load a text interface ([prob-UZ39](prob-UZ39)). \code{\verb~|--ir-format text~} writes the text.}
 
 \p{The binary form uses \code{\verb~|postcard~}, a \code{\verb~|serde~} format with a written specification. The body of HIR and MIR is one value: the tables, and then the items. The body of an interface has [an index](design-ir-binary-interface).}
 
@@ -88,7 +88,7 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 \pre{\verb~|
 rrc prog.rr --emit mir -o prog.mir.zst    # writes a compressed file
 rrc prog.mir.zst -o prog.mlir             # reads it
-zstd -dc prog.mir.zst                     # prints the MIR text
+zstd -d prog.mir.zst                      # gives the binary file prog.mir
 ~}
 
 \ul{

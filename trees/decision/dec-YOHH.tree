@@ -1,0 +1,29 @@
+\title{The binary form is the default output for \code{\verb~|hir~}, \code{\verb~|rri~} and \code{\verb~|mir~}}
+\taxon{Decision}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{accepted}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} accepted. \pr{1284} implements it.}
+
+\p{\strong{Context.} \code{\verb~|rrc~} writes these three stages as text or in the [binary form](design-ir-binary). The text was the default, and thus \code{\verb~|rene~} needed two arguments for each interface. The usual reader of these files is \code{\verb~|rrc~}, which reads the binary form faster. The text is for persons and for text tools.}
+
+\p{\strong{Decision.} \code{\verb~|--emit hir~}, \code{\verb~|--emit rri~} and \code{\verb~|--emit mir~} write the binary form, to a file and to stdout. \code{\verb~|--ir-format text~} writes the text. The content shows the form of an input, so no command that reads a file changes.}
+
+\pre{\verb~|
+rrc prog.rr --emit mir -o prog.mir                     # binary
+rrc prog.mir --emit mir --ir-format text -o -          # prints it as text
+~}
+
+\p{\strong{Consequences.}}
+\ul{
+\li{A tool that reads the output as text must give the option. This includes \code{\verb~|FileCheck~}, \code{\verb~|grep~} and \code{\verb~|diff~}.}
+\li{\strong{A test.} The \code{\verb~|RUN~} line of a test shows the option if the test reads the output as text. This is important for a test that only has \code{\verb~|CHECK-NOT~}, or that only looks for a name: it can also pass on binary data, and then it tests nothing. A test in which only \code{\verb~|rrc~} reads the file has no option, and thus tests the binary form.}
+\li{\code{\verb~|--ir-format~} for a different stage is an error. A command without the option is correct for each stage.}
+\li{\code{\verb~|rene~} gives no option.}
+\li{To write the binary form takes more time: 108 ms in place of 88 ms for the interface of \code{\verb~|std~}. \code{\verb~|rrc~} prints the text, parses it, and then encodes it. A compile that loads \code{\verb~|core~} and \code{\verb~|std~} saves 24 ms each time (4.7 ms in place of 28.4 ms).}
+}

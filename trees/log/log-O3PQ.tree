@@ -10,7 +10,7 @@
 \meta{pr}{1285}
 \import{base-macros}
 
-\p{Each place that reads a \code{\verb~|.hir~}, \code{\verb~|.rri~} or \code{\verb~|.mir~} file also reads a Zstandard file with this content. An output name that ends in \code{\verb~|.zst~} gives a compressed file, with the text or with the [binary form](design-ir-binary).}
+\p{Each place that reads a \code{\verb~|.hir~}, \code{\verb~|.rri~} or \code{\verb~|.mir~} file also reads a Zstandard file with this content. An output name that ends in \code{\verb~|.zst~} gives a compressed file. Its content is the [binary form](design-ir-binary), or the text with \code{\verb~|--ir-format text~}.}
 
 \pre{\verb~|
 rrc prog.rr --emit mir -o prog.mir.zst

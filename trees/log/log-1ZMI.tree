@@ -1,4 +1,4 @@
-\title{\code{\verb~|rrc~} can write interfaces, HIR and MIR in a binary form}
+\title{\code{\verb~|rrc~} writes interfaces, HIR and MIR in a binary form}
 \taxon{Change}
 \date{2026-12-31}
 \author{claude-opus-5-6}
@@ -10,15 +10,15 @@
 \meta{pr}{1272}
 \import{base-macros}
 
-\p{The option \code{\verb~|--ir-format binary~} writes \code{\verb~|hir~}, \code{\verb~|rri~} and \code{\verb~|mir~} in a [binary form](design-ir-binary). The first bytes of a file show its form, so \code{\verb~|rrc~} reads the two forms without an option. The text stays the default, and \code{\verb~|rene~} does not change.}
+\p{\code{\verb~|--emit hir~}, \code{\verb~|--emit rri~} and \code{\verb~|--emit mir~} write a [binary form](design-ir-binary), to a file and to stdout. This is [the new default](dec-YOHH). Add \code{\verb~|--ir-format text~} to each command whose output a person or a text tool reads. The first bytes of a file show its form, so \code{\verb~|rrc~} reads the two forms without an option.}
 
 \pre{\verb~|
-rrc --package-root core --package-name core --emit rri --ir-format binary -o core.rri
-rrc core.rri --emit rri -o -        # prints the text of the interface
+rrc --package-root core --package-name core --emit rri -o core.rri
+rrc core.rri --emit rri --ir-format text -o -      # prints the text of the interface
 ~}
 
 \p{The file of \code{\verb~|std~} is 5.8 times smaller than the text, and it loads 12 times faster. Only a compiler with the same version and the same sources of \code{\verb~|reussir-core~} can read a binary file. The header of an interface, also as text, shows the two: \code{\verb~|producer "rrc 0.1.0 (fe3c547a60491147)"~}. The text form also loads faster than before: 20 percent for \code{\verb~|std~}.}
 
 \p{Three defects of the text form are corrected (\pr{1267}). A file that \code{\verb~|rrc~} reads and prints again now has the same text.}
 
-\p{The pull requests are \pr{1267} to \pr{1273}.}
+\p{The pull requests are \pr{1267} to \pr{1273}, and \pr{1284} for the default.}
