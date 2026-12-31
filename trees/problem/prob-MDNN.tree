@@ -27,3 +27,5 @@
 \p{\strong{Cost.} For a program with 1000 dependencies, the command that writes its interface takes 3.73 s and 885 MiB. Without the repeated items it takes 2.64 s and 660 MiB (Ryzen 9 9950X, text form).}
 
 \p{\strong{Open.} Without the repeated items, a direct call of \code{\verb~|rrc~} must also give all transitive dependencies. This is a change for a user who calls \code{\verb~|rrc~} without \code{\verb~|rene~}.}
+
+\p{In a test, a call named only a package that uses \code{\verb~|std~}, without \code{\verb~|core~} and \code{\verb~|std~}. With the interface of today it has no error. Without the repeated items, \code{\verb~|rrc~} panics (\code{\verb~|every trait-namespace def has a TraitDb entry~} in \code{\verb~|semi/ctxt.rs~}). The change thus also needs an error that names the missing package.}
