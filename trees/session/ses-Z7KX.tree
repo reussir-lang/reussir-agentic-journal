@@ -1,0 +1,21 @@
+\title{A binary form for interfaces, HIR and MIR}
+\taxon{Session}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{performance}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{This session compared binary forms for the three serialized forms of a program, and implemented one. The design and the comparison are in [design-ir-binary](design-ir-binary).}
+
+\ul{
+\li{\strong{Text round trip (\pr{1267}, \pr{1268}).} A test corpus of 192 files showed that a second print of a file changed it. The causes were a wrong file for items of dependencies, the order of the strings, three names that the reader refused, and generic parameters with numbers in the order of a hash map.}
+\li{\strong{Tables (\pr{1269}, \pr{1270}).} The parsed trees refer to names, types and string tokens by position. This makes the text path 11 to 20 percent faster for the large files.}
+\li{\strong{Binary form (\pr{1271}, \pr{1272}, \pr{1273}).} The container, the option of \code{\verb~|rrc~}, and a fuzz target.}
+\li{\strong{Verification.} The unit tests pass on x86-64 and ARM64, and the integration suite passes on x86-64. The corpus gives the same text after a change to the binary form and back.}
+\li{\strong{Found, and not changed.} [Interfaces repeat the items of their dependencies](prob-MDNN), [the arms of a match can be copied many times](prob-QB48), [record types can lose their name in MLIR](prob-8U3O), [an error can leave an incomplete output file](prob-XCN1), and [an HIR file of a program with dependencies does not continue to MIR](prob-K5JK).}
+\li{\strong{Open.} How a binary file identifies the compiler that wrote it, the [load on demand](prob-UZ39-demand), and the form that \code{\verb~|rene~} writes.}
+}

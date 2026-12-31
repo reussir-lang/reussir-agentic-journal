@@ -1,0 +1,32 @@
+\title{A \code{\verb~|.hir~} file of a program with dependencies does not continue to MIR}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{A \code{\verb~|.hir~} file has the functions and the records of one package. The records and functions of its dependencies are not in the file. This program compiles to HIR, and also from source to MIR:}
+
+\pre{\verb~|
+// app.rr, with --package-name app --extern core=core.rri --extern std=std.rri
+import std::option::Option;
+pub fn f(o: Option<i64>) -> i64 { match o { Option::None => 0, Option::Some(x) => x } }
+~}
+
+\p{The step from the \code{\verb~|.hir~} file to MIR gives an error:}
+
+\pre{\verb~|
+$ rrc app.hir --emit mir
+Error: unknown enum in pattern decision tree
+$ rrc app.hir --package-name app --extern core=core.rri --extern std=std.rri --emit mir
+error: a package is always Reussir source; the crate root must be a `.rr` file
+~}
+
+\p{Of 95 \code{\verb~|.hir~} files in a test corpus, 22 have this problem. The messages are different, and one is a panic (\code{\verb~|no entry found for key~} in \code{\verb~|const_eval.rs~}). The binary form ([design-ir-binary](design-ir-binary)) has the same content, and thus the same limit.}
+
+\p{\strong{Open.} The file can contain the records and prototypes of the dependencies, or \code{\verb~|rrc~} can accept \code{\verb~|--extern~} for a \code{\verb~|.hir~} input. With the second one the file stays small, but it needs the same interfaces as the compilation from source.}

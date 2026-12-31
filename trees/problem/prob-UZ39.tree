@@ -10,7 +10,7 @@
 \meta{updated}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} open. The binary form of [design-ir-binary](design-ir-binary) removes most of this time, as an option. The load on demand is a proposal.}
+\p{\strong{Status:} open. The binary form of [design-ir-binary](design-ir-binary) removes most of this time, as an option: \code{\verb~|std~} loads in 2.1 ms and not in 24.8 ms. The text stays the default. The load on demand is a proposal.}
 
 \p{An \code{\verb~|.rri~} file is textual HIR: [the design of the interface](design-rri). Each run of \code{\verb~|rrc~} parses the full text of each dependency, also when it uses few items.}
 
@@ -49,7 +49,7 @@
 \tr{\td{An item only when the program needs it}\td{82}}
 }
 
-\p{The last two rows are an estimate. The test took the list of necessary items from an earlier run, because the compiler cannot find it during the load.}
+\p{A prototype gave these numbers. The last two rows are an estimate. The test took the list of necessary items from an earlier run, because the compiler cannot find it during the load.}
 }
 
 \subtree[prob-UZ39-demand]{

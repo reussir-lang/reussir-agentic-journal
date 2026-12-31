@@ -9,7 +9,7 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} draft. The first version decodes the full file. The pull requests start with \pr{1267}.}
+\p{\strong{Status:} draft. The first version decodes the full file. The pull requests are \pr{1267} to \pr{1273}.}
 
 \p{\code{\verb~|rrc~} writes three forms of a program that it can read again: the interface \code{\verb~|.rri~} ([design-rri](design-rri)), \code{\verb~|.hir~} and \code{\verb~|.mir~}. Each one is text. The parse of this text is most of the time to load an interface ([prob-UZ39](prob-UZ39)). A binary form of the same content is added beside the text. The text stays, and it stays the default.}
 
@@ -46,13 +46,15 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 
 \p{\strong{Damaged files.} \code{\verb~|postcard~} finds only some errors: without a checksum, 15 to 28 percent of the changes of one byte in \code{\verb~|core~} gave a different program without a message. The reader thus compares the checksum first. The cost for 1000 files is 5.6 ms, with the read of the files. A wrong length or position is an error, not a panic, and it cannot make a large allocation.}
 
+\p{\code{\verb~|postcard~} writes an integer of the program as hexadecimal text, the form that the integer library gives. A special form would make the files 0.4 percent smaller.}
+
 \p{\strong{No compression.} A package archive or a cache can compress the file. \code{\verb~|zstd -3~} reduces \code{\verb~|std~} from 236 KB to 94 KB.}
 }
 
 \subtree[design-ir-binary-choice]{
 \title{Comparison}
 
-\p{\code{\verb~|std~} on a Ryzen 9 9950X. The builder makes HIR from the tree, and the time includes the release of the tree.}
+\p{\code{\verb~|std~} on a Ryzen 9 9950X. The builder makes HIR from the tree, and the time includes the release of the tree. A prototype of the design gave these numbers.}
 
 \table{
 \tr{\th{Form}\th{Bytes}\th{Read, ms}\th{Builder, ms}}
@@ -61,8 +63,6 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 \tr{\td{\code{\verb~|postcard~}, tables only in the file}\td{236243}\td{2.50}\td{3.25}}
 \tr{\td{\strong{\code{\verb~|postcard~}, positions in the tree}}\td{236243}\td{0.82}\td{1.50}}
 }
-
-\p{The prototype of the design gave these numbers. For \code{\verb~|core~}, the text has 66985 bytes and takes 1.37 ms in total. The binary form has 27946 bytes and takes 0.24 ms.}
 
 \p{These alternatives were measured or examined, and are not used:}
 
@@ -73,6 +73,31 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 \li{\strong{One copy of each equal subtree.} It saves 0 to 18 percent without compression and nothing after it.}
 \li{\strong{One stream for each kind of value.} It saves nothing without compression.}
 }
+}
+
+\subtree[design-ir-binary-result]{
+\title{Result}
+
+\p{These are the numbers of the implementation, on a Ryzen 9 9950X with one core. A time is the median of at least 200 loads, from the bytes in memory to the HIR. "Before" is the compiler without the tables in the tree.}
+
+\table{
+\tr{\th{Interface}\th{Text, bytes}\th{Binary, bytes}\th{Text before, ms}\th{Text, ms}\th{Binary, ms}}
+\tr{\td{\code{\verb~|core~}}\td{66985}\td{31711}\td{1.33}\td{1.22}\td{0.22}}
+\tr{\td{\code{\verb~|std~}}\td{1316648}\td{227584}\td{24.8}\td{20.0}\td{2.09}}
+}
+
+\p{This is the time of the full command that writes the interface of a package. The dependencies are generated packages, and the program uses few items of each one. A time is the median of three runs.}
+
+\table{
+\tr{\th{Dependencies}\th{Text, bytes}\th{Binary, bytes}\th{Text before, ms}\th{Text, ms}\th{Binary, ms}}
+\tr{\td{10}\td{2967524}\td{654863}\td{80}\td{71}\td{29}}
+\tr{\td{100}\td{15478506}\td{3778243}\td{399}\td{345}\td{129}}
+\tr{\td{1000}\td{141546213}\td{35656584}\td{3700}\td{3225}\td{1254}}
+}
+
+\p{The memory of the command does not change: 852 MiB before and 842 MiB with the binary form, for 1000 dependencies. The HIR of all items stays in memory, and only a [load on demand](prob-UZ39-demand) can reduce it.}
+
+\p{Each of 192 files of a test corpus gives the same text again after a change to the binary form and back. The binary files are equal on x86-64 and ARM64.}
 }
 
 \subtree[design-ir-binary-evolution]{

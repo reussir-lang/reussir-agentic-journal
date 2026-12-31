@@ -1,0 +1,24 @@
+\title{\code{\verb~|rrc~} can write interfaces, HIR and MIR in a binary form}
+\taxon{Change}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1272}
+\import{base-macros}
+
+\p{The option \code{\verb~|--ir-format binary~} writes \code{\verb~|hir~}, \code{\verb~|rri~} and \code{\verb~|mir~} in a [binary form](design-ir-binary). The first bytes of a file show its form, so \code{\verb~|rrc~} reads the two forms without an option. The text stays the default, and \code{\verb~|rene~} does not change.}
+
+\pre{\verb~|
+rrc --package-root core --package-name core --emit rri --ir-format binary -o core.rri
+rrc core.rri --emit rri -o -        # prints the text of the interface
+~}
+
+\p{The file of \code{\verb~|std~} is 5.8 times smaller than the text, and it loads 12 times faster. Only the compiler that wrote a binary file can read it. The text form also loads faster than before: 20 percent for \code{\verb~|std~}.}
+
+\p{Three defects of the text form are corrected (\pr{1267}). A file that \code{\verb~|rrc~} reads and prints again now has the same text.}
+
+\p{The pull requests are \pr{1267} to \pr{1273}.}
