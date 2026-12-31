@@ -1,0 +1,108 @@
+\title{The load of an interface on demand}
+\taxon{Design}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{design}
+\tag{compiler}
+\tag{performance}
+\meta{status}{draft}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} draft, for review. A prototype has all parts of the file. The compiler has none of them.}
+
+\p{A program uses few items of each package, but \code{\verb~|rrc~} loads all of them ([prob-UZ39](prob-UZ39-many)). In this design, the loader decodes an item when the compiler asks for it. It extends the [binary form](design-ir-binary).}
+
+\subtree[design-ir-demand-graph]{
+\title{The rule}
+
+\p{The names, types, signatures, impls and bodies of a file are the nodes of a graph. A reference is an edge. The loader decodes the nodes that the program names, and all nodes that they refer to. It keeps the result of each node in an array at the number of the node.}
+
+\ul{
+\li{The load ends. A type refers only to types with a smaller number, and an item is marked before the load of its references continues.}
+\li{Each node is decoded at most one time.}
+\li{No smaller set of nodes is sufficient.}
+}
+}
+
+\subtree[design-ir-demand-tables]{
+\title{Tables of names and types}
+
+\ul{
+\li{\strong{A type parameter is a position} in the list of parameters of its item. Now it is a number that is unique in the file, so \code{\verb~|Option<$0>~} and \code{\verb~|Option<$1>~} are two types. With positions, \code{\verb~|std~} has 314 types and not 2056. The item keeps the list of its numbers, so the text form does not change. The reader keeps a type with a parameter only until the end of its item.}
+\li{\strong{A path is its parent and its last segment.}}
+\li{\strong{Each table has the smallest width}, 1 to 4 bytes, that holds its largest number. The reader uses the table in place. The metadata of rustc has the same rule.}
+}
+}
+
+\subtree[design-ir-demand-index]{
+\title{Search in a file}
+
+\p{The rows of the items are in the order of a 32-bit hash of the path. The rows of the impls are in the order of a hash of the trait path and the path of the self type. The hashes are uniform, so the row of the hash \code{\verb~|h~} is near \code{\verb~|h * n / 2^32~}. The search starts there. It doubles its step until the hash is between two rows, and then does a binary search. The number of steps is at most approximately \code{\verb~|2 log n~} for all inputs. The reader compares the path at the end, so an equal hash of two paths is not an error.}
+
+\p{The hash is the upper half of xxh3 with 64 bits. It is a part of the format, so it must have a specification. It is not a checksum. BLAKE3 takes 83 ns for one path, which is more than the search.}
+
+\p{The table shows 13,026 lookups in 1002 interfaces with 104,329 items. The data are not in the cache of the processor. The bytes contain the names. The numbers are nanoseconds for a path that is found, and for one that is not.}
+
+\table{
+\tr{\th{Table}\th{Bytes per item}\th{Ryzen 9 9950X}\th{Cortex-X925}}
+\tr{\td{\strong{By hash, split paths}}\td{18.2}\td{58, 33}\td{94, 33}}
+\tr{\td{By hash, full paths}\td{46.0}\td{43, 31}\td{72, 34}}
+\tr{\td{\code{\verb~|ptr_hash~} 2.1, a perfect hash}\td{46.5}\td{41, 51}\td{84, 77}}
+\tr{\td{\code{\verb~|odht~} 0.3.1, the table of rustc}\td{65.3}\td{43, 16}\td{104, 21}}
+\tr{\td{By path, binary search}\td{42.0}\td{89, 100}\td{114, 124}}
+\tr{\td{\code{\verb~|fst~} 0.4.7}\td{10.3}\td{186, 186}\td{246, 247}}
+}
+
+\p{\code{\verb~|fst~} cannot give the name of a number, so the file needs the names a second time.}
+}
+
+\subtree[design-ir-demand-complete]{
+\title{Which file has the answer}
+
+\ul{
+\li{\strong{A path:} the first segment is the package.}
+\li{\strong{An impl:} the package of the trait or the package of the self type. The compiler refuses an impl when both are from other packages, and it refuses an impl for a bare type parameter. This needs interfaces that have [only their own items](prob-MDNN).}
+\li{\strong{A method \code{\verb~|x.f()~}:} one table for the session, from each member name to its traits. The loader makes it at the start. For 1002 interfaces it has 1684 rows, and this takes 0.013 ms. A rule for traits in scope is thus not necessary for the load.}
+}
+}
+
+\subtree[design-ir-demand-conditions]{
+\title{Conditions}
+
+\ul{
+\li{The loader compares the BLAKE3 checksum of the full file before the first use. This takes 3.0 ms for 20.8 MB in 1002 files on the Ryzen, and 10.6 ms on the Cortex-X925. A separate checksum for the bodies saves nothing in this test, because the program needs a body from 1001 files.}
+\li{The order of the requests must not change the output of the compiler.}
+\li{The full load stays. The tests compile each program with the two loads and compare the MIR.}
+}
+}
+
+\subtree[design-ir-demand-numbers]{
+\title{Measured}
+
+\p{The program of [prob-UZ39](prob-UZ39-many), with interfaces that have only their own items, on one core of the Ryzen. The MIR of the program is the same in all rows. Only the last row contains the checksum.}
+
+\table{
+\tr{\th{Load}\th{Total, ms}\th{Read}\th{Decode}\th{Builder}\th{Declaration}\th{MiB}}
+\tr{\td{All items}\td{577}\td{6}\td{125}\td{173}\td{274}\td{566}}
+\tr{\td{Bodies on demand}\td{284}\td{6}\td{49}\td{89}\td{140}\td{270}}
+\tr{\td{Items on demand}\td{73}\td{3}\td{19}\td{23}\td{27}\td{77}}
+}
+
+\p{The files are 15 percent smaller than with full paths, unique type parameters and an index that is decoded at the start. After \code{\verb~|zstd -3~}, they are 5 percent smaller than this form, but 12 percent larger than the same form with positions only. Hashes do not compress.}
+
+\p{As a reference, rustc needs 18 ms to open 1000 crates with the same modules and the same number of functions, and 45 ms to resolve 12,392 paths in them.}
+}
+
+\subtree[design-ir-demand-open]{
+\title{Open}
+
+\ul{
+\li{The builder and the declaration are 51 of the 73 ms. They make each item completely. The file format cannot change this.}
+\li{The prototype took the list of necessary items from an earlier full load. Lookups that find nothing are not in the 73 ms.}
+\li{\code{\verb~|check_feature_requirements~} walks all bodies, so the file must have the features of each function.}
+}
+
+\p{Proposed steps: interfaces with only their own items; the final form of the file with a full load; bodies on demand; items on demand; then the parts of an item at their first use.}
+}

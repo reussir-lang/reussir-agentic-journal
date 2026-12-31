@@ -12,6 +12,7 @@
 \transclude{design-ifrt-build}
 \transclude{design-import}
 \transclude{design-ir-binary}
+\transclude{design-ir-demand}
 \transclude{design-kernel-async}
 \transclude{design-kernel-functions}
 \transclude{design-kernel-launch}

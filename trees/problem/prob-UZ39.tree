@@ -49,21 +49,13 @@
 \tr{\td{An item only when the program needs it}\td{82}}
 }
 
-\p{A prototype gave these numbers. The last two rows are an estimate. The test took the list of necessary items from an earlier run, because the compiler cannot find it during the load.}
+\p{A prototype gave these numbers. The last two rows are an estimate. The test took the list of necessary items from an earlier run, because the compiler cannot find it during the load. [The measurements of the design](design-ir-demand-numbers) are with a later form of the file.}
 }
 
 \subtree[prob-UZ39-demand]{
 \title{Proposal: load on demand}
 
-\p{\strong{Step 1, bodies.} The file has the bodies after all other data, and each function has the position of its body. The loader declares all items as today. It decodes a body when the type checker or the monomorphization asks for it. \code{\verb~|check_feature_requirements~} walks all bodies today, so the file must have the features of each function.}
+\p{The proposal is in [design-ir-demand](design-ir-demand). The first step decodes a body when the type checker or the monomorphization asks for it. The second step does the same for all items, with an index in the file.}
 
-\p{\strong{Step 2, items.} The file has an index: from a path to an item, from a trait and the head of a type to an impl, and from a member name to its traits. The lookup of a name that is not in the tables asks the index of the package that the first part of the path names. The lookup of an impl asks the packages of the trait and of the type. The rule that an impl must be in one of these packages makes this complete.}
-
-\p{The two steps change name resolution, the table of traits and the declaration of dependencies. Each request can find a damaged item, unless the loader compares the checksum of the full file first.}
-
-\p{\strong{Open.}}
-\ul{
-\li{If one or both steps are accepted.}
-\li{A method call \code{\verb~|x.f()~} looks for \code{\verb~|f~} in all traits of all packages, also in packages that the source does not name. The third index is necessary only for this. Rust uses only the traits that the file imports.}
-}
+\p{\strong{Open.} If one or both steps are accepted.}
 }
