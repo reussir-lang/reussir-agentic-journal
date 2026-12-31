@@ -1,0 +1,26 @@
+\title{A record that is only an element of a constant sequence has no layout}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open. The draft \pr{1278} corrects it.}
+
+\p{In this package, \code{\verb~|Tile~} occurs only in the type \code{\verb~|ConstSeq<Tile>~}:}
+
+\pre{\verb~|
+pub struct [value] Tile { n: i64 }
+
+pub fn count() -> u64 {
+    let tiles: ConstSeq<Tile> = [Tile { n: 8 }, Tile { n: 9 }];
+    core::intrinsic::const_seq::len(tiles)
+}
+~}
+
+\p{\code{\verb~|--emit obj~} stops with \code{\verb~|record instance has no resolved layout~}, because the MIR has no definition of \code{\verb~|Tile~}.}
+
+\p{\strong{Cause.} Monomorphization collects the records of a type in \code{\verb~|note_records~} and \code{\verb~|discover_records~}. These functions go through the arguments of the other built-in types, but not through \code{\verb~|ConstSeq~}. The program compiles if a different expression has the type \code{\verb~|Tile~}.}

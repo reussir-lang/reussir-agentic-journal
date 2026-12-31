@@ -1,0 +1,35 @@
+\title{An interface does not have a record that a body names only as a type argument}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open. The draft \pr{1280} corrects it.}
+
+\p{\code{\verb~|Item~} is private and occurs only as a type argument:}
+
+\pre{\verb~|
+// dep/lib.rr
+struct Item { n: i64 }
+
+fn none<T>() -> bool {
+    let empty: Nullable<T> = Nullable::Null;
+    match empty {
+        Nullable::NonNull(_) => false,
+        Nullable::Null => true,
+    }
+}
+
+#[inline]
+pub fn no_item() -> bool { none::<Item>() }
+~}
+
+\p{The interface has the call \code{\verb~|#dep::none::<#dep::Item>()~}, but no definition of \code{\verb~|Item~}. A package that calls \code{\verb~|no_item~} uses an empty value record in its place, and the compile stops with \code{\verb~|`Nullable` element does not lower to a pointer~}.}
+
+\p{\strong{Cause.} \code{\verb~|export_closure~} collects the types of the expressions of a shipped body. It did not collect the type arguments of a call, a constructor or an associated constant.}
+
+\p{\strong{A silent default.} A record that the session does not have becomes an empty value record in monomorphization. An error at this place shows such a defect earlier. This is not done yet.}

@@ -10,7 +10,7 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} accepted by the maintainer on 2026-12-31, as a stack of draft pull requests. The form of the file is in \pr{1274}, and [an interface with only its own items](design-rri-own-items) is in \pr{1276}. The loader still decodes all items. A prototype has all parts.}
+\p{\strong{Status:} accepted by the maintainer on 2026-12-31, as a stack of draft pull requests. The form of the file is in \pr{1274}, and [an interface with only its own items](design-rri-own-items) is in \pr{1276}, and [bodies on demand](design-ir-demand-bodies) are in \pr{1281}. The loader still decodes all other items. A prototype has all parts.}
 
 \p{A program uses few items of each package, but \code{\verb~|rrc~} loads all of them ([prob-UZ39](prob-UZ39-many)). In this design, the loader decodes an item when the compiler asks for it. It extends the [binary form](design-ir-binary).}
 
@@ -68,6 +68,30 @@
 }
 }
 
+\subtree[design-ir-demand-bodies]{
+\title{Bodies}
+
+\p{The load makes the signature of each function. Monomorphization, the shape check of a kernel call and the FFI textures ask for a function (\code{\verb~|ExternFunctions::get~}). The first request decodes its body and builds it.}
+
+\ul{
+\li{\strong{One builder.} It takes the names and the items from a \code{\verb~|Space~}. For the declarations of a file, the space is the file, and the first use of an item declares it. For a body, the space is the session, in which all items are declared. A body thus has the numbers of the session at once. The earlier second pass over each body, which changed the numbers, is removed.}
+\li{\strong{Text interfaces use the same code.} They make all bodies at the load, because the parser has them already. An error in a body is an error of the load.}
+\li{\strong{A body that names a missing item} gives an error at the first use of the function. The declarations have this check at the load.}
+\li{\strong{Features.} An interface has the \code{\verb~|#[requires]~} list of each function in the two forms. Before, the text form had it only for a function without a body, and the reader calculated the others from the bodies.}
+}
+
+\p{The table shows the compile of a small package to MIR with all interfaces of a set, on the Ryzen. The numbers are milliseconds.}
+
+\table{
+\tr{\th{Packages}\th{Binary, all bodies}\th{Binary, on demand}\th{Text, before}\th{Text, after}}
+\tr{\td{10}\td{23.4}\td{15.1}\td{56.4}\td{63.2}}
+\tr{\td{100}\td{108.5}\td{64.3}\td{256}\td{291}}
+\tr{\td{1000}\td{1060}\td{565}\td{2344}\td{2580}}
+}
+
+\p{\strong{The text load.} The new code is not the cause of the larger time. In the 2580 ms, the main loop of the generated parser takes 573 ms in place of 241 ms, and all other work takes 1983 ms in place of 2022 ms. The source of this loop did not change. In seven builds of the compiler, it takes between 3.4 ms and 8.0 ms for \code{\verb~|core~} and \code{\verb~|std~}, and 5.4 ms on the main branch. The compiler places the copies of a token differently in each build. A load of 16 bytes then waits for two stores of 8 bytes: the counter \code{\verb~|ls_bad_status2.stli_other~} is 8.5 million before, 12.2 million after, and 12.8 million on the main branch.}
+}
+
 \subtree[design-ir-demand-conditions]{
 \title{Conditions}
 
@@ -101,7 +125,6 @@
 \ul{
 \li{The builder and the declaration are 51 of the 73 ms. They make each item completely. The file format cannot change this.}
 \li{The prototype took the list of necessary items from an earlier full load. Lookups that find nothing are not in the 73 ms.}
-\li{\code{\verb~|check_feature_requirements~} walks all bodies, so the file must have the features of each function.}
 }
 
 \p{Accepted steps: the final form of the file with a full load; interfaces with only their own items; bodies on demand; items on demand; binary interfaces as the default of \code{\verb~|rene~}. A further step is not accepted yet: the builder and the declaration make only the necessary parts of an item.}
