@@ -4,9 +4,10 @@
 \author{claude-fable-5}
 \contributor{schrodingerzy}
 \contributor{claude-fable-5-1}
+\contributor{claude-opus-5-6}
 \tag{design}
 \meta{created}{2026-07-26}
-\meta{updated}{2026-10-21}
+\meta{updated}{2026-12-31}
 \meta{origin}{docs/design/rri.md}
 \import{base-macros}
 
@@ -113,7 +114,7 @@
 
 \p{\strong{Cost.} A change of an inline body changes the interface, and \code{\verb~|rene~} rebuilds the dependents. The attribute is thus for small functions that do not change frequently. The compiler does not select functions by size.}
 
-\p{\strong{Format.} The format integer of the interface stays 1, because no release has the format. An older compiler reports a parse error at the attribute.}
+\p{\strong{Format.} The format integer of the interface stays 1. The release \code{\verb~|v0.1.0~} also has format 1, without the attribute. An older compiler reports a parse error at the attribute.}
 }
 
 \subtree[design-rri-format]{
@@ -128,7 +129,7 @@ interface 1 package "demo" producer "rrc 0.5.0 (7d9c4d3)";
 \ul{
 \li{\code{\verb~|1~} is the format integer, bumped on any grammar change;}
 \li{\code{\verb~|package~} names the package the interface describes; \code{\verb~|--extern name=path~} must match it;}
-\li{\code{\verb~|producer~} is the exact producing-rrc version string. While the HIR grammar is unstable the consumer refuses \strong{any} mismatch of either field (rustc does the same with \code{\verb~|.rmeta~}); relax when the format stabilizes.}
+\li{\code{\verb~|producer~} is the exact producing-rrc version string. The plan was that the consumer refuses \strong{any} mismatch of either field (rustc does the same with \code{\verb~|.rmeta~}). For the text, the consumer compares only the format integer. For [the binary form](design-ir-binary), it also compares the producer.}
 }
 
 \p{The header is a grammar item (parsed, not sniffed by the driver), rejected in plain \code{\verb~|.hir~} re-entry and required first in \code{\verb~|.rri~}.}

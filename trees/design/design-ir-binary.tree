@@ -1,0 +1,92 @@
+\title{The binary form of interfaces, HIR and MIR}
+\taxon{Design}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{design}
+\tag{compiler}
+\meta{status}{draft}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} draft. The first version decodes the full file. The pull requests start with \pr{1267}.}
+
+\p{\code{\verb~|rrc~} writes three forms of a program that it can read again: the interface \code{\verb~|.rri~} ([design-rri](design-rri)), \code{\verb~|.hir~} and \code{\verb~|.mir~}. Each one is text. The parse of this text is most of the time to load an interface ([prob-UZ39](prob-UZ39)). A binary form of the same content is added beside the text. The text stays, and it stays the default.}
+
+\p{The binary form uses \code{\verb~|postcard~}, a \code{\verb~|serde~} format with a written specification. It is one value: the tables, and then the items.}
+
+\subtree[design-ir-binary-tables]{
+\title{Tables}
+
+\p{A program uses the same names and types many times. This is a part of an interface:}
+
+\pre{\verb~|
+pub fn #std::option::is_some<$0 (T)>(v0 (x): [shared] #std::option::Option<$0>) -> bool { .. }
+pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) -> bool { .. }
+~}
+
+\p{The path \code{\verb~|std::option::Option~} occurs in each signature, and in the type of each expression that has this type. The parsed tree thus has three tables: names, types and tokens of string literals. It refers to an entry by its position. A type refers to its parts in the same way, and only to types before it in the table.}
+
+\p{The text and the binary form have one tree and one builder. The text parser fills the tables, and the decoder reads them. The builder makes each type one time. In the text the tables do not exist: the printers and the grammar are the same as before.}
+
+\p{\strong{Why the tree has the positions.} In a test, the decoder read the tables and made the tree without positions, with a copy of each name and type. The file was equal, but the load of \code{\verb~|std~} took 5.8 ms. With the positions it takes 2.3 ms.}
+}
+
+\subtree[design-ir-binary-file]{
+\title{The file}
+
+\ol{
+\li{Eight fixed bytes that show the kind of the file. The first byte is not valid UTF-8 text, so the reader finds the form from the content.}
+\li{The number of the binary format, the length of the header, the length of the body, and a checksum (xxh3, 64 bits) of all other bytes.}
+\li{The header: interface, HIR or MIR; the name of the package; the compiler that wrote the file. It has the same form in all formats, so that the message about an old file can name its compiler. A reader can read the header without the body.}
+\li{The body.}
+}
+
+\p{A source position is the length and the difference from the start of the position before it. Most positions need two bytes.}
+
+\p{\strong{Damaged files.} \code{\verb~|postcard~} finds only some errors: without a checksum, 15 to 28 percent of the changes of one byte in \code{\verb~|core~} gave a different program without a message. The reader thus compares the checksum first. The cost for 1000 files is 5.6 ms, with the read of the files. A wrong length or position is an error, not a panic, and it cannot make a large allocation.}
+
+\p{\strong{No compression.} A package archive or a cache can compress the file. \code{\verb~|zstd -3~} reduces \code{\verb~|std~} from 236 KB to 94 KB.}
+}
+
+\subtree[design-ir-binary-choice]{
+\title{Comparison}
+
+\p{\code{\verb~|std~} on a Ryzen 9 9950X. The builder makes HIR from the tree, and the time includes the release of the tree.}
+
+\table{
+\tr{\th{Form}\th{Bytes}\th{Read, ms}\th{Builder, ms}}
+\tr{\td{Text}\td{1316648}\td{22.6}\td{3.25}}
+\tr{\td{\code{\verb~|postcard~}, no tables}\td{861112}\td{1.88}\td{3.25}}
+\tr{\td{\code{\verb~|postcard~}, tables only in the file}\td{236243}\td{2.50}\td{3.25}}
+\tr{\td{\strong{\code{\verb~|postcard~}, positions in the tree}}\td{236243}\td{0.82}\td{1.50}}
+}
+
+\p{The prototype of the design gave these numbers. For \code{\verb~|core~}, the text has 66985 bytes and takes 1.37 ms in total. The binary form has 27946 bytes and takes 0.24 ms.}
+
+\p{These alternatives were measured or examined, and are not used:}
+
+\ul{
+\li{\strong{\code{\verb~|rkyv~}}, which reads the file in place. Its files are five times larger. A load of 1000 interfaces that uses few items is not faster (74 ms and 70 ms), and it is slower when the files are not in memory.}
+\li{\strong{\code{\verb~|minicbor~}}, which can add a field without a new format. The files are 37 percent larger. An old reader silently ignores a new field, for example \code{\verb~|cold~}. The compiler does not need this property, because it does not read files of a different compiler.}
+\li{\strong{LLVM bitcode} and \strong{MLIR bytecode} as a model. LLVM bitcode is 8 to 17 percent smaller than a form with full bytes, but 24 to 30 percent larger after \code{\verb~|zstd -19~}. MLIR moved from bits to bytes, and has tables and ranges for a load on demand.}
+\li{\strong{One copy of each equal subtree.} It saves 0 to 18 percent without compression and nothing after it.}
+\li{\strong{One stream for each kind of value.} It saves nothing without compression.}
+}
+}
+
+\subtree[design-ir-binary-evolution]{
+\title{A file of a different compiler}
+
+\p{In six months, 57 commits changed the shape of the trees. \code{\verb~|postcard~} writes no names of fields, so a reader with a different shape can read wrong values. In a test with 52 of these changes, 42 gave an error and 5 gave a wrong program without a message. A binary file is thus for the compiler that wrote it, as \code{\verb~|.rmeta~} is in Rust. The text is the form to keep or to exchange.}
+}
+
+\subtree[design-ir-binary-open]{
+\title{Open}
+
+\ul{
+\li{\strong{How to know a different compiler.} The version \code{\verb~|0.1.0~} is equal for all builds between two releases. A hash of the sources of \code{\verb~|reussir-core~} in the header would refuse a file of each other build. It is not accepted.}
+\li{\strong{Load on demand.} A load that decodes only the items that the program uses needs changes in name resolution: [prob-UZ39](prob-UZ39).}
+\li{\strong{Type parameters by position.} The numbers of type parameters are different in each item, so \code{\verb~|Option<$0>~} and \code{\verb~|Option<$1>~} are two types. With a number that starts again in each item, \code{\verb~|std~} has 314 types and not 2056, and the file is 11 percent smaller.}
+}
+}

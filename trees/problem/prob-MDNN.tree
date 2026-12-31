@@ -1,0 +1,29 @@
+\title{A package interface repeats the traits, impls and records of its dependencies}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{performance}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{An interface ([design-rri](design-rri)) contains each trait, impl and record that the traits and bodies of the package reach. The items of the dependencies are also in this set. Each package above \code{\verb~|std~} thus writes all 370 impls and 28 traits of \code{\verb~|core~} and \code{\verb~|std~} again:}
+
+\table{
+\tr{\th{Interface}\th{Bytes of items from other packages}}
+\tr{\td{\code{\verb~|core~}}\td{0 \%}}
+\tr{\td{\code{\verb~|std~}}\td{1.9 \%}}
+\tr{\td{\code{\verb~|test~}}\td{17.5 \%}}
+\tr{\td{\code{\verb~|regex~}}\td{37.1 \%}}
+\tr{\td{\code{\verb~|test_utils~}}\td{99.3 \%}}
+}
+
+\p{\code{\verb~|rene~} gives \code{\verb~|rrc~} the interfaces of all transitive dependencies. In a test with 1000 generated packages, each repeated item was also in the interface of its owner. A program that uses these packages compiled to the same MIR without the repeated items.}
+
+\p{\strong{Cost.} For a program with 1000 dependencies, the command that writes its interface takes 3.73 s and 885 MiB. Without the repeated items it takes 2.64 s and 660 MiB (Ryzen 9 9950X, text form).}
+
+\p{\strong{Open.} Without the repeated items, a direct call of \code{\verb~|rrc~} must also give all transitive dependencies. This is a change for a user who calls \code{\verb~|rrc~} without \code{\verb~|rene~}.}

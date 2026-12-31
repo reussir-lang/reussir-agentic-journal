@@ -1,0 +1,17 @@
+\title{Two MLIR record types with an equal body can become one type}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{MLIR keeps one copy of each type, and compares a new type with the stored ones. For a record type without a name, the comparison (\code{\verb~|RecordTypeStorage::operator==~} in \code{\verb~|ReussirTypeDetails.h~}) does not look at the name of the new type. A record with a name can thus become the stored record without a name, and the output loses the name.}
+
+\p{The comparison occurs only when the two types are in the same part of the hash table. The hash contains an address, so the result changes between runs. \code{\verb~|reussir-opt~} printed one file 400 times, and 4 outputs were different. With fixed addresses (\code{\verb~|setarch -R~}) the result was the same in all runs, and it was wrong.}
+
+\p{\strong{Open.} It is not known if a program that \code{\verb~|rrc~} compiles has record types without a name, and thus if the defect has an effect on users.}

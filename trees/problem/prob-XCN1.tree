@@ -1,0 +1,15 @@
+\title{A stopped \code{\verb~|rrc~} can leave an incomplete output file}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{\code{\verb~|rrc~} writes the text and the binary forms directly to the path of \code{\verb~|-o~}. When the process stops during the write, or the disk is full, the path has an incomplete file. The binary form has a checksum, so a later read reports the damage ([design-ir-binary](design-ir-binary)). An incomplete text file can be a valid program with fewer items: of the 66985 shorter files that a cut of the interface of \code{\verb~|core~} gives, the reader accepted 1915.}
+
+\p{A write to a temporary file, and then a rename, prevents this. The same is true for the other outputs.}

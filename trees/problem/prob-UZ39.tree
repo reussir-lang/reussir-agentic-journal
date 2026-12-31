@@ -7,9 +7,10 @@
 \tag{performance}
 \meta{status}{open}
 \meta{created}{2026-12-23}
+\meta{updated}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} open. The maintainer prefers \code{\verb~|postcard~} for a binary form. The layout below is a proposal. It is not accepted and not implemented.}
+\p{\strong{Status:} open. The binary form of [design-ir-binary](design-ir-binary) removes most of this time, as an option. The load on demand is a proposal.}
 
 \p{An \code{\verb~|.rri~} file is textual HIR: [the design of the interface](design-rri). Each run of \code{\verb~|rrc~} parses the full text of each dependency, also when it uses few items.}
 
@@ -32,20 +33,37 @@
 
 \p{\strong{Reason for \code{\verb~|postcard~}.} It removes most of the parse time, and its file is five times smaller than the file of \code{\verb~|rkyv~}. It has a specified wire format. It decodes to the Rust types that the HIR builder reads now. \code{\verb~|rkyv~} is approximately 1 ms faster for \code{\verb~|std~}, but the builder must then read the archived types that it generates.}
 
-\p{\strong{Proposed layout.}}
-\ol{
-\li{A fixed header: the format, the package and the version of the producer. The loader reads it first, so a file from a different compiler gets the error message of today.}
-\li{The tables of files, strings, paths and types.}
-\li{A table from the path of each item to the offset of its data.}
-\li{The items. Each item is one \code{\verb~|postcard~} value, and the loader can decode it alone.}
+\p{The numbers for the two binary forms come from an earlier test, in which the time of the HIR builder was not included. [The comparison in the design](design-ir-binary-choice) replaces them.}
+
+\subtree[prob-UZ39-many]{
+\title{Many dependencies}
+
+\p{A program with many dependencies loads all of their interfaces, and uses few items of each one. This is the load of 1000 generated interfaces for a program that calls one to three functions of each package. The time contains the read, the decode, the HIR builder and the declaration in the tables of the program.}
+
+\table{
+\tr{\th{Form}\th{Load, ms}}
+\tr{\td{Text}\td{3261}}
+\tr{\td{\code{\verb~|postcard~}, no tables}\td{1181}}
+\tr{\td{[The binary form](design-ir-binary), all items}\td{827}}
+\tr{\td{A body only when the program needs it}\td{548}}
+\tr{\td{An item only when the program needs it}\td{82}}
 }
-\p{A source position is the difference from the start of the position before it, and a length. The first position of an item is absolute. In a text of \code{\verb~|std~} from 2026-12-12, 15816 positions use 212 KB. As differences, they use 38 KB.}
-\p{The file has no compression of its own, because compression of the full file prevents the decode of one item. A cache or a package archive can compress it.}
-\p{The text form stays as a dump. The conversion must be complete in the two directions.}
+
+\p{The last two rows are an estimate. The test took the list of necessary items from an earlier run, because the compiler cannot find it during the load.}
+}
+
+\subtree[prob-UZ39-demand]{
+\title{Proposal: load on demand}
+
+\p{\strong{Step 1, bodies.} The file has the bodies after all other data, and each function has the position of its body. The loader declares all items as today. It decodes a body when the type checker or the monomorphization asks for it. \code{\verb~|check_feature_requirements~} walks all bodies today, so the file must have the features of each function.}
+
+\p{\strong{Step 2, items.} The file has an index: from a path to an item, from a trait and the head of a type to an impl, and from a member name to its traits. The lookup of a name that is not in the tables asks the index of the package that the first part of the path names. The lookup of an impl asks the packages of the trait and of the type. The rule that an impl must be in one of these packages makes this complete.}
+
+\p{The two steps change name resolution, the table of traits and the declaration of dependencies. Each request can find a damaged item, unless the loader compares the checksum of the full file first.}
 
 \p{\strong{Open.}}
 \ul{
-\li{Which items a load must always decode. Trait implementations are found by type and not by path.}
-\li{Whether the first version decodes the full file. That version needs no offset table and no change in the builder.}
-\li{How much time the HIR builder uses when types come from a table. The 2.8 ms of today include the release of the parsed tree.}
+\li{If one or both steps are accepted.}
+\li{A method call \code{\verb~|x.f()~} looks for \code{\verb~|f~} in all traits of all packages, also in packages that the source does not name. The third index is necessary only for this. Rust uses only the traits that the file imports.}
+}
 }

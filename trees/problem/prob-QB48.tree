@@ -1,0 +1,18 @@
+\title{The match compiler writes an arm again for each leaf that reaches it}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{performance}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{A \code{\verb~|match~} becomes a tree of decisions. When more than one leaf of the tree reaches an arm, each leaf gets a copy of the body. A pattern with many alternatives gives many copies. In \code{\verb~|std~}, the function \code{\verb~|std::format::AnsiState::apply~} has 1877 HIR nodes, and only 71 are different.}
+
+\p{The copies are in the HIR, the MIR and the interface. They make these files larger, and the later stages compile each copy. The time of the later stages was not measured.}
+
+\p{A leaf that refers to a shared body would remove the copies. HIR has no such form.}
