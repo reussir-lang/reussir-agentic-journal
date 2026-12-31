@@ -78,7 +78,7 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 \subtree[design-ir-binary-result]{
 \title{Result}
 
-\p{These are the numbers of the implementation, on a Ryzen 9 9950X with one core. A time is the median of at least 200 loads, from the bytes in memory to the HIR. "Before" is the compiler without the tables in the tree. The hash in the header came after these measurements. It adds 19 bytes to each file.}
+\p{These are the numbers of the implementation, on a Ryzen 9 9950X with one core. A time is the median of at least 200 loads, from the bytes in memory to the HIR. "Before" is the compiler without the tables in the tree. The hash in the header came after these measurements. It adds 19 bytes to a text interface and 38 bytes to a binary one.}
 
 \table{
 \tr{\th{Interface}\th{Text, bytes}\th{Binary, bytes}\th{Text before, ms}\th{Text, ms}\th{Binary, ms}}
