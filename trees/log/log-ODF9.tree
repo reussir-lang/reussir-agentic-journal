@@ -1,0 +1,24 @@
+\title{An interface has only the items of its own package}
+\taxon{Change}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{changelog}
+\tag{compiler}
+\tag{rene}
+\tag{unreleased}
+\meta{release}{Unreleased}
+\meta{pr}{1276}
+\import{base-macros}
+
+\p{An interface does not repeat the traits, impls and records of its dependencies any more ([design-rri-own-items](design-rri-own-items)). A chain of 100 small packages had 6.28 MB of interfaces, and now has 0.15 MB. The last command of this chain takes 40 ms instead of 213 ms.}
+
+\p{A direct call of \code{\verb~|rrc~} must give the interfaces of all transitive dependencies. The order of \code{\verb~|--extern~} has no effect on the code. If a package is missing, the error names it:}
+
+\pre{\verb~|
+error: cannot find package `shape`, which package `geom` needs; add `--extern shape=...`
+~}
+
+\p{Interfaces from before this change repeat items, and give an error for conflicting implementations. Make them again. \code{\verb~|rene~} does this without a command.}
+
+\p{\strong{Defect in \code{\verb~|rene~}, corrected (\pr{1275}).} A package has code from the generic functions of all its transitive dependencies. \code{\verb~|rene~} compared only the direct dependencies, and could keep an old archive after a change of such a function.}

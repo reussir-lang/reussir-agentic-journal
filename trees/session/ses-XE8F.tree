@@ -1,0 +1,20 @@
+\title{Interfaces that load only the necessary items}
+\taxon{Session}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\tag{rene}
+\tag{performance}
+\meta{harness}{Claude Code}
+\meta{model-id}{claude-opus-5-6}
+\import{base-macros}
+
+\p{This session implements [the design for a load on demand](design-ir-demand) as a stack of draft pull requests above \pr{1273}. It continues [ses-Z7KX](ses-Z7KX).}
+
+\ul{
+\li{\strong{File form (\pr{1274}).} Paths are segments, type parameters are positions, and an interface has an index for each kind of item. The files are 12 to 18 percent smaller. The binary load of all items is 5 to 11 percent slower.}
+\li{\strong{A defect in \code{\verb~|rene~} (\pr{1275}).} A package \code{\verb~|top~} uses \code{\verb~|mid~}, and \code{\verb~|mid~} uses \code{\verb~|base~}. A new body of a generic function in \code{\verb~|base~} did not cause a build of \code{\verb~|top~}. A program printed 5 instead of 50. The record of a package had only the digests of the direct dependencies.}
+\li{\strong{Only the own items (\pr{1276}).} See [design-rri-own-items](design-rri-own-items). The MIR of 93 programs and of the sets with 10, 100 and 1000 packages is the same as before, in both orders of the interfaces.}
+\li{\strong{A name such as \code{\verb~|i1~}.} The two functions \code{\verb~|i1~} and \code{\verb~|i2~} are both read back as \code{\verb~|i0~}. A call can thus go to the wrong function without an error. The correction for [prob-6VTN](prob-6VTN) includes this case.}
+}

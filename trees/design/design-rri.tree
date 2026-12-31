@@ -58,6 +58,21 @@
 \p{\strong{The load-bearing invariant:} every bodyless, non-ffi function in an rri names a symbol the producing package's compiled artifact exports with external linkage. Loading gives \code{\verb~|body: None~} a second meaning the consumer pipeline needs anyway: \em{external declaration} — not seeded as a definition root in mono, lowered as a MIR declaration, resolved at link time against the producing package's artifact.}
 }
 
+\subtree[design-rri-own-items]{
+\title{Only the items of the own package}
+
+\p{An interface has only the items that its package declares, and names all other items by path (\pr{1276}, draft; [prob-MDNN](prob-MDNN)). The closure above stops at an item of a different package.}
+
+\ul{
+\li{\strong{Owner of an impl.} An impl belongs to the package that has the \code{\verb~|impl~} block. Its trait or its self type can be from a dependency. The rule for conflicts between impls refuses all other cases.}
+\li{\strong{All transitive dependencies.} A consumer gives the interfaces of all transitive dependencies. The compiler reports each missing package one time, with an interface that needs it.}
+\li{\strong{No order.} The loader declares the traits of all packages, then the records, the impls and the functions. The order of \code{\verb~|--extern~} thus has no effect on the code.}
+\li{\strong{Interfaces that do not match.} An interface can name an item that its owner does not have any more. This is an error. Without it, a record would get an empty layout.}
+}
+
+\p{\strong{Effect on \code{\verb~|rene~}.} The interface of a package does not change if an item of a dependency changes. The code of a consumer can still change, because it contains generic functions of all its transitive dependencies. A record in \code{\verb~|rene~} thus has the digests of all transitive dependencies, not only of the direct ones (\pr{1275}, draft).}
+}
+
 \subtree[design-rri-inline-functions]{
 \title{Inline functions}
 

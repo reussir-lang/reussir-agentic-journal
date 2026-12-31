@@ -27,3 +27,13 @@ error: `dep.rri`: UnrecognizedToken { token: (101, Var(1), 103), ...
 \p{\strong{Cause.} In the text of HIR and MIR, \code{\verb~|v1~} is a local variable. The lexer (\code{\verb~|ir_lex.rs~}) makes a variable token from each \code{\verb~|v~} with digits, also in the path \code{\verb~|#dep::v1~}. The names of keywords had the same problem (\code{\verb~|record~}), and \pr{1267} corrects them. The binary form also fails, because \code{\verb~|rrc~} makes it from the text.}
 
 \p{\strong{Open.} The grammar must accept a variable token as a part of a path, or the lexer must read a path as one unit.}
+
+\p{\strong{A wrong call.} The name \code{\verb~|i1~} is worse, because there is no error. The lexer makes one token from each \code{\verb~|i~} with digits, for the integer types. The reader of a path accepts this token, but it loses the number. This file has two functions with the name \code{\verb~|i0~} after a read:}
+
+\pre{\verb~|
+fn i1(x: i64) -> i64 { x + 1 }
+fn i2(x: i64) -> i64 { x + 2 }
+pub fn go(x: i64) -> i64 { i1(x) }
+~}
+
+\p{With \code{\verb~|--emit hir~} and then \code{\verb~|--emit mir~}, the function \code{\verb~|go~} calls the body of \code{\verb~|i2~}. A usual build does not read the HIR of its own package again, but it reads interfaces.}
