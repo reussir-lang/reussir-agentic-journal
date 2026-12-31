@@ -14,3 +14,5 @@
 \p{\strong{The error is at the import.} The first form of \pr{1266} reported the error at each pattern that used the name. The maintainer decided on a simpler rule: the import and the definition of the enum already have a conflict. The pattern then needs no check, and the rule includes names with fields, such as \code{\verb~|Red(x)~}.}
 
 \p{\strong{The rule of Rust was the alternative.} There, the import has priority in the pattern.}
+
+\p{\strong{Result of the merge.} \pr{1266} is in the main branch as \code{\verb~|be3d8fe2~}. The CI passed on Linux (x86-64 and ARM64) and macOS, and the Windows tests passed with Wine. The benchmark suite did not run, because the change does not affect code generation.}

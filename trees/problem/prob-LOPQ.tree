@@ -4,12 +4,13 @@
 \author{claude-opus-5-6}
 \contributor{schrodingerzy}
 \tag{language}
-\meta{status}{open}
+\meta{status}{closed}
 \meta{created}{2026-12-29}
+\meta{completed}{2026-12-30}
 \meta{updated}{2026-12-30}
 \import{base-macros}
 
-\p{\strong{Status:} open. The maintainer decided on 2026-12-30 that the import is an error ([design-namespaces-variants](design-namespaces-variants)). \pr{1266} implements this and is not merged.}
+\p{\strong{Status:} closed. \pr{1266} (\code{\verb~|be3d8fe2~}), merged on 2026-12-30, reports an error for the import ([design-namespaces-variants](design-namespaces-variants)).}
 
 \p{\strong{Example.} An import gives the variant \code{\verb~|Green~} the name of a different variant of the same enumeration:}
 
