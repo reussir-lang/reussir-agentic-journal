@@ -30,7 +30,7 @@
 \title{Tables of names and types}
 
 \ul{
-\li{\strong{A type parameter is a position} in the list of parameters of its item. Now it is a number that is unique in the file, so \code{\verb~|Option<$0>~} and \code{\verb~|Option<$1>~} are two types. With positions, \code{\verb~|std~} has 314 types and not 2056. The item keeps the list of its numbers, so the text form does not change. The reader keeps a type with a parameter only until the end of its item.}
+\li{\strong{A type parameter is a position} in the list of parameters of its item. Before, it was a number that is unique in the file, so \code{\verb~|Option<$0>~} and \code{\verb~|Option<$1>~} were two types. With positions, \code{\verb~|std~} has 314 types and not 2056. The text form shows the same positions. The reader keeps a type with a parameter only until the end of its item.}
 \li{\strong{A path is its parent and its last segment.}}
 \li{\strong{Each table has the smallest width}, 1 to 4 bytes, that holds its largest number. The reader uses the table in place. The metadata of rustc has the same rule.}
 }
@@ -108,7 +108,9 @@
 
 \p{\strong{Traits.} The impls of a trait for a type are read for the pair of the trait and the head of the type. The first method call makes the table of all member names. The check for two impls that overlap is done for each pair at its first use, thus not for a pair that no program uses.}
 
-\p{\strong{The order.} The id of an item depends on the order of the requests. Thus no output uses it: a sort of traits uses the order of the packages and the order in the file, and a HIR dump has its own numbers for the type parameters of other packages.}
+\p{\strong{The order.} The id of an item depends on the order of the requests. Thus no output uses it: a sort of traits uses the order of the packages and the order in the file. A HIR dump shows a type parameter as its position in its item.}
+
+\p{\strong{The location.} An item of a dependency has the file \code{\verb~|FileId::UNKNOWN~} if the driver gives no map of the files. A HIR dump then has the item without a location.}
 
 \p{\strong{A damaged interface} gives an error at the load, or at the first use of an item. The fuzz target gives each damaged interface to the checker.}
 

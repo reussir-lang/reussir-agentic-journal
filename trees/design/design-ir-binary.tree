@@ -13,7 +13,9 @@
 
 \p{\code{\verb~|rrc~} writes three forms of a program that it can read again: the interface \code{\verb~|.rri~} ([design-rri](design-rri)), \code{\verb~|.hir~} and \code{\verb~|.mir~}. Each one has a text form and a binary form with the same content. The binary form is [the default](dec-YOHH), because the parse of the text is most of the time to load a text interface ([prob-UZ39](prob-UZ39)). \code{\verb~|--ir-format text~} writes the text.}
 
-\p{The binary form uses \code{\verb~|postcard~}, a \code{\verb~|serde~} format with a written specification. The body of HIR and MIR is one value: the tables, and then the items. The body of an interface has [an index](design-ir-binary-interface).}
+\p{The binary form uses \code{\verb~|postcard~}, a \code{\verb~|serde~} format with a written specification. The body starts with the tables. The body of HIR and of an interface has [an index of the items](design-ir-binary-interface).}
+
+\p{\strong{The two forms are complete.} A reader makes the same program from a file as the compiler makes from the source. For example, a private function of MIR has the mark \code{\verb~|#[mono_exported]~} if a generic function of the package calls it. A consumer then calls it too, so the object file must have its symbol. MIR has no generic functions, and a reader cannot find this property in another way (\pr{1267}).}
 
 \subtree[design-ir-binary-tables]{
 \title{Tables}
@@ -22,24 +24,28 @@
 
 \pre{\verb~|
 pub fn #std::option::is_some<$0 (T)>(v0 (x): [shared] #std::option::Option<$0>) -> bool { .. }
-pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) -> bool { .. }
+pub fn #std::option::is_none<$0 (T)>(v0 (x): [shared] #std::option::Option<$0>) -> bool { .. }
 ~}
 
-\p{The path \code{\verb~|std::option::Option~} occurs in each signature, and in the type of each expression that has this type. The parsed tree thus has four tables: names, paths, types and tokens of string literals. It refers to an entry by its position. A type refers to its parts in the same way, and only to types before it in the table.}
+\p{The path \code{\verb~|std::option::Option~} occurs in each signature, and in the type of each expression that has this type. The parsed tree thus has four tables: names, paths, types and string literals. It refers to an entry by its position. A type refers to its parts in the same way, and only to types before it in the table.}
 
 \p{\strong{A path is its parent and its last segment.} The two functions above add only one name and one path each.}
 
-\p{\strong{A type parameter is its position in the list of its item.} The parameters of a trait method come after those of the trait. Thus \code{\verb~|Option<$0>~} and \code{\verb~|Option<$1>~} are one type, and \code{\verb~|std~} has 314 types and not 2056. The item keeps the numbers of its parameters, so the text does not change.}
+\p{\strong{A type parameter is its position in the list of its item.} The parameters of a trait method come after those of the trait. Thus \code{\verb~|Option<$0>~} is one type for the two functions, and \code{\verb~|std~} has 314 types and not 2056. The text shows the same position. Before \pr{1274}, it had a number that was unique in the compiler session, and a new item changed the numbers of all items after it.}
 
-\p{The text and the binary form have one tree and one builder. The text parser fills the tables, and the decoder reads them. The builder makes a type without a type parameter one time for the file, and a type with one again for each item. In the text the tables do not exist: the printers and the grammar are the same as before.}
+\p{\strong{A string literal is its text.} The compiler identifies a string by a token, which is a hash of the text. The text form shows the token at each use. The binary form does not contain it, and the reader calculates it.}
+
+\p{\strong{HIR and MIR have the same numbers for equal variants.} The types and the expressions that are in the two trees come first, in one order.}
+
+\p{The text and the binary form have one tree and one builder. The text parser fills the tables, and the decoder reads them. The builder makes a type without a type parameter one time for the file, and a type with one again for each item. In the text the tables do not exist.}
 
 \p{\strong{Why the tree has the positions.} In a test, the decoder read the tables and made the tree without positions, with a copy of each name and type. The file was equal, but the load of \code{\verb~|std~} took 5.8 ms. With the positions it takes 2.3 ms.}
 }
 
 \subtree[design-ir-binary-interface]{
-\title{The body of an interface}
+\title{The body}
 
-\p{A reader can get one item from an interface and does not decode the others. The body has these parts, in this order:}
+\p{HIR and an interface have the same body. A reader can get one item and does not decode the others. The body has these parts, in this order:}
 
 \ol{
 \li{The names, the paths and the types.}
@@ -56,7 +62,7 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 
 \p{\strong{One index for each kind.} The compiler always asks for a path and a kind. One index for all kinds needs the kind and the visibility in each row.}
 
-\p{\strong{HIR and MIR have no index.} A command always reads them in full.}
+\p{\strong{MIR} has the same tables of names, paths and types. All its other parts are one value and it has no index, because a command always reads them in full.}
 
 \p{The loader of the compiler makes [each item at its first use](design-ir-demand-items). A command that prints an interface reads the tables in their order.}
 }
@@ -67,7 +73,7 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 \ol{
 \li{Eight fixed bytes that show the kind of the file. The first byte is not valid UTF-8 text, so the reader finds the form from the content.}
 \li{The number of the binary format, the length of the header, the length of the body, and a checksum (BLAKE3) of all other bytes.}
-\li{The header: interface, HIR or MIR; the name of the package; the compiler that wrote the file. It has the same form in all formats, so that the message about an old file can name its compiler. A reader can read the header without the body.}
+\li{The header: interface, HIR or MIR; the name of the package; the compiler that wrote the file. It has the same form in all formats, so that the message about an old file can name its compiler. A reader can read the header without the body. The body does not contain the package and the compiler a second time.}
 \li{The body.}
 }
 
@@ -75,7 +81,7 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 
 \p{\strong{Damaged files.} \code{\verb~|postcard~} finds only some errors: without a checksum, 15 to 28 percent of the changes of one byte in \code{\verb~|core~} gave a different program without a message. The reader thus compares the checksum first. For 1002 interfaces with 36 MB, the checksum takes 5.3 ms. A wrong length or position is an error, not a panic, and it cannot make a large allocation.}
 
-\p{\code{\verb~|postcard~} writes an integer of the program as hexadecimal text, the form that the integer library gives. A special form would make the files 0.4 percent smaller.}
+\p{An integer literal of any size has the form that \code{\verb~|postcard~} gives an \code{\verb~|i64~}: groups of 7 bits, the lowest group first. The integer library gives hexadecimal text, which is larger, and its form can change with the library.}
 
 \p{The binary form itself has no compression. A file in each form can be [compressed as a whole](design-ir-binary-compressed).}
 }
@@ -175,7 +181,7 @@ zstd -d prog.mir.zst                      # gives the binary file prog.mir
 \subtree[design-ir-binary-evolution]{
 \title{A file of a different compiler}
 
-\p{In six months, 57 commits changed the shape of the trees. \code{\verb~|postcard~} writes no names of fields, so a reader with a different shape can read wrong values. In a test with 52 of these changes, 42 gave an error and 5 gave a wrong program without a message. A binary file is thus for the compiler that wrote it, as \code{\verb~|.rmeta~} is in Rust. The text is the form to keep or to exchange.}
+\p{In six months, 57 commits changed the shape of the trees. \code{\verb~|postcard~} writes no names of fields, so a reader with a different shape can read wrong values. In a test with 52 of these changes, 42 gave an error and 5 gave a wrong program without a message. A binary interface is thus for the compiler that wrote it, as \code{\verb~|.rmeta~} is in Rust. The text is the form to keep or to exchange.}
 
 \p{The header names the compiler with its version and a hash:}
 
@@ -185,14 +191,14 @@ rrc 0.1.0 (fe3c547a60491147)
 
 \p{The version is equal for all builds between two releases, so the hash shows a different build. It is the first 16 digits of the BLAKE3 hash of the source files of \code{\verb~|reussir-core~}, which has the trees, the printers and the readers. The build script calculates it from the relative path and the content of each file, in a fixed order. The hash does not include the \code{\verb~|rrc~} program, the Git revision, the time or an absolute path. Thus a build does not depend on its own output, and equal sources give an equal hash on each machine.}
 
-\p{The reader of the binary form refuses a file with a different format number or a different compiler name. A change of \code{\verb~|reussir-core~} thus makes the old binary files unusable, also when it does not change the trees. A change of a different crate does not. The text has the same compiler name in the header of an interface, but its reader compares only the format number.}
+\p{The reader of the binary form refuses a file with a different format number. It also refuses an interface with a different compiler name, because an interface describes an object file, and two compilers can compile the same item in different ways. HIR and MIR describe only themselves, so their reader accepts a different compiler name. A change of \code{\verb~|reussir-core~} thus makes the old binary interfaces unusable, also when it does not change the trees. A change of a different crate does not. The text has the same compiler name in the header of an interface, but its reader compares only the format number.}
 }
 
 \subtree[design-ir-binary-open]{
 \title{Open}
 
 \ul{
-\li{\strong{Load on demand.} The file has the index, but the loader decodes all items: [design-ir-demand](design-ir-demand).}
-\li{\strong{Features of a function.} An interface shows the features that a function without a body needs. For a function with a body, the compiler examines the body.}
+\li{\strong{HIR of a program with dependencies.} The file does not have the records and prototypes of the dependencies, so it [does not continue to MIR](prob-K5JK).}
+\li{\strong{Transform scripts of a dependency.} An interface has them, but [the loader does not use them](prob-MNTA).}
 }
 }

@@ -1,0 +1,27 @@
+\title{A public type that no public function names is not in the interface}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{A package has a public type, and no function uses it:}
+
+\pre{\verb~|
+// dep/lib.rr
+pub struct S { pub x: i64 }
+
+// app/lib.rr
+pub fn s(a: i64) -> dep::S { dep::S { x: a } }
+~}
+
+\p{The package \code{\verb~|dep~} compiles. The package \code{\verb~|app~} gives the error \code{\verb~|unknown type `dep::S`~}.}
+
+\p{\strong{Cause.} The [contents of an interface](design-rri-contents-the-export-closure) start from the public functions, the public traits and the impls. A record is in the interface only if one of these items reaches it.}
+
+\p{\strong{Possible correction.} Each public record and enum is also a start of the closure. The interfaces of \code{\verb~|core~} and \code{\verb~|std~} then also contain the public types that no function uses.}

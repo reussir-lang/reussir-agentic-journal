@@ -27,6 +27,6 @@ $ rrc app.hir --package-name app --extern core=core.rri --extern std=std.rri --e
 error: a package is always Reussir source; the crate root must be a `.rr` file
 ~}
 
-\p{Of 95 \code{\verb~|.hir~} files in a test corpus, 22 have this problem. The messages are different, and one is a panic (\code{\verb~|no entry found for key~} in \code{\verb~|const_eval.rs~}). The binary form ([design-ir-binary](design-ir-binary)) has the same content, and thus the same limit.}
+\p{Of 95 \code{\verb~|.hir~} files in a test corpus, 22 have this problem. The messages are different, and one is a panic (\code{\verb~|no entry found for key~} in \code{\verb~|const_eval.rs~}). For a call of a function of a dependency, the message is \code{\verb~|no body or prototype recorded for `dep::helper`~}. The binary form ([design-ir-binary](design-ir-binary)) has the same content, and thus the same limit.}
 
 \p{\strong{Open.} The file can contain the records and prototypes of the dependencies, or \code{\verb~|rrc~} can accept \code{\verb~|--extern~} for a \code{\verb~|.hir~} input. With the second one the file stays small, but it needs the same interfaces as the compilation from source.}

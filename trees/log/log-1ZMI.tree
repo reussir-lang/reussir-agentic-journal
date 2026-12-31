@@ -17,8 +17,14 @@ rrc --package-root core --package-name core --emit rri -o core.rri
 rrc core.rri --emit rri --ir-format text -o -      # prints the text of the interface
 ~}
 
-\p{The file of \code{\verb~|std~} is 5.8 times smaller than the text, and it loads 12 times faster. Only a compiler with the same version and the same sources of \code{\verb~|reussir-core~} can read a binary file. The header of an interface, also as text, shows the two: \code{\verb~|producer "rrc 0.1.0 (fe3c547a60491147)"~}. The text form also loads faster than before: 20 percent for \code{\verb~|std~}.}
+\p{The file of \code{\verb~|std~} is 5.8 times smaller than the text, and it loads 12 times faster. Only a compiler with the same version and the same sources of \code{\verb~|reussir-core~} can read a binary interface. HIR and MIR do not have this limit. The header of an interface, also as text, shows the two: \code{\verb~|producer "rrc 0.1.0 (fe3c547a60491147)"~}. The text form also loads faster than before: 20 percent for \code{\verb~|std~}.}
 
-\p{Three defects of the text form are corrected (\pr{1267}). A file that \code{\verb~|rrc~} reads and prints again now has the same text.}
+\p{These defects of the serialized forms are corrected:}
+
+\ul{
+\li{A file that \code{\verb~|rrc~} reads and prints again now has the same text, also for the names \code{\verb~|record~}, \code{\verb~|lang~} and \code{\verb~|sealed~}, and for names with combining marks or quotes (\pr{1267}).}
+\li{An object file from a \code{\verb~|.mir~} file now has the symbols of the private functions that a generic function of the package calls. In MIR, these functions have the new mark \code{\verb~|#[mono_exported]~} (\pr{1267}).}
+\li{A generic function of a dependency can compare with a string in a pattern. Before, the consumer got the error \em{string literal payload missing} (\pr{1269}).}
+}
 
 \p{The pull requests are \pr{1267} to \pr{1273}, and \pr{1284} for the default.}

@@ -1,0 +1,32 @@
+\title{A transform script of a dependency has no effect}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{A package has a generic function that is a transform anchor, and a transform script:}
+
+\pre{\verb~|
+// dep/lib.rr
+#[transform_anchor]
+pub fn scale<T : Num>(x: T, y: T) -> T { x * y }
+
+transform [{
+    transform.yield
+}];
+
+// app/lib.rr
+pub fn go(a: i64) -> i64 { dep::scale(a, 3) }
+~}
+
+\p{The interface of \code{\verb~|dep~} contains the script and the mark of the function. The MIR of \code{\verb~|app~} contains the instance \code{\verb~|dep::scale::<i64>~} without the mark, and it does not contain the script. If the two functions are in one package, the MIR has both. The compiler gives no message.}
+
+\p{\strong{Cause.} The loader of an interface ([design-rri](design-rri)) does not read the scripts and the marks. \code{\verb~|full/interface.rs~} writes them, because a program reads them again from a \code{\verb~|.hir~} file.}
+
+\p{\strong{Open.} The loader can give the scripts to monomorphization, or an interface can omit them. With the first one, a script of a dependency also changes the code of the consumer. The rules for more than one script in a program must then include the packages.}

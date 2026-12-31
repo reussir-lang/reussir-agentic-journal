@@ -21,6 +21,8 @@ rrc build/dev/deps/util.rri --emit rri --ir-format text -o -      # prints the t
 
 \p{\strong{An interface has only the items of its own package} (\pr{1276}). Before, it also had items of its dependencies. Give \code{\verb~|rrc~} all dependencies with \code{\verb~|--extern~}, also those that only a different package uses. \code{\verb~|rene~} does this.}
 
-\p{\strong{The numbers of type parameters} in a HIR dump and in a text interface start at \code{\verb~|$0~}, also if the package has dependencies.}
+\p{\strong{A type parameter} in a HIR dump and in a text interface is its position in its item. The first one of each item is thus \code{\verb~|$0~}. Before, the numbers were unique in the file.}
+
+\p{\strong{A HIR dump} shows the traits and impls of a dependency without a location. Before, it showed a location in a wrong file.}
 
 \p{The pull requests are \pr{1274}, \pr{1276}, \pr{1281}, \pr{1283} and \pr{1284}.}
