@@ -9,7 +9,7 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} open.}
+\p{\strong{Status:} open. The change is accepted, and not implemented yet.}
 
 \p{An interface ([design-rri](design-rri)) contains each trait, impl and record that the traits and bodies of the package reach. The items of the dependencies are also in this set. Each package above \code{\verb~|std~} thus writes all 370 impls and 28 traits of \code{\verb~|core~} and \code{\verb~|std~} again:}
 
@@ -26,7 +26,7 @@
 
 \p{\strong{Cost.} For a program with 1000 dependencies, the command that writes its interface takes 3.73 s and 885 MiB. Without the repeated items it takes 2.64 s and 660 MiB (Ryzen 9 9950X, text form).}
 
-\p{\strong{Open.} Without the repeated items, a direct call of \code{\verb~|rrc~} must also give all transitive dependencies. This is a change for a user who calls \code{\verb~|rrc~} without \code{\verb~|rene~}.}
+\p{\strong{Decision.} The maintainer accepted on 2026-12-31 that an interface has only the items of its own package. A direct call of \code{\verb~|rrc~} must then give all transitive dependencies, as \code{\verb~|rene~} does now. If a package is missing, the error names it.}
 
 \p{\strong{The copies are not sufficient.} A copied impl has the name of its method, but the interface has no body or prototype of the method. In a test, a package \code{\verb~|geom~} has a generic function with the bound \code{\verb~|std::hash::Hash~}. A program that loads only \code{\verb~|geom~} and calls this function gets the error \em{the selected impl does not define method} \code{\verb~|hash~}. It works only if the program needs nothing from \code{\verb~|std~}.}
 

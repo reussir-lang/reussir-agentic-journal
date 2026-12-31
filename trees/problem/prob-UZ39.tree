@@ -10,7 +10,7 @@
 \meta{updated}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} open. The binary form of [design-ir-binary](design-ir-binary) removes most of this time, as an option: \code{\verb~|std~} loads in 2.1 ms and not in 24.8 ms. The text stays the default. The load on demand is a proposal.}
+\p{\strong{Status:} open. The binary form of [design-ir-binary](design-ir-binary) removes most of this time, as an option: \code{\verb~|std~} loads in 2.1 ms and not in 24.8 ms. The text stays the default of \code{\verb~|rrc~}. The load on demand is accepted, and not implemented yet.}
 
 \p{An \code{\verb~|.rri~} file is textual HIR: [the design of the interface](design-rri). Each run of \code{\verb~|rrc~} parses the full text of each dependency, also when it uses few items.}
 
@@ -57,5 +57,5 @@
 
 \p{The proposal is in [design-ir-demand](design-ir-demand). The first step decodes a body when the type checker or the monomorphization asks for it. The second step does the same for all items, with an index in the file.}
 
-\p{\strong{Open.} If one or both steps are accepted.}
+\p{The maintainer accepted the two steps on 2026-12-31. They are not implemented yet.}
 }

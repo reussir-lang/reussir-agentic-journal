@@ -8,7 +8,7 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} open.}
+\p{\strong{Status:} open. The maintainer accepted a correction on 2026-12-31.}
 
 \p{This package compiles, and \code{\verb~|--emit rri~} writes its interface. A package that loads the interface gets a parse error:}
 

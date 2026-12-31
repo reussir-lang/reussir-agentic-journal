@@ -10,7 +10,7 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} draft, for review. A prototype has all parts of the file. The compiler has none of them.}
+\p{\strong{Status:} accepted by the maintainer on 2026-12-31, as a stack of draft pull requests. The compiler has none of it yet. A prototype has all parts of the file, but not the list of features of each function.}
 
 \p{A program uses few items of each package, but \code{\verb~|rrc~} loads all of them ([prob-UZ39](prob-UZ39-many)). In this design, the loader decodes an item when the compiler asks for it. It extends the [binary form](design-ir-binary).}
 
@@ -104,5 +104,5 @@
 \li{\code{\verb~|check_feature_requirements~} walks all bodies, so the file must have the features of each function.}
 }
 
-\p{Proposed steps: interfaces with only their own items; the final form of the file with a full load; bodies on demand; items on demand; then the parts of an item at their first use.}
+\p{Accepted steps: the final form of the file with a full load; interfaces with only their own items; bodies on demand; items on demand; binary interfaces as the default of \code{\verb~|rene~}. A further step is not accepted yet: the builder and the declaration make only the necessary parts of an item.}
 }
