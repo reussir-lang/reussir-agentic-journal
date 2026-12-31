@@ -78,7 +78,7 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 \subtree[design-ir-binary-result]{
 \title{Result}
 
-\p{These are the numbers of the implementation, on a Ryzen 9 9950X with one core. A time is the median of at least 200 loads, from the bytes in memory to the HIR. "Before" is the compiler without the tables in the tree.}
+\p{These are the numbers of the implementation, on a Ryzen 9 9950X with one core. A time is the median of at least 200 loads, from the bytes in memory to the HIR. "Before" is the compiler without the tables in the tree. The hash in the header came after these measurements. It adds 19 bytes to each file.}
 
 \table{
 \tr{\th{Interface}\th{Text, bytes}\th{Binary, bytes}\th{Text before, ms}\th{Text, ms}\th{Binary, ms}}
@@ -105,7 +105,15 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 
 \p{In six months, 57 commits changed the shape of the trees. \code{\verb~|postcard~} writes no names of fields, so a reader with a different shape can read wrong values. In a test with 52 of these changes, 42 gave an error and 5 gave a wrong program without a message. A binary file is thus for the compiler that wrote it, as \code{\verb~|.rmeta~} is in Rust. The text is the form to keep or to exchange.}
 
-\p{The reader refuses a file with a different format number or a different compiler version. This check is sufficient. \code{\verb~|rene~} builds the files again when the compiler changes (\pr{1247}).}
+\p{The header names the compiler with its version and a hash:}
+
+\pre{\verb~|
+rrc 0.1.0 (88b107eb5aad3b6a)
+~}
+
+\p{The version is equal for all builds between two releases, so the hash shows a different build. It is the xxh3 hash (64 bits) of the source files of \code{\verb~|reussir-core~}, which has the trees, the printers and the readers. The build script calculates it from the relative path and the content of each file, in a fixed order. The hash does not include the \code{\verb~|rrc~} program, the Git revision, the time or an absolute path. Thus a build does not depend on its own output, and equal sources give an equal hash on each machine.}
+
+\p{The reader of the binary form refuses a file with a different format number or a different compiler name. A change of \code{\verb~|reussir-core~} thus makes the old binary files unusable, also when it does not change the trees. A change of a different crate does not. The text has the same compiler name in the header of an interface, but its reader compares only the format number.}
 }
 
 \subtree[design-ir-binary-open]{

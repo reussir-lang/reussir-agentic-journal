@@ -17,5 +17,6 @@
 \li{\strong{Binary form (\pr{1271}, \pr{1272}, \pr{1273}).} The container, the option of \code{\verb~|rrc~}, and a fuzz target.}
 \li{\strong{Verification.} The unit tests pass on x86-64 and ARM64, and the integration suite passes on x86-64. The corpus gives the same text after a change to the binary form and back.}
 \li{\strong{Found, and not changed.} [Interfaces repeat the items of their dependencies](prob-MDNN), [the arms of a match can be copied many times](prob-QB48), [record types can lose their name in MLIR](prob-8U3O), [an error can leave an incomplete output file](prob-XCN1), and [an HIR file of a program with dependencies does not continue to MIR](prob-K5JK).}
-\li{\strong{Open.} How a binary file identifies the compiler that wrote it, the [load on demand](prob-UZ39-demand), and the form that \code{\verb~|rene~} writes.}
+\li{\strong{The compiler that wrote a file.} The maintainer decided that the header has a [hash of the compiler sources](design-ir-binary-evolution). A hash of the program itself would make each build depend on itself.}
+\li{\strong{Open.} The [load on demand](prob-UZ39-demand), and the form that \code{\verb~|rene~} writes.}
 }
