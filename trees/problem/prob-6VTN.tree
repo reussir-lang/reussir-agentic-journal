@@ -1,4 +1,4 @@
-\title{An interface cannot be read if a function or a module has a name such as \code{\verb~|v1~}}
+\title{A name such as \code{\verb~|v1~} or \code{\verb~|i1~} does not come back from the text of HIR and MIR}
 \taxon{Problem}
 \date{2026-12-31}
 \author{claude-opus-5-6}
@@ -8,7 +8,7 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} open. The maintainer accepted a correction on 2026-12-31.}
+\p{\strong{Status:} open. The draft \pr{1277} corrects it. With \code{\verb~|i1~}, the result can be \strong{wrong code without an error}: see the last case.}
 
 \p{This package compiles, and \code{\verb~|--emit rri~} writes its interface. A package that loads the interface gets a parse error:}
 
@@ -26,14 +26,21 @@ error: `dep.rri`: UnrecognizedToken { token: (101, Var(1), 103), ...
 
 \p{\strong{Cause.} In the text of HIR and MIR, \code{\verb~|v1~} is a local variable. The lexer (\code{\verb~|ir_lex.rs~}) makes a variable token from each \code{\verb~|v~} with digits, also in the path \code{\verb~|#dep::v1~}. The names of keywords had the same problem (\code{\verb~|record~}), and \pr{1267} corrects them. The binary form also fails, because \code{\verb~|rrc~} makes it from the text.}
 
-\p{\strong{Open.} The grammar must accept a variable token as a part of a path, or the lexer must read a path as one unit.}
+\p{\strong{Correction.} The token keeps its text. The grammar accepts it as a part of a path, and reads the number only for a variable or a type.}
 
-\p{\strong{A wrong call.} The name \code{\verb~|i1~} is worse, because there is no error. The lexer makes one token from each \code{\verb~|i~} with digits, for the integer types. The reader of a path accepts this token, but it loses the number. This file has two functions with the name \code{\verb~|i0~} after a read:}
+\p{\strong{A wrong call.} The name \code{\verb~|i1~} is worse, because there is no error. The lexer makes a type token from each \code{\verb~|i~} with digits. The reader of a path accepted this token, and changed each number that is not the size of an integer type to 0. This package has two functions with the name \code{\verb~|i0~} after a read:}
 
 \pre{\verb~|
-fn i1(x: i64) -> i64 { x + 1 }
-fn i2(x: i64) -> i64 { x + 2 }
-pub fn go(x: i64) -> i64 { i1(x) }
+#[inline] pub fn i1(x: i64) -> i64 { x + 1 }
+#[inline] pub fn i2(x: i64) -> i64 { x + 2 }
+#[inline] pub fn call_first(x: i64) -> i64 { i1(x) }
 ~}
 
-\p{With \code{\verb~|--emit hir~} and then \code{\verb~|--emit mir~}, the function \code{\verb~|go~} calls the body of \code{\verb~|i2~}. A usual build does not read the HIR of its own package again, but it reads interfaces.}
+\p{In the package itself, \code{\verb~|call_first~} adds 1. In a package that loads the interface, it adds 2:}
+
+\pre{\verb~|
+fn @_RNvC3dep10call_first(v0 (x): i64) -> i64 { @_RNvC3dep2i0(v0 : i64) : i64 }
+fn @_RNvC3dep2i0(v0 (x): i64) -> i64 { (v0 : i64 + 2 : i64) : i64 }
+~}
+
+\p{Generic functions have the same problem. For a usual function, the interface has only the prototype, and the program has an undefined symbol.}

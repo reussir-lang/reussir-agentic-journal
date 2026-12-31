@@ -1,0 +1,33 @@
+\title{\code{\verb~|rene~} keeps an old archive after a change two packages down}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{rene}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open. The draft \pr{1275} corrects it.}
+
+\p{Four packages are a chain: \code{\verb~|app~} uses \code{\verb~|top~}, \code{\verb~|top~} uses \code{\verb~|mid~}, and \code{\verb~|mid~} uses \code{\verb~|base~}.}
+
+\pre{\verb~|
+// base
+pub fn scale<T>(x: i64, t: T) -> i64 { x * 1 }
+// mid
+pub fn get<T>(x: i64, t: T) -> i64 { base::scale(x, t) }
+// top
+pub fn run(x: i64) -> i64 { mid::get(x, x) }
+// app
+#[main]
+pub fn entry() { show(top::run(5)); }
+~}
+
+\p{Build \code{\verb~|app~}. Then change \code{\verb~|x * 1~} to \code{\verb~|x * 10~}, and build again in the same directory. The program prints 5. A build in an empty directory prints 50.}
+
+\p{\strong{Cause.} The call in \code{\verb~|top~} selects the type \code{\verb~|T~}, so the code of \code{\verb~|base::scale~} is in the archive of \code{\verb~|top~}. The interface and the archive of \code{\verb~|mid~} do not change. The record of \code{\verb~|top~} had only the digests of its direct dependency \code{\verb~|mid~}, and \code{\verb~|rene~} used the old archive.}
+
+\p{\strong{Correction.} The record of a package has the digests of all its transitive dependencies. \code{\verb~|rrc~} loads the interfaces of all of them, so each one is an input of the compile. The fingerprint of the root package already had them.}
+
+\p{\strong{Relation to the content of an interface.} An interface repeated the records of its dependencies ([prob-MDNN](prob-MDNN)). A change of a record of \code{\verb~|base~} thus also changed the interface of \code{\verb~|mid~}, and the defect did not occur for records. With [only the own items](design-rri-own-items) in an interface, it would occur for records too.}
