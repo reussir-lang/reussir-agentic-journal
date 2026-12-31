@@ -28,4 +28,12 @@
 
 \p{\strong{Open.} Without the repeated items, a direct call of \code{\verb~|rrc~} must also give all transitive dependencies. This is a change for a user who calls \code{\verb~|rrc~} without \code{\verb~|rene~}.}
 
-\p{In a test, a call named only a package that uses \code{\verb~|std~}, without \code{\verb~|core~} and \code{\verb~|std~}. With the interface of today it has no error. Without the repeated items, \code{\verb~|rrc~} panics (\code{\verb~|every trait-namespace def has a TraitDb entry~} in \code{\verb~|semi/ctxt.rs~}). The change thus also needs an error that names the missing package.}
+\p{\strong{The copies are not sufficient.} A copied impl has the name of its method, but the interface has no body or prototype of the method. In a test, a package \code{\verb~|geom~} has a generic function with the bound \code{\verb~|std::hash::Hash~}. A program that loads only \code{\verb~|geom~} and calls this function gets the error \em{the selected impl does not define method} \code{\verb~|hash~}. It works only if the program needs nothing from \code{\verb~|std~}.}
+
+\p{\strong{The copies cause false conflicts.} If \code{\verb~|geom~} comes before \code{\verb~|std~} on the command line, \code{\verb~|rrc~} reports 52 conflicting implementations. \pr{1103} had this problem, and changed the order in \code{\verb~|rene~}.}
+
+\p{\strong{Origin.} The documentation of \code{\verb~|export_closure~} says that a consumer never re-exports its dependency. The loop over the \code{\verb~|pub~} traits is from \pr{517}. At that time, the trait table had no traits of dependencies. \pr{518} added them.}
+
+\p{\strong{Growth.} In a chain of 100 small packages, the interfaces have 6.3 MB in total. With only their own items they have 0.14 MB. The command for the last interface takes 217 ms, or 44 ms with only the own items.}
+
+\p{\strong{Missing package.} Without the repeated items, a missing package causes a panic (\code{\verb~|every trait-namespace def has a TraitDb entry~} in \code{\verb~|semi/ctxt.rs~}). The change thus also needs an error. The path of each item starts with the name of its package, so the error can name it. The Rust compiler has this rule (E0463).}

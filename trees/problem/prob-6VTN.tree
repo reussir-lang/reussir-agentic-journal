@@ -1,0 +1,29 @@
+\title{An interface cannot be read if a function or a module has a name such as \code{\verb~|v1~}}
+\taxon{Problem}
+\date{2026-12-31}
+\author{claude-opus-5-6}
+\contributor{schrodingerzy}
+\tag{compiler}
+\meta{status}{open}
+\meta{created}{2026-12-31}
+\import{base-macros}
+
+\p{\strong{Status:} open.}
+
+\p{This package compiles, and \code{\verb~|--emit rri~} writes its interface. A package that loads the interface gets a parse error:}
+
+\pre{\verb~|
+// dep/lib.rr
+pub fn v1(x: i64) -> i64 { x }
+~}
+
+\pre{\verb~|
+$ rrc --package-root app --package-name app --extern dep=dep.rri --emit mir
+error: `dep.rri`: UnrecognizedToken { token: (101, Var(1), 103), ...
+~}
+
+\p{A module \code{\verb~|v2~} has the same problem. Parameters with this name have no problem.}
+
+\p{\strong{Cause.} In the text of HIR and MIR, \code{\verb~|v1~} is a local variable. The lexer (\code{\verb~|ir_lex.rs~}) makes a variable token from each \code{\verb~|v~} with digits, also in the path \code{\verb~|#dep::v1~}. The names of keywords had the same problem (\code{\verb~|record~}), and \pr{1267} corrects them. The binary form also fails, because \code{\verb~|rrc~} makes it from the text.}
+
+\p{\strong{Open.} The grammar must accept a variable token as a part of a path, or the lexer must read a path as one unit.}
