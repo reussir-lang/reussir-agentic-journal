@@ -17,7 +17,7 @@
 rrc build/dev/deps/util.rri --emit rri --ir-format text -o -      # prints the text of an interface
 ~}
 
-\p{A small program with 1000 packages compiles to MIR in 317 ms, and in 2412 ms with text interfaces. A build with \code{\verb~|std~} and \code{\verb~|regex~} after an edit in one file takes 468 ms in place of 499 ms. The interfaces of the two packages have 194 kB in place of 1355 kB.}
+\p{A small program with 1000 packages compiles to MIR in 309 ms, and in 2304 ms with text interfaces. A build with \code{\verb~|std~} and \code{\verb~|regex~} after an edit in one file takes 468 ms in place of 499 ms. The interfaces of the two packages have 190 kB in place of 1317 kB.}
 
 \p{\strong{An interface has only the items of its own package} (\pr{1276}). Before, it also had items of its dependencies. Give \code{\verb~|rrc~} all dependencies with \code{\verb~|--extern~}, also those that only a different package uses. \code{\verb~|rene~} does this.}
 

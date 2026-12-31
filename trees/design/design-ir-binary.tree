@@ -111,13 +111,13 @@ zstd -d prog.mir.zst                      # gives the binary file prog.mir
 
 \table{
 \tr{\th{Interfaces}\th{Bytes}\th{Time, ms}\th{Compressed, bytes}\th{Time, ms}}
-\tr{\td{\code{\verb~|core~} and \code{\verb~|std~}, binary}\td{207507}\td{4.74}\td{96650}\td{4.93}}
-\tr{\td{\code{\verb~|core~} and \code{\verb~|std~}, text}\td{1351490}\td{28.4}\td{225408}\td{28.9}}
-\tr{\td{1000 packages, binary}\td{16063545}\td{302}\td{7942735}\td{316}}
-\tr{\td{1000 packages, text}\td{103886176}\td{2296}\td{18540843}\td{2338}}
+\tr{\td{\code{\verb~|core~} and \code{\verb~|std~}, binary}\td{202812}\td{6.7}\td{94040}\td{6.9}}
+\tr{\td{\code{\verb~|core~} and \code{\verb~|std~}, text}\td{1311717}\td{30.5}\td{211580}\td{31.1}}
+\tr{\td{1000 packages, binary}\td{15732899}\td{309}\td{7790047}\td{317}}
+\tr{\td{1000 packages, text}\td{101516069}\td{2304}\td{17677608}\td{2340}}
 }
 
-\p{The peak memory is equal for compressed files and other files: 208 MiB for 1000 binary interfaces, and 570 MiB for text. A file that is not compressed costs nothing more: the first row has 27.22 million instructions before and after the change, and 30.32 million with compressed files.}
+\p{The peak memory is equal for compressed files and other files: 206 MiB for 1000 binary interfaces, and 569 MiB for text. A file that is not compressed costs nothing more: the first row has 27.22 million instructions before and after the change, and 30.32 million with compressed files.}
 }
 
 \subtree[design-ir-binary-choice]{
@@ -147,32 +147,32 @@ zstd -d prog.mir.zst                      # gives the binary file prog.mir
 \subtree[design-ir-binary-result]{
 \title{Result}
 
-\p{These are the numbers of the implementation, on a Ryzen 9 9950X with one core. A time is the median of at least 200 loads, from the bytes in memory to the HIR. "Before" is the compiler without the tables in the tree.}
+\p{These are the numbers of the implementation, on a Ryzen 9 9950X with one core. A time is the median of at least 100 loads, from the bytes in memory to the HIR. "Before" is the compiler without the tables in the tree.}
 
 \table{
 \tr{\th{Interface}\th{Text, bytes}\th{Binary, bytes}\th{Text before, ms}\th{Text, ms}\th{Binary, ms}}
-\tr{\td{\code{\verb~|core~}}\td{67004}\td{31773}\td{1.33}\td{1.22}\td{0.22}}
-\tr{\td{\code{\verb~|std~}}\td{1316667}\td{227646}\td{24.8}\td{20.0}\td{2.06}}
+\tr{\td{\code{\verb~|core~}}\td{67004}\td{31724}\td{1.36}\td{1.19}\td{0.24}}
+\tr{\td{\code{\verb~|std~}}\td{1316667}\td{226147}\td{26.7}\td{19.4}\td{1.65}}
 }
 
-\p{This is the time of the full command that writes the interface of a package. The dependencies are generated packages, and the program uses few items of each one. A time is the median of three runs.}
+\p{This is the time of the full command that writes the interface of a package. The dependencies are generated packages, and the program uses few items of each one. A time is the median of at least five runs.}
 
 \table{
 \tr{\th{Dependencies}\th{Text, bytes}\th{Binary, bytes}\th{Text before, ms}\th{Text, ms}\th{Binary, ms}}
-\tr{\td{10}\td{2967524}\td{655379}\td{81}\td{69}\td{28}}
-\tr{\td{100}\td{15478506}\td{3782629}\td{412}\td{361}\td{134}}
-\tr{\td{1000}\td{141546213}\td{35699670}\td{3639}\td{3176}\td{1270}}
+\tr{\td{10}\td{2967752}\td{651935}\td{80}\td{69}\td{27}}
+\tr{\td{100}\td{15480444}\td{3765472}\td{390}\td{341}\td{129}}
+\tr{\td{1000}\td{141565251}\td{35536629}\td{3671}\td{3229}\td{1293}}
 }
 
 \p{The memory of the command does not change: 852 MiB before and 842 MiB with the binary form, for 1000 dependencies. The HIR of all items stays in memory, and only a [load on demand](prob-UZ39-demand) can reduce it.}
 
-\p{These tables are for \pr{1273}. The parts of \pr{1274} change them as follows. A load is the read of the file and the HIR builder. The binary form of all items loads 5 to 11 percent slower, because the builder makes the text of each path from its segments, and makes a type with a type parameter again for each item. In return, a reader can get a single item.}
+\p{These tables are for \pr{1273}. The parts of \pr{1274} change them as follows. A load is the read of the file and the HIR builder. The binary form of all items loads 6 to 14 percent slower, because the builder makes the text of each path from its segments, and makes a type with a type parameter again for each item. In return, a reader can get a single item.}
 
 \table{
 \tr{\th{Interface}\th{Binary before, bytes}\th{Binary, bytes}\th{Text before, ms}\th{Text, ms}\th{Binary before, ms}\th{Binary, ms}}
-\tr{\td{\code{\verb~|core~}}\td{31773}\td{31284}\td{1.21}\td{1.19}\td{0.24}\td{0.26}}
-\tr{\td{\code{\verb~|std~}}\td{227646}\td{186365}\td{19.7}\td{19.0}\td{1.67}\td{1.76}}
-\tr{\td{1002 interfaces}\td{35690029}\td{31501275}\td{2295}\td{2235}\td{287}\td{320}}
+\tr{\td{\code{\verb~|core~}}\td{31724}\td{30515}\td{1.19}\td{1.20}\td{0.24}\td{0.26}}
+\tr{\td{\code{\verb~|std~}}\td{226147}\td{182254}\td{19.4}\td{18.8}\td{1.65}\td{1.75}}
+\tr{\td{1002 interfaces}\td{35526988}\td{30961270}\td{2239}\td{2243}\td{283}\td{322}}
 }
 
 \p{Each of 192 files of a test corpus gives the same text again after a change to the binary form and back. The binary files are equal on x86-64 and ARM64.}

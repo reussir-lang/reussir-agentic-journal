@@ -17,4 +17,4 @@ rrc prog.rr --emit mir -o prog.mir.zst
 rrc prog.mir.zst -o prog.mlir
 ~}
 
-\p{Files from the \code{\verb~|zstd~} tool work. The compiler finds the compression from the content and not from the name. The binary interface of \code{\verb~|std~} has 80,756 bytes in place of 175,014. See [the design](design-ir-binary-compressed). \pr{1285}.}
+\p{Files from the \code{\verb~|zstd~} tool work. The compiler finds the compression from the content and not from the name. The binary interface of \code{\verb~|std~} has 78,896 bytes in place of 171,085. See [the design](design-ir-binary-compressed). \pr{1285}.}
