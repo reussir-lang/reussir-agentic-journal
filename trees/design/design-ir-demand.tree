@@ -10,7 +10,7 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} accepted by the maintainer on 2026-12-31, as a stack of draft pull requests. The form of the file is in \pr{1274}, and [an interface with only its own items](design-rri-own-items) is in \pr{1276}, and [bodies on demand](design-ir-demand-bodies) are in \pr{1281}. The loader still decodes all other items. A prototype has all parts.}
+\p{\strong{Status:} accepted by the maintainer on 2026-12-31, as a stack of draft pull requests. The form of the file is in \pr{1274}, and [an interface with only its own items](design-rri-own-items) is in \pr{1276}, [bodies on demand](design-ir-demand-bodies) are in \pr{1281}, [items on demand](design-ir-demand-items) are in \pr{1283}, and \code{\verb~|rene~} writes binary interfaces with \pr{1284}.}
 
 \p{A program uses few items of each package, but \code{\verb~|rrc~} loads all of them ([prob-UZ39](prob-UZ39-many)). In this design, the loader decodes an item when the compiler asks for it. It extends the [binary form](design-ir-binary).}
 
@@ -89,7 +89,37 @@
 \tr{\td{1000}\td{1060}\td{565}\td{2344}\td{2580}}
 }
 
-\p{\strong{The text load.} The new code is not the cause of the larger time. In the 2580 ms, the main loop of the generated parser takes 573 ms in place of 241 ms, and all other work takes 1983 ms in place of 2022 ms. The source of this loop did not change. In seven builds of the compiler, it takes between 3.4 ms and 8.0 ms for \code{\verb~|core~} and \code{\verb~|std~}, and 5.4 ms on the main branch. The compiler places the copies of a token differently in each build. A load of 16 bytes then waits for two stores of 8 bytes: the counter \code{\verb~|ls_bad_status2.stli_other~} is 8.5 million before, 12.2 million after, and 12.8 million on the main branch.}
+\p{\strong{The text load.} The new code is not the cause of the larger time. In the 2580 ms, the main loop of the generated parser takes 573 ms in place of 241 ms, and all other work takes 1983 ms in place of 2022 ms. The source of this loop did not change. The parser moves each token and each rule result as one enum, which has the size of the largest result. Its fields are written one by one and then read with wide loads, and the processor cannot forward such stores. The number of these failures is different in each build. \pr{1282} makes the enum smaller on the main branch, 112 bytes in place of 328. The parser then takes 19 to 24 percent less time in all eight build settings of a test.}
+}
+
+\subtree[design-ir-demand-items]{
+\title{Items}
+
+\p{The load makes no item. The checker finds an item by its path in the index, and the first request makes it. The store of these items has four parts:}
+
+\ul{
+\li{\strong{\code{\verb~|ExternDefs~}} gives a \code{\verb~|DefId~} to each path that is found, and keeps the answer also for a path that is not found.}
+\li{\strong{\code{\verb~|ExternItems~}} makes the types, the signatures, the traits and the impls, and keeps them. The bodies use the same store.}
+\li{\strong{\code{\verb~|DefTable~}, \code{\verb~|TraitDb~} and the tables of the checker} contain only the items of the package. They ask the store for an id of another package.}
+\li{\strong{One bit in an id} shows that the item is from another package. The ids of the package itself thus have no gaps, and they do not depend on the dependencies.}
+}
+
+\p{\strong{Traits.} The impls of a trait for a type are read for the pair of the trait and the head of the type. The first method call makes the table of all member names. The check for two impls that overlap is done for each pair at its first use, thus not for a pair that no program uses.}
+
+\p{\strong{The order.} The id of an item depends on the order of the requests. Thus no output uses it: a sort of traits uses the order of the packages and the order in the file, and a HIR dump has its own numbers for the type parameters of other packages.}
+
+\p{\strong{Text interfaces} use the same code, but the load makes all items. Thus the text load is the full load to compare with. The corpus and the generated sets give the same MIR with the two forms, and the same HIR.}
+
+\p{The table shows the compile of the same small package as above. The numbers are milliseconds.}
+
+\table{
+\tr{\th{Packages}\th{Binary, bodies on demand}\th{Binary, items on demand}\th{Text, before}\th{Text, after}}
+\tr{\td{10}\td{15.3}\td{10.1}\td{62.7}\td{57.4}}
+\tr{\td{100}\td{64.3}\td{39.3}\td{290}\td{263}}
+\tr{\td{1000}\td{577}\td{317}\td{2620}\td{2412}}
+}
+
+\p{The peak memory for 1000 packages is 204 MB in place of 435 MB. In the 317 ms, 48 percent of the instructions print the MIR. The load of the files, the checksums, the items and all lookups are together at most 15 percent. The lookups that find nothing are in this number.}
 }
 
 \subtree[design-ir-demand-conditions]{
@@ -98,7 +128,7 @@
 \ul{
 \li{The loader compares the BLAKE3 checksum of the full file before the first use. This takes 3.0 ms for 20.8 MB in 1002 files on the Ryzen, and 10.6 ms on the Cortex-X925. A separate checksum for the bodies saves nothing in this test, because the program needs a body from 1001 files.}
 \li{The order of the requests must not change the output of the compiler.}
-\li{The full load stays. The tests compile each program with the two loads and compare the MIR.}
+\li{The full load stays, for text interfaces. The tests with a dependency use the two loads.}
 }
 }
 
@@ -122,10 +152,7 @@
 \subtree[design-ir-demand-open]{
 \title{Open}
 
-\ul{
-\li{The builder and the declaration are 51 of the 73 ms. They make each item completely. The file format cannot change this.}
-\li{The prototype took the list of necessary items from an earlier full load. Lookups that find nothing are not in the 73 ms.}
-}
+\p{The table above is from the prototype, which took the list of necessary items from an earlier full load. The numbers of the implementation are in [Items](design-ir-demand-items).}
 
-\p{Accepted steps: the final form of the file with a full load; interfaces with only their own items; bodies on demand; items on demand; binary interfaces as the default of \code{\verb~|rene~}. A further step is not accepted yet: the builder and the declaration make only the necessary parts of an item.}
+\p{A further step is not accepted yet: the builder and the declaration make only the necessary parts of an item. In the prototype they are 51 of the 73 ms. The file format cannot change this.}
 }

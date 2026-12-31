@@ -45,6 +45,7 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 \li{The names, the paths and the types.}
 \li{The records, the traits, the signatures of the functions and the impls. Each kind has a table in the order of the text, and an index.}
 \li{The names of the methods and constants of all traits, each with the number of its trait.}
+\li{The language items: the kind and the number of each item with a \code{\verb~|#[lang]~} marker. The compiler needs these items at the start.}
 \li{The bodies of the functions. A signature has the position of its body.}
 \li{All other parts, as one value.}
 }
@@ -57,7 +58,7 @@ pub fn #std::option::is_none<$1 (T)>(v0 (x): [shared] #std::option::Option<$1>) 
 
 \p{\strong{HIR and MIR have no index.} A command always reads them in full.}
 
-\p{The loader of the compiler does not use the index yet. It reads the tables in their order.}
+\p{The loader of the compiler makes [each item at its first use](design-ir-demand-items). A command that prints an interface reads the tables in their order.}
 }
 
 \subtree[design-ir-binary-file]{
