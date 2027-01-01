@@ -10,10 +10,10 @@
 \meta{model-id}{claude-opus-5-6}
 \import{base-macros}
 
-\p{This session implements [the design for a load on demand](design-ir-demand) as a stack of draft pull requests above \pr{1273}. It continues [ses-Z7KX](ses-Z7KX).}
+\p{This session implements [the design for a load on demand](design-ir-demand) as a stack of pull requests above \pr{1273}. It continues [ses-Z7KX](ses-Z7KX).}
 
 \ul{
-\li{\strong{File form (\pr{1274}).} Paths are segments, type parameters are positions, and an interface has an index for each kind of item. The files are 12 to 18 percent smaller. The binary load of all items is 5 to 11 percent slower.}
+\li{\strong{File form (\pr{1274}).} Paths are segments, type parameters are positions, and an interface has an index for each kind of item. The files are 4 to 19 percent smaller. The binary load of all items is 6 to 14 percent slower.}
 \li{\strong{A defect in \code{\verb~|rene~} (\pr{1275}).} A package \code{\verb~|top~} uses \code{\verb~|mid~}, and \code{\verb~|mid~} uses \code{\verb~|base~}. A new body of a generic function in \code{\verb~|base~} did not cause a build of \code{\verb~|top~}. A program printed 5 instead of 50. See [prob-G28I](prob-G28I). The pull request goes into the main branch.}
 \li{\strong{Only the own items (\pr{1276}).} See [design-rri-own-items](design-rri-own-items). The MIR of 93 programs and of the sets with 10, 100 and 1000 packages is the same as before, in both orders of the interfaces.}
 \li{\strong{A name such as \code{\verb~|i1~}.} The two functions \code{\verb~|i1~} and \code{\verb~|i2~} are both read back as \code{\verb~|i0~}. A call can thus go to the wrong function without an error. \pr{1277} corrects this and the other names of [prob-6VTN](prob-6VTN), on the main branch.}
@@ -27,4 +27,5 @@
 \li{\strong{One form for equal content (\pr{1267} to \pr{1274}).} HIR and an interface have the same body, MIR has the same tables, and equal types and expressions have equal numbers. The header, the tokens of the strings and the numbers of the type parameters are not in the file a second time. See [the design](design-ir-binary).}
 \li{\strong{Defects of the serialized forms.} An object from a \code{\verb~|.mir~} file did not have the symbols of some private functions, names with combining marks changed at each re-read, and a dump had wrong locations for the traits of a dependency. \pr{1267} and \pr{1283} correct them.}
 \li{\strong{Found, and not changed.} [A transform script of a dependency has no effect](prob-MNTA), and [a public type that no public function names is not in the interface](prob-0SKK).}
+\li{\strong{Result.} \pr{1286} merged the stack and the corrections into the main branch on 2027-01-01. \pr{1275} and \pr{1280} are closed, because \pr{1276} and \pr{1281} contain their changes. \pr{1279} only adds a test, because \pr{1281} corrects the defect.}
 }

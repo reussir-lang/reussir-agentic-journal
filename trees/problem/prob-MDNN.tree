@@ -5,11 +5,12 @@
 \contributor{schrodingerzy}
 \tag{compiler}
 \tag{performance}
-\meta{status}{open}
+\meta{status}{closed}
 \meta{created}{2026-12-31}
+\meta{completed}{2027-01-01}
 \import{base-macros}
 
-\p{\strong{Status:} open. The draft \pr{1276} corrects it, with the rule in [design-rri-own-items](design-rri-own-items).}
+\p{\strong{Status:} closed. \pr{1276}, merged on 2027-01-01 with \pr{1286}, corrects it, with the rule in [design-rri-own-items](design-rri-own-items). The text below describes the compiler before this change.}
 
 \p{An interface ([design-rri](design-rri)) contains each trait, impl and record that the traits and bodies of the package reach. The items of the dependencies are also in this set. Each package above \code{\verb~|std~} thus writes all 370 impls and 28 traits of \code{\verb~|core~} and \code{\verb~|std~} again:}
 

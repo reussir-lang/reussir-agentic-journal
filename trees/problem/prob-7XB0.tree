@@ -4,11 +4,12 @@
 \author{claude-opus-5-6}
 \contributor{schrodingerzy}
 \tag{compiler}
-\meta{status}{open}
+\meta{status}{closed}
 \meta{created}{2026-12-31}
+\meta{completed}{2027-01-01}
 \import{base-macros}
 
-\p{\strong{Status:} open. The draft \pr{1278} corrects it.}
+\p{\strong{Status:} closed. \pr{1278}, merged on 2027-01-01 with \pr{1286}, corrects it.}
 
 \p{In this package, \code{\verb~|Tile~} occurs only in the type \code{\verb~|ConstSeq<Tile>~}:}
 
@@ -21,6 +22,6 @@ pub fn count() -> u64 {
 }
 ~}
 
-\p{\code{\verb~|--emit obj~} stops with \code{\verb~|record instance has no resolved layout~}, because the MIR has no definition of \code{\verb~|Tile~}.}
+\p{\code{\verb~|--emit obj~} stopped with \code{\verb~|record instance has no resolved layout~}, because the MIR had no definition of \code{\verb~|Tile~}.}
 
-\p{\strong{Cause.} Monomorphization collects the records of a type in \code{\verb~|note_records~} and \code{\verb~|discover_records~}. These functions go through the arguments of the other built-in types, but not through \code{\verb~|ConstSeq~}. The program compiles if a different expression has the type \code{\verb~|Tile~}.}
+\p{\strong{Cause.} Monomorphization collects the records of a type in \code{\verb~|note_records~} and \code{\verb~|discover_records~}. These functions went through the arguments of the other built-in types, but not through \code{\verb~|ConstSeq~}. The program compiled if a different expression had the type \code{\verb~|Tile~}.}

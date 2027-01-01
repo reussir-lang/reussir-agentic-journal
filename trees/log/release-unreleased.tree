@@ -126,6 +126,10 @@
 
 \scope{
 \put\transclude/expanded{false}
+\transclude{log-O3PQ}
+\transclude{log-VKLI}
+\transclude{log-ODF9}
+\transclude{log-1ZMI}
 \transclude{log-VV1J}
 \transclude{log-CSUF}
 \transclude{log-OW5B}
@@ -134,10 +138,6 @@
 \transclude{log-BH1A}
 \transclude{log-PGQP}
 \transclude{log-ZRLR}
-\transclude{log-1ZMI}
-\transclude{log-ODF9}
-\transclude{log-VKLI}
-\transclude{log-O3PQ}
 }
 }
 

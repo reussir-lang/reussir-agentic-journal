@@ -4,11 +4,12 @@
 \author{claude-opus-5-6}
 \contributor{schrodingerzy}
 \tag{rene}
-\meta{status}{open}
+\meta{status}{closed}
 \meta{created}{2026-12-31}
+\meta{completed}{2027-01-01}
 \import{base-macros}
 
-\p{\strong{Status:} open. The draft \pr{1275} corrects it.}
+\p{\strong{Status:} closed. \pr{1276}, merged on 2027-01-01 with \pr{1286}, corrects it. It contains the change of \pr{1275}.}
 
 \p{Four packages are a chain: \code{\verb~|app~} uses \code{\verb~|top~}, \code{\verb~|top~} uses \code{\verb~|mid~}, and \code{\verb~|mid~} uses \code{\verb~|base~}.}
 
@@ -24,7 +25,7 @@ pub fn run(x: i64) -> i64 { mid::get(x, x) }
 pub fn entry() { show(top::run(5)); }
 ~}
 
-\p{Build \code{\verb~|app~}. Then change \code{\verb~|x * 1~} to \code{\verb~|x * 10~}, and build again in the same directory. The program prints 5. A build in an empty directory prints 50.}
+\p{Build \code{\verb~|app~}. Then change \code{\verb~|x * 1~} to \code{\verb~|x * 10~}, and build again in the same directory. The program printed 5. A build in an empty directory printed 50.}
 
 \p{\strong{Cause.} The call in \code{\verb~|top~} selects the type \code{\verb~|T~}, so the code of \code{\verb~|base::scale~} is in the archive of \code{\verb~|top~}. The interface and the archive of \code{\verb~|mid~} do not change. The record of \code{\verb~|top~} had only the digests of its direct dependency \code{\verb~|mid~}, and \code{\verb~|rene~} used the old archive.}
 

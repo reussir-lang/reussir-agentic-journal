@@ -21,4 +21,4 @@ error: cannot find package `shape`, which package `geom` needs; add `--extern sh
 
 \p{Interfaces from before this change repeat items, and give an error for conflicting implementations. Make them again. \code{\verb~|rene~} does this without a command.}
 
-\p{\strong{Defect in \code{\verb~|rene~}, corrected (\pr{1275}).} A package has code from the generic functions of all its transitive dependencies. \code{\verb~|rene~} compared only the direct dependencies, and could keep an old archive after a change of such a function.}
+\p{\strong{Defect in \code{\verb~|rene~}, corrected ([prob-G28I](prob-G28I)).} A package has code from the generic functions of all its transitive dependencies. \code{\verb~|rene~} compared only the direct dependencies, and could keep an old archive after a change of such a function.}

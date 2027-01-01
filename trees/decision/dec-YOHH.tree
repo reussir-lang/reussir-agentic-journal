@@ -8,7 +8,7 @@
 \meta{created}{2026-12-31}
 \import{base-macros}
 
-\p{\strong{Status:} accepted. \pr{1284} implements it.}
+\p{\strong{Status:} accepted. \pr{1284} implements it, merged on 2027-01-01 with \pr{1286}.}
 
 \p{\strong{Context.} \code{\verb~|rrc~} writes these three stages as text or in the [binary form](design-ir-binary). The text was the default, and thus \code{\verb~|rene~} needed two arguments for each interface. The usual reader of these files is \code{\verb~|rrc~}, which reads the binary form faster. The text is for persons and for text tools.}
 

@@ -6,13 +6,14 @@
 \tag{design}
 \tag{compiler}
 \tag{performance}
-\meta{status}{draft}
+\meta{status}{implemented}
 \meta{created}{2026-12-31}
+\meta{completed}{2027-01-01}
 \import{base-macros}
 
-\p{\strong{Status:} accepted by the maintainer on 2026-12-31, as a stack of draft pull requests. The form of the file is in \pr{1274}, and [an interface with only its own items](design-rri-own-items) is in \pr{1276}, [bodies on demand](design-ir-demand-bodies) are in \pr{1281}, [items on demand](design-ir-demand-items) are in \pr{1283}, and \code{\verb~|rene~} writes binary interfaces with \pr{1284}.}
+\p{\strong{Status:} implemented. The maintainer accepted the design on 2026-12-31, and \pr{1286} merged it on 2027-01-01. The form of the file is in \pr{1274}, [an interface with only its own items](design-rri-own-items) is in \pr{1276}, [bodies on demand](design-ir-demand-bodies) are in \pr{1281}, [items on demand](design-ir-demand-items) are in \pr{1283}, and \code{\verb~|rene~} writes binary interfaces with \pr{1284}.}
 
-\p{A program uses few items of each package, but \code{\verb~|rrc~} loads all of them ([prob-UZ39](prob-UZ39-many)). In this design, the loader decodes an item when the compiler asks for it. It extends the [binary form](design-ir-binary).}
+\p{A program uses few items of each package, but \code{\verb~|rrc~} loaded all of them ([prob-UZ39](prob-UZ39-many)). In this design, the loader decodes an item when the compiler asks for it. It extends the [binary form](design-ir-binary).}
 
 \subtree[design-ir-demand-graph]{
 \title{The rule}
@@ -91,7 +92,7 @@
 
 \p{The peak memory for 1000 packages is 439 MiB in place of 726 MiB with binary interfaces, and 630 MiB in place of 730 MiB with text. A build that kept the texts (101 MiB) and the parsed bodies until the end of the compile needed 904 MiB.}
 
-\p{\strong{The time of the text load} changes from build to build. In three builds of this work, the main loop of the generated parser takes 1.2, 2.9 and 1.9 billion cycles, and its source did not change. The parser moves each token and each rule result as one enum, which has the size of the largest result. Its fields are written one by one and then read with wide loads, and the processor cannot forward such stores. The number of these failures is different in each build. \pr{1282} makes the enum smaller on the main branch, 112 bytes in place of 328. The parser then takes 19 to 24 percent less time in all eight build settings of a test.}
+\p{\strong{The time of the text load} changes from build to build. In three builds of this work, the main loop of the generated parser takes 1.2, 2.9 and 1.9 billion cycles, and its source did not change. The parser moves each token and each rule result as one enum, which has the size of the largest result. Its fields are written one by one and then read with wide loads, and the processor cannot forward such stores. The number of these failures is different in each build. \pr{1282} makes the enum smaller, 112 bytes in place of 328. The tables of this design are from before this change. The parser then takes 19 to 24 percent less time in all eight build settings of a test.}
 }
 
 \subtree[design-ir-demand-items]{

@@ -5,12 +5,12 @@
 \contributor{schrodingerzy}
 \tag{compiler}
 \tag{performance}
-\meta{status}{open}
+\meta{status}{closed}
 \meta{created}{2026-12-23}
-\meta{updated}{2026-12-31}
+\meta{completed}{2027-01-01}
 \import{base-macros}
 
-\p{\strong{Status:} open until the draft pull requests are merged. The [binary form](design-ir-binary) removes most of this time: \code{\verb~|std~} loads in 2.1 ms and not in 24.8 ms. It is [the default](dec-YOHH) with \pr{1284}. The [load on demand](design-ir-demand) is in \pr{1281} and \pr{1283}.}
+\p{\strong{Status:} closed by \pr{1286}, merged on 2027-01-01. The [binary form](design-ir-binary) removes most of this time: a load of all items of \code{\verb~|std~} takes 1.75 ms, and 18.8 ms from the text. It is [the default](dec-YOHH). With the [load on demand](design-ir-demand), the compiler makes only the items that a program uses.}
 
 \p{An \code{\verb~|.rri~} file is textual HIR: [the design of the interface](design-rri). Each run of \code{\verb~|rrc~} parses the full text of each dependency, also when it uses few items.}
 
@@ -57,5 +57,5 @@
 
 \p{The proposal is in [design-ir-demand](design-ir-demand). The first step decodes a body when the type checker or the monomorphization asks for it. The second step does the same for all items, with an index in the file.}
 
-\p{The maintainer accepted the two steps on 2026-12-31. They are not implemented yet.}
+\p{The maintainer accepted the two steps on 2026-12-31. \pr{1281} and \pr{1283} implement them.}
 }

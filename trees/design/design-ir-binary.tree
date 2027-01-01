@@ -5,11 +5,12 @@
 \contributor{schrodingerzy}
 \tag{design}
 \tag{compiler}
-\meta{status}{draft}
+\meta{status}{implemented}
 \meta{created}{2026-12-31}
+\meta{completed}{2027-01-01}
 \import{base-macros}
 
-\p{\strong{Status:} draft. The pull requests are \pr{1267} to \pr{1274}, \pr{1284} for the default, and \pr{1285} for compressed files.}
+\p{\strong{Status:} implemented. The pull requests are \pr{1267} to \pr{1274}, \pr{1284} for the default, and \pr{1285} for compressed files. \pr{1286} merged them on 2027-01-01.}
 
 \p{\code{\verb~|rrc~} writes three forms of a program that it can read again: the interface \code{\verb~|.rri~} ([design-rri](design-rri)), \code{\verb~|.hir~} and \code{\verb~|.mir~}. Each one has a text form and a binary form with the same content. The binary form is [the default](dec-YOHH), because the parse of the text is most of the time to load a text interface ([prob-UZ39](prob-UZ39)). \code{\verb~|--ir-format text~} writes the text.}
 
@@ -164,7 +165,7 @@ zstd -d prog.mir.zst                      # gives the binary file prog.mir
 \tr{\td{1000}\td{141565251}\td{35536629}\td{3671}\td{3229}\td{1293}}
 }
 
-\p{The memory of the command does not change: 852 MiB before and 842 MiB with the binary form, for 1000 dependencies. The HIR of all items stays in memory, and only a [load on demand](prob-UZ39-demand) can reduce it.}
+\p{The memory of the command does not change: 852 MiB before and 842 MiB with the binary form, for 1000 dependencies. The HIR of all items stays in memory, and only the [load on demand](design-ir-demand) reduces it.}
 
 \p{These tables are for \pr{1273}. The parts of \pr{1274} change them as follows. A load is the read of the file and the HIR builder. The binary form of all items loads 6 to 14 percent slower, because the builder makes the text of each path from its segments, and makes a type with a type parameter again for each item. In return, a reader can get a single item.}
 
